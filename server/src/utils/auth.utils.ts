@@ -1,5 +1,7 @@
 import { Role } from '../constants/role.constants';
 import { User } from '../entities/user.entity';
+import { compare, hash } from 'bcrypt';
+import crypto from 'crypto';
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | '*';
 export type Resource = 'staff' | 'idea' | 'comment' | 'vote' | 'all';
@@ -22,4 +24,19 @@ export function can(
   return userPermissions ?
       _permissions.some((permission) => userPermissions.includes(permission))
     : false;
+}
+
+const SALT_ROUNDS = 10;
+
+export function comparePassword(hashedPassword: string, password: string) {
+  return compare(password, hashedPassword);
+}
+
+export function hashPassword(password: string) {
+  return hash(password, SALT_ROUNDS);
+}
+
+export function generateSessionToken() {
+  const token = crypto.randomBytes(32).toString('hex');
+  return token;
 }

@@ -1,25 +1,26 @@
-import bcrypt from 'bcrypt';
-import crypto from 'node:crypto';
 import { LoginSchema } from '../schemas/auth.schemas';
-import { User } from '../entities/user.entity';
 import { userRepository } from '../repositories/user.repository';
 import { InvalidCredentialsError } from '../errors/auth.errors';
 import { sessionRepository } from '../repositories/session.repository';
+import { comparePassword, generateSessionToken } from '../utils/auth.utils';
 
-export async function login({ username, password }: LoginSchema) {
+export async function login({ email, password }: LoginSchema) {
   const user = await userRepository.findOne({
-    where: { username },
-    select: ['id', 'username', 'password'],
+    where: { email },
+    select: ['id', 'email', 'password'],
   });
-  if (!user || !(await verifyPassword(user, password))) {
+  console.log({ email, user });
+  if (!user || !(await comparePassword(user.password, password))) {
     throw new InvalidCredentialsError();
   }
 
-  const token = generateSessionToken(user);
+  const token = generateSessionToken();
   const session = sessionRepository.create({
     expiredAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 1 day
     token,
-    user,
+    user: {
+      id: user.id,
+    },
   });
   await sessionRepository.save(session);
   const { password: _1, ...safeUser } = user;
@@ -33,11 +34,16 @@ export async function findSessionByToken(token: string) {
   });
 }
 
-function verifyPassword(user: User, password: string) {
-  return bcrypt.compare(password, user.password);
+export async function logout(token: string) {
+  const session = await sessionRepository.findOne({
+    where: { token },
+  });
+
+  if (session) {
+    await sessionRepository.remove(session);
+  }
 }
 
-function generateSessionToken(user: User) {
-  const token = crypto.randomBytes(32).toString('hex');
-  return token;
+export async function getUserById(id: number) {
+  return userRepository.findOneBy({ id });
 }

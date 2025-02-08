@@ -1,7 +1,7 @@
 import { AppError } from '../utils/errors.utils';
 
-export class UserWithSameNameError extends AppError {
-  constructor(name: string) {
-    super(`Name ${name} is already taken`, 409);
+export class UserWithSameEmailError extends AppError {
+  constructor(email: string) {
+    super(`Email ${email} is already taken`, 409);
   }
 }

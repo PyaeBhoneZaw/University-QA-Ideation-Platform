@@ -7,7 +7,11 @@ export const authenticate = (
   next: NextFunction,
 ) => {
   if (!req.user) {
-    next(new AppError('Unauthorized', 401));
+    return next(new AppError('Unauthorized', 401));
+  }
+
+  if (req.session!.expiredAt < new Date()) {
+    return next(new AppError('Session expired', 401));
   }
   next();
 };

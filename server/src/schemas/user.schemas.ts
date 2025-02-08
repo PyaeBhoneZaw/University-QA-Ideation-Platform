@@ -2,11 +2,17 @@ import { z } from 'zod';
 import { ROLES } from '../constants/role.constants';
 
 export const createUserSchema = z.object({
-  name: z.string().min(2, 'Name must have at least 2 characters'),
-  role: z.nativeEnum(ROLES, {
+  fullname: z.string().min(2, 'Name must have at least 2 characters'),
+  role: z.enum([ROLES.STAFF, ROLES.QA_COOR, ROLES.QA_MANAGER], {
     required_error: 'Role must be selected',
     invalid_type_error: 'Invalid Role',
   }),
+  email: z
+    .string({ required_error: 'Email is required' })
+    .email('Invalid Email'),
+  phone: z.string().min(10, 'Phone number must have at least 10 characters'),
+  departmentId: z.number({ required_error: 'Department is required' }),
+  password: z.string().min(6, 'Password must have at least 6 characters'),
 });
 
 export type CreateUserSchema = z.infer<typeof createUserSchema>;

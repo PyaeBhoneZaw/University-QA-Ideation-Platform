@@ -6,12 +6,12 @@ import { createUserSchema } from '../schemas/user.schemas';
 import { authorize } from '../middlewares/authorize.middleware';
 const userRoutes = Router();
 
-userRoutes.get('/', authenticate, authorize('student:read'), getUserHandler);
+userRoutes.get('/', authenticate, authorize('staff:read'), getUserHandler);
 
 userRoutes.post(
   '/',
   authenticate,
-  authorize('student:create'),
+  authorize('staff:create'),
   validate('body', createUserSchema),
   createUserHandler,
 );

@@ -13,7 +13,10 @@ export const extractAuthInfoMiddleware = async (
   const sessionId = req.cookies.sessionId;
   if (sessionId) {
     const session = await findSessionByToken(sessionId);
-    req.user = session?.user;
+    if (session) {
+      req.user = session.user;
+      req.session = session;
+    }
   }
   next();
 };
