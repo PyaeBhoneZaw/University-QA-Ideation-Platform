@@ -1,17 +1,19 @@
 import { CreateUserSchema } from '../schemas/user.schemas';
-import { userRepository } from '../repositories/user.repository';
 import { UserWithSameEmailError } from '../errors/user.errors';
 import { ROLES } from '../constants/role.constants';
 import { AppError } from '../utils/errors.utils';
 import { hashPassword } from '../utils/auth.utils';
+import prisma from '../prisma';
 
 export const getUsers = () => {
-  return userRepository.find();
+  return prisma.user.findMany();
 };
 
 export const createUser = async (data: CreateUserSchema) => {
-  const userWithSameEmail = await userRepository.findOneBy({
-    email: data.email,
+  const userWithSameEmail = await prisma.user.findFirst({
+    where: {
+      email: data.email,
+    },
   });
 
   if (userWithSameEmail) {
@@ -19,9 +21,11 @@ export const createUser = async (data: CreateUserSchema) => {
   }
 
   if (data.role === ROLES.QA_COOR) {
-    const qaCoorWithSameDep = await userRepository.findOneBy({
-      department: { id: data.departmentId },
-      role: ROLES.QA_COOR,
+    const qaCoorWithSameDep = await prisma.user.findFirst({
+      where: {
+        department: { id: data.departmentId },
+        role: ROLES.QA_COOR,
+      },
     });
 
     if (qaCoorWithSameDep) {
@@ -33,8 +37,10 @@ export const createUser = async (data: CreateUserSchema) => {
   }
 
   if (data.role === ROLES.QA_MANAGER) {
-    const qaManager = await userRepository.findOneBy({
-      role: ROLES.QA_MANAGER,
+    const qaManager = await prisma.user.findFirst({
+      where: {
+        role: ROLES.QA_MANAGER,
+      },
     });
     if (qaManager) {
       throw new AppError('QA Manager already exists', 409);
@@ -43,15 +49,16 @@ export const createUser = async (data: CreateUserSchema) => {
 
   const hashedPassword = await hashPassword(data.password);
 
-  const user = userRepository.create({
-    department: { id: data.departmentId },
-    email: data.email,
-    fullname: data.fullname,
-    phone: data.phone,
-    role: data.role,
-    password: hashedPassword,
+  const user = await prisma.user.create({
+    data: {
+      department: { connect: { id: data.departmentId } },
+      email: data.email,
+      fullname: data.fullname,
+      phone: data.phone,
+      role: data.role,
+      password: hashedPassword,
+    },
   });
-  await userRepository.save(user);
   const { password: _1, ...rest } = user;
   return rest;
 };

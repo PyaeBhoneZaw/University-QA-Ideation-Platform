@@ -1,7 +1,7 @@
 import { Role } from '../constants/role.constants';
-import { User } from '../entities/user.entity';
 import { compare, hash } from 'bcrypt';
 import crypto from 'crypto';
+import type { User } from '@prisma/client';
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | '*';
 export type Resource = 'staff' | 'idea' | 'comment' | 'vote' | 'all';
@@ -20,7 +20,7 @@ export function can(
   permissions: Permission | Permission[],
 ): boolean {
   const _permissions = Array.isArray(permissions) ? permissions : [permissions];
-  const userPermissions = rules[user.role];
+  const userPermissions = rules[user.role as Role];
   return userPermissions ?
       _permissions.some((permission) => userPermissions.includes(permission))
     : false;

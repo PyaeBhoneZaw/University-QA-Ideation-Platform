@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id   Int    @id() @default(autoincrement())
+  name String @db.VarChar
+  user User[]
+
+  @@map("departments")
+}
+
+model Session {
+  id        Int      @id() @default(autoincrement())
+  token     String   @db.VarChar
+  expiredAt DateTime @map("expired_at") @db.Timestamp(6)
+  userId    Int?     @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id           Int         @id() @default(autoincrement())
+  role         String      @db.VarChar
+  password     String      @db.VarChar
+  fullname     String      @db.VarChar
+  email        String      @unique() @db.VarChar
+  phone        String      @db.VarChar
+  isDeleted    Boolean     @default(false) @map("is_deleted")
+  departmentId Int?        @map("department_id")
+  session      Session[]
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  @@map("users")
+}
