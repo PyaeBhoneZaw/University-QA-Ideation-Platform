@@ -1,9 +1,10 @@
 export type UserRole = "admin" | "staff" | "coordinator" | "manager";
 
 export interface User {
-  _id: string;
-  name: string;
+  id: string;
+  fullname: string;
   email: string;
-  password: string;
+  phone: string;
   role: UserRole;
+  department: string;
 }
