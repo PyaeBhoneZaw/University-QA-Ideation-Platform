@@ -1,6 +1,6 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, ThemeOptions } from "@mui/material/styles";
 
-const theme = createTheme({
+const theme: ThemeOptions = createTheme({
   palette: {
     primary: {
       main: "#222",
@@ -34,7 +34,7 @@ const theme = createTheme({
     },
   },
   typography: {
-    fontFamily: ["sans-serif"],
+    fontFamily: ["sans-serif"].join(","),
     h1: {
       fontSize: "3rem",
       fontWeight: 700,
