@@ -1,14 +1,20 @@
 import { DepartmentWithSameNameError } from '../errors/department.errors';
-import { departmentRepository } from '../repositories/department.repository';
+import prisma from '../prisma';
 import { CreateDepartmentSchema } from '../schemas/department.schemas';
 
 export const createDepartment = async (data: CreateDepartmentSchema) => {
-  const departmentWithSameName = await departmentRepository.findOneBy({
-    name: data.name,
+  const departmentWithSameName = await prisma.department.findFirst({
+    where: {
+      name: data.name,
+    },
   });
   if (departmentWithSameName) {
     throw new DepartmentWithSameNameError(data.name);
   }
-  const department = departmentRepository.create(data);
-  return departmentRepository.save(department);
+  const department = await prisma.department.create({
+    data: {
+      name: data.name,
+    },
+  });
+  return department;
 };
