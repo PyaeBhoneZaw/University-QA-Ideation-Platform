@@ -1,7 +1,7 @@
 import React from "react";
 
-const RoleAssignment = () => {
+const RegisterAccount = () => {
   return <div>RoleAssignment</div>;
 };
 
-export default RoleAssignment;
+export default RegisterAccount;

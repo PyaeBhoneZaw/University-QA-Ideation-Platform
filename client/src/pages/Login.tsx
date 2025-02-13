@@ -9,10 +9,10 @@ type LoginProps = {
 const Login = ({ setUser }: LoginProps) => {
   const navigate = useNavigate();
 
-  // const role:UserRole = 'admin';
-  // const role:UserRole = 'manager';
+  const role: UserRole = "admin";
+  //const role: UserRole = "manager";
   // const role:UserRole = 'coordinator';
-  const role: UserRole = "staff";
+  //const role: UserRole = "staff";
 
   useEffect(() => {
     const loggedInUser: User = {
