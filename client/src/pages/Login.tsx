@@ -16,10 +16,10 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
 
   const navigate = useNavigate();
 
-  // const role:UserRole = 'admin';
-  // const role:UserRole = 'manager';
+  const role: UserRole = "admin";
+  //const role: UserRole = "manager";
   // const role:UserRole = 'coordinator';
-  const role: UserRole = 'staff';
+  // const role: UserRole = 'staff';
 
   // this is dummy user
   const handleSubmit = (event: React.FormEvent) => {

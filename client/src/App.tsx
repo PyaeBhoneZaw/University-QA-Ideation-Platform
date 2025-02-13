@@ -13,6 +13,10 @@ import AdminDashBoard from "./pages/AdminDashBoard";
 import StaffDashBoard from "./pages/StaffDashBoard";
 import CoordinatorDashBoard from "./pages/CoordinatorDashBoard";
 import ManagerDashBoard from "./pages/ManagerDashBoard";
+import Navbar from "./components/Navbar";
+import DashboardLayout from "./components/DashboardLayout";
+import RegisterAccount from "./components/RegisterAccount";
+import { User } from "./types/user";
 
 const App = () => {
   const [user, setUser] = React.useState<User | null>(null);
@@ -44,12 +48,25 @@ const App = () => {
       <Router>
         <Routes>
           <Route path="/login" element={<Login setUser={setUser} />} />
+
           <Route
             path="/"
             element={
-              <ProtectedRoute user={user}>{getDashboard()}</ProtectedRoute>
+              <DashboardLayout user={user}>
+                <ProtectedRoute user={user}>{getDashboard()}</ProtectedRoute>
+              </DashboardLayout>
             }
           />
+          <Route
+            path="/register"
+            element={
+              <DashboardLayout user={user}>
+                <ProtectedRoute user={user} requiredRole="admin">
+                  <RegisterAccount />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          ></Route>
         </Routes>
       </Router>
     </ThemeProvider>

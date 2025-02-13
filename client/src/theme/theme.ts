@@ -3,18 +3,18 @@ import { createTheme, ThemeOptions } from "@mui/material/styles";
 const theme: ThemeOptions = createTheme({
   palette: {
     primary: {
-      main: "#222",
+      main: "#FFE3C7",
     },
     secondary: {
-      main: "#ccc",
+      main: "#49454F",
     },
     background: {
-      default: "#FFF6E5",
+      default: "#FFFFFF",
       paper: "#FFFFFF",
     },
     text: {
-      primary: "#FFF",
-      secondary: "#222",
+      primary: "#49454F",
+      secondary: "#FFE3C7",
     },
     error: {
       main: "#FF6F61",
@@ -34,7 +34,7 @@ const theme: ThemeOptions = createTheme({
     },
   },
   typography: {
-    fontFamily: ["sans-serif"].join(","),
+    fontFamily: ["Open-Sans", "sans-serif"].join(","),
     h1: {
       fontSize: "3rem",
       fontWeight: 700,
