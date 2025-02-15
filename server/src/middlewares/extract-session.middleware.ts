@@ -1,16 +1,17 @@
-import type {
-  Request as extractAuthInfo,
-  Response,
-  NextFunction,
-} from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { findSessionByToken } from '../services/auth.service';
+import { pinoLogger } from '../utils/logger';
 
-export const extractAuthInfoMiddleware = async (
-  req: extractAuthInfo,
+const logger = pinoLogger.child({ context: 'extract-auth-info' });
+
+export async function extractAuthInfo(
+  req: Request,
   res: Response,
   next: NextFunction,
-) => {
+) {
+  logger.info({ message: 'extracting auth info' });
   const sessionId = req.cookies.session;
+  console.log({ sessionId, message: 'from auth session middleware' });
   if (sessionId) {
     const session = await findSessionByToken(sessionId);
     if (session) {
@@ -19,4 +20,4 @@ export const extractAuthInfoMiddleware = async (
     }
   }
   next();
-};
+}

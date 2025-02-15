@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
 import express from 'express';
-import { extractAuthInfoMiddleware } from './middlewares/extract-session.middleware';
+import { extractAuthInfo } from './middlewares/extract-session.middleware';
 import userRoutes from './routes/user.routes';
 import { errorHandler } from './utils/errors.utils';
 // import { pinoLogger } from './utils/logger';
@@ -16,7 +16,11 @@ export function buildApp() {
 
   app.use(express.json());
   app.use(cookieParser());
-  app.use(extractAuthInfoMiddleware);
+  app.use((req, res, next) => {
+    console.log('just logging around');
+    next();
+  });
+  app.use(extractAuthInfo);
   app.use(httpLogger);
   app.use(
     cors({

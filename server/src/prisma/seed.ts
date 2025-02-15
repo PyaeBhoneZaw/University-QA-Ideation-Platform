@@ -1,5 +1,5 @@
-import prisma from '../src/prisma';
-import { hashPassword } from '../src/utils/auth.utils';
+import prisma from '../prisma';
+import { hashPassword } from '../utils/auth.utils';
 
 async function seed() {
   const [adminDep] = await prisma.department.createManyAndReturn({
