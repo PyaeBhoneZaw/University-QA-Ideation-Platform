@@ -1,7 +1,6 @@
 import request from 'supertest';
 import { buildApp } from '../../app';
 import { type Express } from 'express';
-import { DataSource } from 'typeorm';
 import prisma from '../../prisma';
 
 describe('GET /health', () => {

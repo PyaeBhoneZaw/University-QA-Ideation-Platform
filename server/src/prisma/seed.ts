@@ -17,7 +17,7 @@ async function seed() {
       role: 'ADMIN',
       password: await hashPassword('Admin123!'),
       phone: '1234567890',
-      departmentId: adminDep.id,
+      departmentId: adminDep!.id,
     },
   });
 }

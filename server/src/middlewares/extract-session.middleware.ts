@@ -9,10 +9,9 @@ export async function extractAuthInfo(
   res: Response,
   next: NextFunction,
 ) {
-  logger.info({ message: 'extracting auth info' });
   const sessionId = req.cookies.session;
-  console.log({ sessionId, message: 'from auth session middleware' });
   if (sessionId) {
+    logger.info({ sessionId });
     const session = await findSessionByToken(sessionId);
     if (session) {
       req.user = session.user;
