@@ -6,11 +6,6 @@ import prisma from '../prisma';
 export async function login({ email, password }: LoginSchema) {
   const user = await prisma.user.findFirst({
     where: { email },
-    select: {
-      id: true,
-      email: true,
-      password: true,
-    },
   });
   if (!user || !(await comparePassword(user.password, password))) {
     throw new InvalidCredentialsError();
@@ -32,7 +27,11 @@ export async function findSessionByToken(token: string) {
   return prisma.session.findFirst({
     where: { token },
     include: {
-      user: true,
+      user: {
+        omit: {
+          password: true,
+        },
+      },
     },
   });
 }

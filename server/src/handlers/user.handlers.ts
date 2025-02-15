@@ -1,13 +1,12 @@
+import { GetUsersSchema } from '../schemas/user.schemas';
 import { createUser, getUsers } from '../services/user.service';
 import { handler } from '../utils/handler.utils';
 
 export const getUserHandler = handler(async (req, res) => {
-  const users = await getUsers();
+  const result = await getUsers(req.query as GetUsersSchema);
   res.json({
     success: true,
-    result: {
-      users,
-    },
+    result,
   });
 });
 

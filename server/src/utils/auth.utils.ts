@@ -21,9 +21,16 @@ export function can(
 ): boolean {
   const _permissions = Array.isArray(permissions) ? permissions : [permissions];
   const userPermissions = rules[user.role as Role];
-  return userPermissions ?
-      _permissions.some((permission) => userPermissions.includes(permission))
-    : false;
+  if (!userPermissions) return false;
+
+  return _permissions.some((permission) => {
+    const [, action] = permission.split(':') as [Resource, Action];
+    return (
+      userPermissions.includes(permission) ||
+      userPermissions.includes(`all:${action}`) ||
+      userPermissions.includes('all:*')
+    );
+  });
 }
 
 const SALT_ROUNDS = 10;

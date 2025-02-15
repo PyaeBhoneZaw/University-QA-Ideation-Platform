@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { ROLES } from '../constants/role.constants';
+import {
+  paginationSchema,
+  transformPaginationSchema,
+} from '../utils/pagination.utils';
 
 export const createUserSchema = z.object({
   fullname: z.string().min(2, 'Name must have at least 2 characters'),
@@ -16,3 +20,9 @@ export const createUserSchema = z.object({
 });
 
 export type CreateUserSchema = z.infer<typeof createUserSchema>;
+
+export const getUsersSchema = paginationSchema.transform(
+  transformPaginationSchema,
+);
+
+export type GetUsersSchema = z.infer<typeof getUsersSchema>;
