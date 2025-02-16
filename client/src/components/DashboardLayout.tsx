@@ -1,0 +1,164 @@
+import React, { useState } from "react";
+import {
+  AppBar,
+  Box,
+  CssBaseline,
+  Drawer,
+  IconButton,
+  Toolbar,
+  Typography,
+  Avatar,
+  Tooltip,
+  List,
+  ListItemIcon,
+  ListItemText,
+  ListItemButton,
+  ListItem,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import HomeIcon from "@mui/icons-material/Home";
+import SettingsIcon from "@mui/icons-material/Settings";
+import { NavItem, NavItemBtn, NavList } from "../styles/customStyles";
+import { Dashboard } from "@mui/icons-material";
+import { adminNavItems, managerNavItems } from "../constants/navItems";
+import theme from "../theme/theme";
+import { useNavigate } from "react-router-dom";
+
+const drawerWidth = 220;
+
+type DashboardLayoutProps = {
+  children: React.ReactNode;
+  user: any;
+};
+
+const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const navigate = useNavigate();
+
+  const getNavItems = () => {
+    switch (user?.role) {
+      case "admin":
+        return adminNavItems;
+      case "manager":
+        return managerNavItems;
+      default:
+        return [];
+    }
+  };
+
+  const drawer = (
+    <Box sx={{ width: drawerWidth, p: 2, marginTop: "4rem" }}>
+      <NavList>
+        {getNavItems().map((navItem) => {
+          return (
+            <ListItem disablePadding key={navItem.text}>
+              <NavItemBtn
+                onClick={() => {
+                  navigate(navItem.link);
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: "auto", mb: 1 }}>
+                  {" "}
+                  <navItem.icon color="primary" />
+                </ListItemIcon>
+                <ListItemText primary={navItem.text} />
+              </NavItemBtn>
+            </ListItem>
+          );
+        })}
+      </NavList>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: "flex" }}>
+      <CssBaseline />
+
+      <AppBar
+        position="fixed"
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+      >
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            edge="start"
+            onClick={handleDrawerToggle}
+            sx={{ mr: 2, display: { md: "none" } }}
+          >
+            <MenuIcon />
+          </IconButton>
+
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            LOGO
+          </Typography>
+
+          <Tooltip title="Account Menu">
+            <IconButton>
+              <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+            </IconButton>
+          </Tooltip>
+        </Toolbar>
+      </AppBar>
+
+      <Box component="nav">
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={handleDrawerToggle}
+          ModalProps={{ keepMounted: true }}
+          sx={{
+            display: { xs: "block", md: "none" },
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              backgroundColor: theme.palette?.secondary.main,
+            },
+          }}
+        >
+          {drawer}
+        </Drawer>
+
+        <Drawer
+          variant="permanent"
+          sx={{
+            display: { xs: "none", md: "block" },
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              boxSizing: "border-box",
+              overflowX: "hidden",
+              backgroundColor: theme.palette?.secondary.main,
+            },
+          }}
+          open
+        >
+          {drawer}
+        </Drawer>
+      </Box>
+
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: 3,
+          width: { md: `calc(100% - ${drawerWidth}px)` },
+          mt: { xs: 8, md: 10 },
+          ml: { md: `${drawerWidth}px` },
+          transition: (theme) =>
+            theme.transitions.create("margin", {
+              easing: theme.transitions.easing.sharp,
+              duration: theme.transitions.duration.leavingScreen,
+            }),
+        }}
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+};
+
+export default DashboardLayout;
