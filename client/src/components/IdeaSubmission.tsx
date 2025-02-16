@@ -38,16 +38,17 @@ const IdeaSubmissionForm: React.FC = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
-      setFile(event.target.files[0]);
+      const newFiles = Array.from(event.target.files);
+      setFiles((prevFiles) => [...prevFiles, ...newFiles]);
     }
   };
 
-  const handleFileRemove = () => {
-    setFile(null);
+  const handleFileRemove = (index: number) => {
+    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -56,7 +57,7 @@ const IdeaSubmissionForm: React.FC = () => {
       //  show an alert or error message
       return;
     }
-    console.log({ title, idea, selectedCategories, anonymous, file }); // Sent data to server
+    console.log({ title, idea, selectedCategories, anonymous, files }); // Sent data to server
   };
 
   return (
@@ -159,25 +160,26 @@ const IdeaSubmissionForm: React.FC = () => {
               color: "#000",
               borderRadius: 20,
               textTransform: "none",
-              boxShadow: "none",
+              boxShadow: "0px 3px 5px rgba(0, 0, 0, 0.2)",
               "&:hover": {
                 backgroundColor: theme.palette?.background?.default,
                 opacity: 0.9,
-                boxShadow: "none",
+                boxShadow: "0px 5px 10px rgba(0, 0, 0, 0.25)",
               },
             }}
           >
             Upload a File
-            <input type="file" hidden onChange={handleFileChange} />
+            <input type="file" multiple hidden onChange={handleFileChange} />
           </Button>
-          {file && (
-            <Box sx={{ display: "flex", alignItems: "center", ml: 2 }}>
+          {/* Display all files */}
+          {files.map((file, index) => (
+            <Box key={index} sx={{ display: "flex", alignItems: "center", ml: 2 }}>
               <Typography>{file.name}</Typography>
-              <IconButton onClick={handleFileRemove} size="small" sx={{ ml: 1 }}>
+              <IconButton onClick={() => handleFileRemove(index)} size="small" sx={{ ml: 1 }}>
                 <CancelIcon fontSize="small" />
               </IconButton>
             </Box>
-          )}
+          ))}
         </Box>
 
         {/* Divider */}
