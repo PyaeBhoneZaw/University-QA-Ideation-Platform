@@ -5,6 +5,7 @@ import {
   Link,
   List,
   ListItemButton,
+  Paper,
   TextField,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -37,4 +38,16 @@ export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
   "&:hover": {
     backgroundColor: theme.palette.secondary.light,
   },
+}));
+
+export const LoginPaper = styled(Paper)(({ theme }) => ({
+  padding: "3.5rem",
+  width: "100%",
+  maxWidth: "400px",
+  display: "flex",
+  flexDirection: "column",
+  borderRadius: 2,
+  gap: 4,
+  zIndex: 1,
+  backgroundColor: "white",
 }));

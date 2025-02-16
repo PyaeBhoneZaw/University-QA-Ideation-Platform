@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
-import { Box, Paper, Typography, TextField, Button, FormControlLabel, Checkbox } from '@mui/material';
-import backgroundImage from '../assets/images/login_background.jpg';
-import { useNavigate } from 'react-router-dom';
-import { User, UserRole } from '../types/user';
-import logo from '../assets/logoipsum-357.svg';
+import React, { useState } from "react";
+import {
+  Box,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  FormControlLabel,
+  Checkbox,
+} from "@mui/material";
+import backgroundImage from "../assets/images/login_background.jpg";
+import { useNavigate } from "react-router-dom";
+import { User, UserRole } from "../types/user";
+import logo from "../assets/logoipsum-357.svg";
+import theme from "../theme/theme";
+import { LoginPaper } from "../styles/customStyles";
 
 type LoginProps = {
   setUser: (user: User) => void;
@@ -44,37 +54,53 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
+        minHeight: "100vh",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        position: "relative", // Ensure relative positioning for overlay
         backgroundImage: `url(${backgroundImage})`,
-        opacity: 0.7,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
-      <Paper
-        elevation={3}
+      {/* Background Overlay */}
+      <Box
         sx={{
-          p: 4,
-          width: '100%',
-          maxWidth: 400,
-          display: 'flex',
-          flexDirection: 'column',
-          borderRadius: 2,
-          gap: 4,
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          backgroundColor: "rgba(0, 0, 0, 0.5)",
         }}
-      >
+      />
+
+      <LoginPaper elevation={6}>
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 2 , gap: 2}}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', mb: 2}}> 
-            <img src={logo} alt="University Logo" style={{ marginRight: '8px', height: '40px' }} />
-            <Typography variant="subtitle1" sx={{ color: 'primary.main' }}>
+        <Box sx={{ textAlign: "center", mb: 2, gap: 2 }}>
+          <Box
+            display="flex"
+            alignItems="center"
+            justifyContent="flex-start"
+            mb={2}
+          >
+            <img
+              src={logo}
+              alt="University Logo"
+              style={{ marginRight: "8px", height: "40px" }}
+            />
+            <Typography variant="subtitle1" color="black">
               University of Smith
             </Typography>
           </Box>
-          <Typography variant="h2" sx={{ color: 'primary.main', textAlign: 'center' }}>
+          <Typography
+            mt={1}
+            variant="h1"
+            color="black"
+            textAlign="center"
+            fontFamily={theme?.typography?.fontFamily[1]}
+          >
             Login to Continue
           </Typography>
         </Box>
@@ -83,56 +109,99 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
         <Box
           component="form"
           onSubmit={handleSubmit}
-          sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}
+          display="flex"
+          flexDirection="column"
+          gap={3}
+          mt={2}
+          width="100%"
         >
-          <TextField
-            label="Email"
-            type="email"
-            variant="outlined"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 20,
-                '& input': {
-                  color: 'black',
+          <Box display="flex" flexDirection="column" gap={1}>
+            <label
+              htmlFor="email"
+              style={{
+                color: "#000",
+                fontFamily: "Roboto,serif",
+              }}
+            >
+              Email
+            </label>
+            <TextField
+              size="small"
+              id="email"
+              hiddenLabel
+              type="email"
+              variant="outlined"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              fullWidth
+              color="secondary"
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 20,
+                  padding: ".25rem 0",
                 },
-              },
-            }}
-          />
-          <TextField
-            label="Password"
-            type="password"
-            variant="outlined"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 20,
-                '& input': {
-                  color: 'black',
+              }}
+            />
+          </Box>
+          <Box display="flex" flexDirection="column" gap={1}>
+            <label
+              htmlFor="email"
+              style={{
+                color: "#000",
+                fontFamily: "Roboto,serif",
+              }}
+            >
+              Password
+            </label>
+            <TextField
+              size="small"
+              hiddenLabel
+              type="password"
+              variant="outlined"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              fullWidth
+              color="secondary"
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 20,
+                  padding: ".25rem 0",
                 },
-              },
-            }}
-          />
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-              />
-            }
-            label={<Typography color="primary">Remember Me</Typography>}
-          />
-          <Button variant="contained" color="primary" type="submit" fullWidth sx={{ borderRadius: 20 }}>
-            Login
-          </Button>
+              }}
+            />
+          </Box>
+          <Box display="flex" flexDirection="column" gap={1}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  sx={{
+                    color: "secondary.main",
+                  }}
+                  color="secondary"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+              }
+              label={
+                <Typography color="black" fontWeight={400}>
+                  Remember Me
+                </Typography>
+              }
+            />
+            <Button
+              variant="contained"
+              color="secondary"
+              type="submit"
+              fullWidth
+              sx={{ borderRadius: 20 }}
+            >
+              Login
+            </Button>
+          </Box>
         </Box>
-      </Paper>
+      </LoginPaper>
     </Box>
   );
 };
