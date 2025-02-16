@@ -29,12 +29,12 @@ const theme: ThemeOptions = createTheme({
       main: "#457B9D",
     },
     common: {
-      black: "#222",
+      black: "#000",
       white: "#fff",
     },
   },
   typography: {
-    fontFamily: ["Open-Sans", "sans-serif"].join(","),
+    fontFamily: ["Roboto", "DM Serif Display", "sans-serif"].join(","),
     h1: {
       fontSize: "3rem",
       fontWeight: 700,
