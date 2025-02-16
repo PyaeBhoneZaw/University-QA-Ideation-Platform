@@ -3,6 +3,7 @@ import { Box, Paper, Typography, TextField, Button, FormControlLabel, Checkbox }
 import backgroundImage from '../assets/images/login_background.jpg';
 import { useNavigate } from 'react-router-dom';
 import { User, UserRole } from '../types/user';
+import logo from '../assets/logoipsum-357.svg';
 
 type LoginProps = {
   setUser: (user: User) => void;
@@ -19,7 +20,8 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
   // const role:UserRole = 'manager';
   // const role:UserRole = 'coordinator';
   const role: UserRole = 'staff';
-  
+
+  // this is dummy user
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -27,7 +29,7 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
       id: '123',
       fullname: 'Aung Aung',
       role,
-      email: 'admin@email.com', 
+      email: 'admin@email.com',
       phone: '12345678',
       department: 'IT',
     };
@@ -60,16 +62,19 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
           maxWidth: 400,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
           borderRadius: 2,
+          gap: 4,
         }}
       >
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 2 }}>
-          <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
-            University of Smith
-          </Typography>
-          <Typography variant="subtitle1" sx={{ color: 'primary.main' }}>
+        <Box sx={{ textAlign: 'center', mb: 2 , gap: 2}}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', mb: 2}}> 
+            <img src={logo} alt="University Logo" style={{ marginRight: '8px', height: '40px' }} />
+            <Typography variant="subtitle1" sx={{ color: 'primary.main' }}>
+              University of Smith
+            </Typography>
+          </Box>
+          <Typography variant="h2" sx={{ color: 'primary.main', textAlign: 'center' }}>
             Login to Continue
           </Typography>
         </Box>
@@ -78,7 +83,7 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
         <Box
           component="form"
           onSubmit={handleSubmit}
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}
+          sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}
         >
           <TextField
             label="Email"
@@ -91,7 +96,7 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
             sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: 20,
-                '& input': { 
+                '& input': {
                   color: 'black',
                 },
               },
@@ -108,7 +113,7 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
             sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: 20,
-                '& input': { 
+                '& input': {
                   color: 'black',
                 },
               },
