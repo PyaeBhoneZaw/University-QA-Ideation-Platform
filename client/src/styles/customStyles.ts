@@ -46,8 +46,16 @@ export const LoginPaper = styled(Paper)(({ theme }) => ({
   maxWidth: "400px",
   display: "flex",
   flexDirection: "column",
-  borderRadius: 2,
+  borderRadius: 4,
   gap: 4,
   zIndex: 1,
   backgroundColor: "white",
+  [theme.breakpoints.down("md")]: {
+    width: "50%",
+    padding: "3rem",
+  },
+  [theme.breakpoints.down("sm")]: {
+    width: "100%",
+    padding: "3rem",
+  },
 }));
