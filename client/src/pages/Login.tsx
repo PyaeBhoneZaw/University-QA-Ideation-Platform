@@ -13,7 +13,11 @@ import { useNavigate } from "react-router-dom";
 import { User, UserRole } from "../types/user";
 import logo from "../assets/logoipsum-357.svg";
 import theme from "../theme/theme";
-import { LoginPaper } from "../styles/customStyles";
+import {
+  LoginPaper,
+  LoginContainer,
+  LoginOverlay,
+} from "../styles/customStyles";
 
 type LoginProps = {
   setUser: (user: User) => void;
@@ -52,29 +56,9 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        position: "relative", // Ensure relative positioning for overlay
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
+    <LoginContainer backgroundImage={backgroundImage}>
       {/* Background Overlay */}
-      <Box
-        sx={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          backgroundColor: "rgba(0, 0, 0, 0.5)",
-        }}
-      />
+      <LoginOverlay />
 
       <LoginPaper elevation={6}>
         {/* Header */}
@@ -202,7 +186,7 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
           </Box>
         </Box>
       </LoginPaper>
-    </Box>
+    </LoginContainer>
   );
 };
 
