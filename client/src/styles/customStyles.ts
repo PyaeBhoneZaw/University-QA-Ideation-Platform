@@ -42,12 +42,48 @@ export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
 
 export const LoginPaper = styled(Paper)(({ theme }) => ({
   padding: "3.5rem",
-  width: "100%",
+  width: "100%", 
   maxWidth: "400px",
   display: "flex",
   flexDirection: "column",
-  borderRadius: 2,
+  borderRadius: "16px",
   gap: 4,
   zIndex: 1,
   backgroundColor: "white",
+  [theme.breakpoints.down('sm')]: {
+    maxWidth: "100%", 
+    borderRadius: '16px 16px 0 0',
+    position: 'fixed',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: "2rem",
+    boxSizing: 'border-box',
+  },
+}));
+
+
+export const LoginContainer = styled(Box)<{ backgroundImage: string }>(
+  ({ theme, backgroundImage }) => ({
+    minHeight: "100vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+    backgroundImage: `url(${backgroundImage})`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    [theme.breakpoints.down('sm')]: {
+      alignItems: "flex-end",
+    },
+  })
+);
+
+export const LoginOverlay = styled(Box)(({ theme }) => ({
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  backgroundColor: "rgba(0, 0, 0, 0.5)",
 }));
