@@ -16,18 +16,19 @@ import ManagerDashBoard from "./pages/ManagerDashBoard";
 import Navbar from "./components/Navbar";
 import DashboardLayout from "./components/DashboardLayout";
 import RegisterAccount from "./components/RegisterAccount";
-import { User } from "./types/user";
 import { Toaster } from "react-hot-toast";
+import { useAuthStore } from "./stores/useAuthStore";
 
 const App = () => {
-  const [user, setUser] = React.useState<User | null>(null);
+  // const [user, setUser] = React.useState<User | null>(null);
+  const { user } = useAuthStore();
 
-  React.useEffect(() => {
-    const registeredUser = localStorage.getItem("user");
-    if (registeredUser) {
-      setUser(JSON.parse(registeredUser));
-    }
-  }, []);
+  // React.useEffect(() => {
+  //   const registeredUser = user;
+  //   if (registeredUser) {
+  //     setUser(JSON.parse(registeredUser));
+  //   }
+  // }, []);
 
   const getDashboard = () => {
     switch (user?.role) {
@@ -56,7 +57,7 @@ const App = () => {
       />
       <Router>
         <Routes>
-          <Route path="/login" element={<Login setUser={setUser} />} />
+          <Route path="/login" element={<Login />} />
 
           <Route
             path="/"

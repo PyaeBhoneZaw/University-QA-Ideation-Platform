@@ -14,6 +14,7 @@ import { User, UserRole } from "../types/user";
 import logo from "../assets/logoipsum-357.svg";
 import theme from "../theme/theme";
 import { LoginPaper, LoginContainer, LoginOverlay } from "../styles/customStyles";
+import useAuth from "../hooks/useAuth";
 
 type LoginProps = {
   setUser: (user: User) => void;
@@ -23,32 +24,38 @@ const Login: React.FC<LoginProps> = ({ setUser }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const { login } = useAuth();
+
 
   const navigate = useNavigate();
 
   const role: UserRole = "admin";
   //const role: UserRole = "manager";
   // const role:UserRole = 'coordinator';
-  // const role: UserRole = 'staff';
+  // const role: UserRole = "staff";
 
   // this is dummy user
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // const loggedInUser: User = {
+    //   id: "123",
+    //   fullname: "Aung Aung",
+    //   role,
+    //   email: "admin@email.com",
+    //   phone: "12345678",
+    //   department: "IT",
+    // };
 
-    const loggedInUser: User = {
-      id: '123',
-      fullname: 'Aung Aung',
-      role,
-      email: 'admin@email.com',
-      phone: '12345678',
-      department: 'IT',
-    };
+    // localStorage.setItem("user", JSON.stringify(loggedInUser));
 
-    localStorage.setItem('user', JSON.stringify(loggedInUser));
+    // setUser(loggedInUser);
 
-    setUser(loggedInUser);
-
-    navigate('/');
+    try {
+      await login(email, password);
+      navigate("/"); 
+    } catch (err: any) {
+      console.log(err);
+    }
   };
 
   return (

@@ -1,23 +1,14 @@
 import { useState, useEffect } from "react";
 import { AuthContextType } from "../context/AuthContext";
 import { User } from "../types/user";
-import { useUserStore } from "../stores/useUserStore";
-import { API_BASE_URL } from "../api/api";
+import { useAuthStore, Session } from "../stores/useAuthStore";
+import { API_BASE_URL } from "../utils/apiConfig";
 
 const useAuth = (): AuthContextType => {
   
-  const addUser = useUserStore((state) => state.addUser);
-  const removeUser = useUserStore((state) => state.removeUser);
+  const { login: storeLogin, logout: storeLogout } = useAuthStore(); // Zustand store
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (storedToken) {
-      setToken(storedToken);
-    }
-  }, []);
 
   // API Login functions
   const login = async (email: string, password: string): Promise<boolean> => {
@@ -32,15 +23,13 @@ const useAuth = (): AuthContextType => {
         throw new Error("Email or Password mismatch");
       }
       const data = await response.json();
-      console.log("Response:", data);
+      console.log("Login Response:", data);
 
-      const loginUser = data.result.user;
-      setUser((loginUser));
-
-      addUser(loginUser);
-      setToken(data.result.token);
-
-      localStorage.setItem("token", data.result.token);
+      const loginUser: User = data.result.user;
+      const token: string = data.result.token;
+      const session: Session = data.result.session;
+   
+      storeLogin(loginUser, token, session);
 
       return true;
     } catch (error) {
@@ -60,14 +49,11 @@ const useAuth = (): AuthContextType => {
         throw new Error("Logout Fail");
       }
       const data = await response.json();
-      console.log("Log out Response", data);
+      console.log("Log out successful", data);
       
       setUser(null);
       setToken(null);
-      if (user?.id) {
-        removeUser(user.id);
-      }
-      localStorage.removeItem("token");
+      storeLogout();
 
       return true;
     }
