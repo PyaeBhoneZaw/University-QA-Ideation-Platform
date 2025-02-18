@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Box,
+  Paper,
   Typography,
   TextField,
   Button,
@@ -9,6 +10,7 @@ import {
 } from "@mui/material";
 import backgroundImage from "../assets/images/login_background.jpg";
 import { useNavigate } from "react-router-dom";
+import { User, UserRole } from "../types/user";
 import logo from "../assets/logoipsum-357.svg";
 import theme from "../theme/theme";
 import {
@@ -17,7 +19,6 @@ import {
   LoginOverlay,
 } from "../styles/customStyles";
 import useAuth from "../hooks/useAuth";
-import { showErrorMessage } from "../utils/errorObject";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -29,12 +30,12 @@ const Login = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
     try {
       await login(email, password);
-      //navigate("/");
+      navigate("/");
     } catch (err: any) {
       console.log(err);
-      showErrorMessage(err);
     }
   };
 
@@ -172,5 +173,4 @@ const Login = () => {
     </LoginContainer>
   );
 };
-
 export default Login;

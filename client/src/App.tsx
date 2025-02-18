@@ -63,6 +63,14 @@ const App = () => {
           removeDelay: 1000,
         }}
       />
+      <Toaster
+        position="top-right"
+        gutter={4}
+        toastOptions={{
+          duration: 5000,
+          removeDelay: 1000,
+        }}
+      />
       <Router>
         <Routes>
           <Route

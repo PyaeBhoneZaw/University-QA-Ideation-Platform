@@ -10,14 +10,6 @@ const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (storedToken) {
-      setToken(storedToken);
-    }
-  }, []);
-
   // API Login functions
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
@@ -31,10 +23,7 @@ const useAuth = () => {
         throw new Error("Email or Password mismatch");
       }
       const data = await response.json();
-      console.log("Response:", data);
-
-      const loginUser = data.result.user;
-      setUser(loginUser);
+      console.log("Login Response:", data);
 
       const loginUser: User = data.result.user;
       const token: string = data.result.token;
@@ -65,10 +54,7 @@ const useAuth = () => {
 
       setUser(null);
       setToken(null);
-      if (user?.id) {
-        removeUser(user.id);
-      }
-      localStorage.removeItem("token");
+      storeLogout();
 
       return true;
     } catch (error) {
