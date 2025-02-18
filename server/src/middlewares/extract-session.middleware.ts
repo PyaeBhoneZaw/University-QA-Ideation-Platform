@@ -13,6 +13,7 @@ export async function extractAuthInfo(
   if (sessionId) {
     logger.info({ sessionId });
     const session = await findSessionByToken(sessionId);
+    logger.info({ session });
     if (session) {
       req.user = session.user;
       req.session = session;

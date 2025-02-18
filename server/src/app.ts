@@ -32,6 +32,7 @@ export function buildApp() {
           process.env.FRONTEND_URL.split(' ')
         : []),
       ],
+      credentials: true,
     }),
   );
 
