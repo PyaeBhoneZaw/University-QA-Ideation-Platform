@@ -20,6 +20,7 @@ const useAdmin = () => {
 
   const [loading, setLoading] = React.useState<boolean>(false);
   const [addLoading, setAddLoading] = React.useState<boolean>(false);
+  const [phoneNumError, setPhoneNumError] = React.useState(false);
   // Retrieve all team members
   const getAllMembers = async () => {
     setLoading(true);
@@ -43,7 +44,7 @@ const useAdmin = () => {
   // Create new staff
   const createNewStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+
     setAddLoading(true);
     try {
       const response = await axios.post(`${API_BASE_URL}/user`, newStaff, {
@@ -81,6 +82,14 @@ const useAdmin = () => {
 
   const handleNewStaffOnChange = (e: any) => {
     const { name, value } = e.target;
+    if (name === "phone") {
+      if (/^[0-9]{10,}$/.test(value)) {
+        setPhoneNumError(false);
+        setNewStaff({ ...newStaff, phone: value });
+      } else {
+        setPhoneNumError(true);
+      }
+    }
     setNewStaff((prevState) => ({
       ...prevState,
       [name]: value,
@@ -97,6 +106,7 @@ const useAdmin = () => {
     handleNewStaffOnChange,
     loading,
     addLoading,
+    phoneNumError,
   };
 };
 

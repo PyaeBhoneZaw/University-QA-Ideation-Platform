@@ -22,7 +22,7 @@ const RegisterAccount = () => {
     createNewStaff,
     resetAddNewStaff,
     handleNewStaffOnChange,
-
+    phoneNumError,
     addLoading,
   } = useAdmin();
 
@@ -41,7 +41,7 @@ const RegisterAccount = () => {
         elevation={3}
       >
         <CardContent>
-          <Box pt={1} px={6}>
+          <Box pt={1} px={{ xs: 2, md: 6 }}>
             <Typography
               variant="h5"
               fontWeight="bold"
@@ -117,7 +117,13 @@ const RegisterAccount = () => {
                 >
                   <label htmlFor="phone"> Phone </label>
                   <CustomTextField
-                    type="tel"
+                    slotProps={{
+                      htmlInput: {
+                        type: "tel",
+                        pattern: "[0-9]*",
+                        inputMode: "numeric",
+                      },
+                    }}
                     name="phone"
                     hiddenLabel
                     variant="outlined"
@@ -126,6 +132,12 @@ const RegisterAccount = () => {
                     fullWidth
                     value={newStaff?.phone}
                     onChange={handleNewStaffOnChange}
+                    helperText={
+                      phoneNumError
+                        ? "Number should be numeric and at least have 10 digits"
+                        : ""
+                    }
+                    error={phoneNumError}
                   />
                 </Box>
                 <Box
