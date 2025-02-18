@@ -1,12 +1,14 @@
 import React from "react";
-import { Container } from "../styles/customStyles";
+
 import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const AdminDashBoard = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { user } = useAuthStore();
 
   const handleLogout = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -19,14 +21,13 @@ const AdminDashBoard = () => {
     }
   };
 
-  let firstName: string = "Noah";
   return (
     <Box display="flex" gap={1}>
       <Typography variant="h5" color="secondary">
         Welcome back,
       </Typography>
       <Typography variant="h5" color="primary.dark">
-        {firstName}
+        {user?.fullname}
       </Typography>
       <Button
         variant="contained"

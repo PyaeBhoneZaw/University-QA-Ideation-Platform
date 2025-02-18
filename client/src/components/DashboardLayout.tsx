@@ -8,34 +8,34 @@ import {
   Toolbar,
   Typography,
   Avatar,
-  Tooltip,
-  List,
   ListItemIcon,
   ListItemText,
-  ListItemButton,
   ListItem,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import HomeIcon from "@mui/icons-material/Home";
-import SettingsIcon from "@mui/icons-material/Settings";
-import { NavItem, NavItemBtn, NavList } from "../styles/customStyles";
-import { Dashboard } from "@mui/icons-material";
-import { adminNavItems, managerNavItems } from "../constants/navItems";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import { NavItemBtn, NavList } from "../styles/customStyles";
+
+import {
+  adminNavItems,
+  coordinatorNavItems,
+  managerNavItems,
+  staffNavItems,
+} from "../constants/navItems";
 import theme from "../theme/theme";
 import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../stores/useAuthStore";
+import { getUserRole } from "../utils/userRoles";
 
 const drawerWidth = 220;
 
 type DashboardLayoutProps = {
   children: React.ReactNode;
-  user: any;
 };
 
-const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
-  React.useEffect(() => {
-    console.log("USER IS:", user);
-  }, [user]);
+const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const { user } = useAuthStore();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -47,8 +47,12 @@ const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
     switch (user?.role) {
       case "ADMIN":
         return adminNavItems;
-      case "manager":
+      case "QA_MANAGER":
         return managerNavItems;
+      case "QA_COOR":
+        return coordinatorNavItems;
+      case "STAFF":
+        return staffNavItems;
       default:
         return [];
     }
@@ -59,7 +63,7 @@ const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
       <NavList>
         {getNavItems().map((navItem) => {
           return (
-            <ListItem disablePadding key={navItem.text}>
+            <ListItem disablePadding key={`${navItem.text}-${navItem.link}`}>
               <NavItemBtn
                 onClick={() => {
                   navigate(navItem.link);
@@ -100,12 +104,22 @@ const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             LOGO
           </Typography>
-
-          <Tooltip title="Account Menu">
+          <Box display="flex" gap={2} alignItems="center">
+            <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+            <Box display="flex" flexDirection="column" gap={0}>
+              <Typography variant="body2" color="secondary">
+                {user?.role !== "ADMIN"
+                  ? user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)
+                  : user?.fullname}
+              </Typography>
+              <Typography variant="body2" color="secondary.light">
+                {getUserRole(user?.role)}
+              </Typography>
+            </Box>
             <IconButton>
-              <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+              <ArrowDropDownIcon color="secondary" />
             </IconButton>
-          </Tooltip>
+          </Box>
         </Toolbar>
       </AppBar>
 

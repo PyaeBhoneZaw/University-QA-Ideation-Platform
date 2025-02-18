@@ -26,8 +26,17 @@ const App = () => {
 
   React.useEffect(() => {
     if (user && session && isSessionExpired === null) {
-      const now = new Date().getTime();
-      const sessionExpired = new Date(session.expiredAt).getTime() < now;
+      const now = Date.now(); // Current timestamp
+      const sessionExpirationTime = new Date(session.expiredAt).getTime();
+      console.log("SESSION:", sessionExpirationTime);
+      console.log("CURRENT TIME:", Date.now());
+      if (isNaN(sessionExpirationTime)) {
+        console.error("Invalid session expiration time:", session.expiredAt);
+        return;
+      }
+
+      const sessionExpired = sessionExpirationTime < now;
+      console.log("SESSION EXPIRED: ", sessionExpired);
 
       if (sessionExpired) {
         useAuthStore.getState().logout();
@@ -36,7 +45,7 @@ const App = () => {
         setIsSessionExpired(false);
       }
     }
-  }, [user, session, isSessionExpired]);
+  }, [user, session]);
 
   const getDashboard = () => {
     switch (user?.role) {
@@ -44,7 +53,7 @@ const App = () => {
         return <AdminDashBoard />;
       case "STAFF":
         return <StaffDashBoard />;
-      case "QA_COORDINATOR":
+      case "QA_COOR":
         return <CoordinatorDashBoard />;
       case "QA_MANAGER":
         return <ManagerDashBoard />;
@@ -99,7 +108,7 @@ const App = () => {
             path="/register"
             element={
               <DashboardLayout user={user}>
-                <ProtectedRoute user={user} requiredRole="admin">
+                <ProtectedRoute user={user} requiredRole="ADMIN">
                   <RegisterAccount />
                 </ProtectedRoute>
               </DashboardLayout>

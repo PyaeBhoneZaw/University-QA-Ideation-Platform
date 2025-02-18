@@ -1,16 +1,11 @@
-import { useState, useEffect } from "react";
-
 import { User } from "../types/user";
 import { useAuthStore, Session } from "../stores/useAuthStore";
 import { API_BASE_URL } from "../utils/apiConfig";
 import { showErrorMessage } from "../utils/errorObject";
 
 const useAuth = () => {
-  const { login: storeLogin, logout: storeLogout } = useAuthStore(); // Zustand store
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const { login: storeLogin, logout: storeLogout } = useAuthStore();
 
-  // API Login functions
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -52,8 +47,6 @@ const useAuth = () => {
       const data = await response.json();
       console.log("Log out successful", data);
 
-      setUser(null);
-      setToken(null);
       storeLogout();
 
       return true;
@@ -63,7 +56,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, token, login, logout };
+  return { login, logout };
 };
 
 export default useAuth;

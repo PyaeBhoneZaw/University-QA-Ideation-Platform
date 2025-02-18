@@ -1,29 +1,37 @@
 import React, { useState } from "react";
 import {
   Box,
-  Paper,
   Typography,
   TextField,
-  Button,
   FormControlLabel,
   Checkbox,
+  Button,
+  CircularProgress,
+  OutlinedInput,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import backgroundImage from "../assets/images/login_background.jpg";
 import { useNavigate } from "react-router-dom";
-import { User, UserRole } from "../types/user";
 import logo from "../assets/logoipsum-357.svg";
 import theme from "../theme/theme";
 import {
   LoginPaper,
   LoginContainer,
   LoginOverlay,
+  LoadingOverlay,
+  CustomTextField,
+  PasswordField,
 } from "../styles/customStyles";
 import useAuth from "../hooks/useAuth";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
 
   const navigate = useNavigate();
@@ -31,12 +39,19 @@ const Login = () => {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
+    setIsLoading(true);
     try {
       await login(email, password);
+      setIsLoading(false);
       navigate("/");
     } catch (err: any) {
+      setIsLoading(false);
       console.log(err);
     }
+  };
+
+  const handleShowPassword = () => {
+    setShowPassword(!showPassword);
   };
 
   return (
@@ -93,7 +108,7 @@ const Login = () => {
             >
               Email
             </label>
-            <TextField
+            <CustomTextField
               size="small"
               id="email"
               hiddenLabel
@@ -104,17 +119,11 @@ const Login = () => {
               required
               fullWidth
               color="secondary"
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 20,
-                  padding: ".25rem 0",
-                },
-              }}
             />
           </Box>
           <Box display="flex" flexDirection="column" gap={1}>
             <label
-              htmlFor="email"
+              htmlFor="password"
               style={{
                 color: "#000",
                 fontFamily: "Roboto,serif",
@@ -122,22 +131,21 @@ const Login = () => {
             >
               Password
             </label>
-            <TextField
+            <PasswordField
               size="small"
-              hiddenLabel
-              type="password"
-              variant="outlined"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               fullWidth
               color="secondary"
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 20,
-                  padding: ".25rem 0",
-                },
-              }}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton onClick={handleShowPassword}>
+                    {showPassword ? <Visibility /> : <VisibilityOff />}
+                  </IconButton>
+                </InputAdornment>
+              }
             />
           </Box>
           <Box display="flex" flexDirection="column" gap={1}>
@@ -158,19 +166,30 @@ const Login = () => {
                 </Typography>
               }
             />
+
             <Button
               variant="contained"
               color="secondary"
               type="submit"
               fullWidth
-              sx={{ borderRadius: 20 }}
+              sx={{
+                borderRadius: 10,
+                padding: 1.2,
+              }}
             >
               Login
             </Button>
           </Box>
         </Box>
       </LoginPaper>
+
+      {isLoading && (
+        <LoadingOverlay>
+          <CircularProgress color="primary" />
+        </LoadingOverlay>
+      )}
     </LoginContainer>
   );
 };
+
 export default Login;

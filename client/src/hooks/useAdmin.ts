@@ -3,49 +3,88 @@ import React from "react";
 import { Members, NewStaff } from "../types/user";
 import { API_BASE_URL, getAuthHeaders } from "../utils/apiConfig";
 import toast from "react-hot-toast";
+import { SelectChangeEvent } from "@mui/material";
 import { showErrorMessage } from "../utils/errorObject";
+import { useAuthStore } from "../stores/useAuthStore";
 
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
-
   const [newStaff, setNewStaff] = React.useState<NewStaff>({
     fullName: "",
     password: "",
     email: "",
     phone: "",
-    role: "",
-    departmentId: "",
+    role: "STAFF",
+    departmentId: 1,
   });
 
-  //retrieve all team members
+  const [loading, setLoading] = React.useState<boolean>(false);
+
+  // Retrieve all team members
   const getAllMembers = async () => {
+    setLoading(true);
+
     try {
       const response = await axios.get(`${API_BASE_URL}/user`, {
         headers: getAuthHeaders(),
+        withCredentials: true,
       });
 
-      if (response && response?.success) {
-        setMembers((prev) => [...prev, response.data]);
+      if (response?.success) {
+        setMembers(response?.result?.users);
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  //create new staff
-  const createNewStaff = async () => {
+  // Create new staff
+  const createNewStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
     try {
       const response = await axios.post(`${API_BASE_URL}/user`, newStaff, {
-        headers: authHeaderConfig(),
+        headers: getAuthHeaders(),
+        withCredentials: true,
       });
-      if (response && response?.success) {
+
+      if (response?.success) {
         toast.success("New team member added successfully!", {
           icon: "👏",
         });
+        resetAddNewStaff();
+      } else {
+        toast.error("Failed to add new team member!");
       }
     } catch (error: any) {
       showErrorMessage(error);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  // Reset  form
+  const resetAddNewStaff = () => {
+    setNewStaff({
+      fullName: "",
+      password: "",
+      email: "",
+      phone: "",
+      role: "STAFF",
+      departmentId: 1,
+    });
+  };
+
+  const handleNewStaffOnChange = (e: any) => {
+    const { name, value } = e.target;
+    setNewStaff((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+    console.log("NEW STAFF DATA:", newStaff);
   };
 
   return {
@@ -53,6 +92,9 @@ const useAdmin = () => {
     newStaff,
     getAllMembers,
     createNewStaff,
+    resetAddNewStaff,
+    handleNewStaffOnChange,
+    loading,
   };
 };
 

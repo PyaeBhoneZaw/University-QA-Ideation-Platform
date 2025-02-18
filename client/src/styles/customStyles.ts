@@ -5,6 +5,7 @@ import {
   Link,
   List,
   ListItemButton,
+  OutlinedInput,
   Paper,
   TextField,
 } from "@mui/material";
@@ -85,4 +86,28 @@ export const LoginOverlay = styled(Box)(({ theme }) => ({
   width: "100%",
   height: "100%",
   backgroundColor: "rgba(0, 0, 0, 0.5)",
+}));
+
+export const LoadingOverlay = styled(Box)(({ theme }) => ({
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: "rgba(0, 0, 0, 0.5)",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  zIndex: 1000,
+}));
+
+export const CustomTextField = styled(TextField)(({ theme }) => ({
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 10,
+  },
+  "& .MuiInputBase-root": {},
+}));
+
+export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
+  borderRadius: 10,
 }));
