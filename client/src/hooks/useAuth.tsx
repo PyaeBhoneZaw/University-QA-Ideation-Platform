@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
-import { AuthContextType } from "../context/AuthContext";
-import { User } from "../types/user";
-import { useUserStore } from "../stores/useUserStore";
-import { API_BASE_URL } from "../api/api";
 
-const useAuth = (): AuthContextType => {
-  
-  const addUser = useUserStore((state) => state.addUser);
-  const removeUser = useUserStore((state) => state.removeUser);
+import { User } from "../types/user";
+import { useAuthStore, Session } from "../stores/useAuthStore";
+import { API_BASE_URL } from "../utils/apiConfig";
+import { showErrorMessage } from "../utils/errorObject";
+
+const useAuth = () => {
+  const { login: storeLogin, logout: storeLogout } = useAuthStore(); // Zustand store
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
@@ -35,33 +34,35 @@ const useAuth = (): AuthContextType => {
       console.log("Response:", data);
 
       const loginUser = data.result.user;
-      setUser((loginUser));
+      setUser(loginUser);
 
-      addUser(loginUser);
-      setToken(data.result.token);
+      const loginUser: User = data.result.user;
+      const token: string = data.result.token;
+      const session: Session = data.result.session;
 
-      localStorage.setItem("token", data.result.token);
+      storeLogin(loginUser, token, session);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
+      showErrorMessage(error);
       console.error(error);
       return false;
     }
   };
 
-  const logout = async()  => {
-    try{
-      const response = await fetch(`${API_BASE_URL}/auth/logout`,{
+  const logout = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
         method: "POST",
-        headers: {"Content-Type": "application/json"}
+        headers: { "Content-Type": "application/json" },
       });
 
-      if (!response.ok){
+      if (!response.ok) {
         throw new Error("Logout Fail");
       }
       const data = await response.json();
-      console.log("Log out Response", data);
-      
+      console.log("Log out successful", data);
+
       setUser(null);
       setToken(null);
       if (user?.id) {
@@ -70,13 +71,11 @@ const useAuth = (): AuthContextType => {
       localStorage.removeItem("token");
 
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error(error);
       return false;
     }
-  }
-
+  };
 
   return { user, token, login, logout };
 };

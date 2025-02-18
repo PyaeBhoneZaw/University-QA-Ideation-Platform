@@ -3,6 +3,7 @@ import React from "react";
 import { Members, NewStaff } from "../types/user";
 import { API_BASE_URL, getAuthHeaders } from "../utils/apiConfig";
 import toast from "react-hot-toast";
+import { showErrorMessage } from "../utils/errorObject";
 
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
@@ -42,12 +43,8 @@ const useAdmin = () => {
           icon: "👏",
         });
       }
-    } catch (error) {
-      let errorMsg = "Something went wrong. Please try again later!";
-      if (error && error?.message) {
-        errorMsg = error?.message;
-      }
-      toast.error(errorMsg);
+    } catch (error: any) {
+      showErrorMessage(error);
     }
   };
 

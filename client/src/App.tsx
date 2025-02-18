@@ -1,43 +1,52 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
-import { duration, ThemeProvider } from "@mui/material/styles";
-import Login from "./pages/Login";
-import ProtectedRoute from "./protectedRoute/ProtectedRoute";
-import theme from "./theme/theme";
+import { ThemeProvider } from "@mui/material/styles";
+import { Toaster } from "react-hot-toast";
+import { useAuthStore } from "./stores/useAuthStore";
 import AdminDashBoard from "./pages/AdminDashBoard";
 import StaffDashBoard from "./pages/StaffDashBoard";
 import CoordinatorDashBoard from "./pages/CoordinatorDashBoard";
 import ManagerDashBoard from "./pages/ManagerDashBoard";
-import Navbar from "./components/Navbar";
+import Login from "./pages/Login";
+import ProtectedRoute from "./protectedRoute/ProtectedRoute";
+import theme from "./theme/theme";
 import DashboardLayout from "./components/DashboardLayout";
 import RegisterAccount from "./components/RegisterAccount";
-import { User } from "./types/user";
-import { Toaster } from "react-hot-toast";
 
 const App = () => {
-  const [user, setUser] = React.useState<User | null>(null);
+  const { user, session } = useAuthStore();
+  const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
+    null
+  );
 
   React.useEffect(() => {
-    const registeredUser = localStorage.getItem("user");
-    if (registeredUser) {
-      setUser(JSON.parse(registeredUser));
+    if (user && session && isSessionExpired === null) {
+      const now = new Date().getTime();
+      const sessionExpired = new Date(session.expiredAt).getTime() < now;
+
+      if (sessionExpired) {
+        useAuthStore.getState().logout();
+        setIsSessionExpired(true);
+      } else {
+        setIsSessionExpired(false);
+      }
     }
-  }, []);
+  }, [user, session, isSessionExpired]);
 
   const getDashboard = () => {
     switch (user?.role) {
-      case "admin":
+      case "ADMIN":
         return <AdminDashBoard />;
-      case "staff":
+      case "STAFF":
         return <StaffDashBoard />;
-      case "coordinator":
+      case "QA_COORDINATOR":
         return <CoordinatorDashBoard />;
-      case "manager":
+      case "QA_MANAGER":
         return <ManagerDashBoard />;
       default:
         return <Navigate to="/login" />;
@@ -56,16 +65,28 @@ const App = () => {
       />
       <Router>
         <Routes>
-          <Route path="/login" element={<Login setUser={setUser} />} />
+          <Route
+            path="/login"
+            element={
+              user && session && !isSessionExpired ? (
+                <Navigate to="/" />
+              ) : (
+                <Login />
+              )
+            }
+          />
 
           <Route
             path="/"
             element={
               <DashboardLayout user={user}>
-                <ProtectedRoute user={user}>{getDashboard()}</ProtectedRoute>
+                <ProtectedRoute user={user}>
+                  {isSessionExpired ? <Navigate to="/login" /> : getDashboard()}
+                </ProtectedRoute>
               </DashboardLayout>
             }
           />
+
           <Route
             path="/register"
             element={
@@ -75,7 +96,7 @@ const App = () => {
                 </ProtectedRoute>
               </DashboardLayout>
             }
-          ></Route>
+          />
         </Routes>
       </Router>
     </ThemeProvider>

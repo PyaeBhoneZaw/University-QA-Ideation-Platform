@@ -32,6 +32,9 @@ type DashboardLayoutProps = {
 };
 
 const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
+  React.useEffect(() => {
+    console.log("USER IS:", user);
+  }, [user]);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   const handleDrawerToggle = () => {
@@ -42,7 +45,7 @@ const DashboardLayout = ({ children, user }: DashboardLayoutProps) => {
 
   const getNavItems = () => {
     switch (user?.role) {
-      case "admin":
+      case "ADMIN":
         return adminNavItems;
       case "manager":
         return managerNavItems;
