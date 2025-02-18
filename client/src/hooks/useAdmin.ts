@@ -10,7 +10,7 @@ import { useAuthStore } from "../stores/useAuthStore";
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
   const [newStaff, setNewStaff] = React.useState<NewStaff>({
-    fullName: "",
+    fullname: "",
     password: "",
     email: "",
     phone: "",
@@ -19,7 +19,7 @@ const useAdmin = () => {
   });
 
   const [loading, setLoading] = React.useState<boolean>(false);
-
+  const [addLoading, setAddLoading] = React.useState<boolean>(false);
   // Retrieve all team members
   const getAllMembers = async () => {
     setLoading(true);
@@ -30,8 +30,8 @@ const useAdmin = () => {
         withCredentials: true,
       });
 
-      if (response?.success) {
-        setMembers(response?.result?.users);
+      if (response?.data.success) {
+        setMembers(response?.data?.result?.users);
       }
     } catch (error) {
       console.error(error);
@@ -44,32 +44,33 @@ const useAdmin = () => {
   const createNewStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
+    setAddLoading(true);
     try {
       const response = await axios.post(`${API_BASE_URL}/user`, newStaff, {
         headers: getAuthHeaders(),
         withCredentials: true,
       });
 
-      if (response?.success) {
+      console.log(response);
+
+      if (response?.data.success) {
         toast.success("New team member added successfully!", {
           icon: "👏",
         });
+
         resetAddNewStaff();
-      } else {
-        toast.error("Failed to add new team member!");
       }
     } catch (error: any) {
       showErrorMessage(error);
     } finally {
-      setLoading(false);
+      setAddLoading(false);
     }
   };
 
   // Reset  form
   const resetAddNewStaff = () => {
     setNewStaff({
-      fullName: "",
+      fullname: "",
       password: "",
       email: "",
       phone: "",
@@ -95,6 +96,7 @@ const useAdmin = () => {
     resetAddNewStaff,
     handleNewStaffOnChange,
     loading,
+    addLoading,
   };
 };
 

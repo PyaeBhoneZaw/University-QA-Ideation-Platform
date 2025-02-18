@@ -10,7 +10,7 @@ export interface User {
 }
 
 export interface NewStaff {
-  fullName: string;
+  fullname: string;
   password: string;
   email: string;
   phone: string;
