@@ -5,3 +5,9 @@ export class DepartmentWithSameNameError extends AppError {
     super(`Name ${name} is already taken`, 409);
   }
 }
+
+export class DepartmentNotFoundError extends AppError {
+  constructor(id: number) {
+    super(`Department with id \`${id}\` not found`, 404);
+  }
+}

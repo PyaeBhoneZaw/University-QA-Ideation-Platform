@@ -1,4 +1,7 @@
-import { DepartmentWithSameNameError } from '../errors/department.errors';
+import {
+  DepartmentNotFoundError,
+  DepartmentWithSameNameError,
+} from '../errors/department.errors';
 import prisma from '../prisma';
 import {
   CreateDepartmentSchema,
@@ -37,4 +40,36 @@ export const getDepartments = async (query: GetDepartmentsSchema) => {
     totalCount: count,
     nextPage: query.offset + query.limit < count ? query.page + 1 : null,
   };
+};
+
+export const deleteDepartment = async (id: number) => {
+  const department = await prisma.department.findUnique({
+    where: { id },
+  });
+  if (!department) {
+    throw new DepartmentNotFoundError(id);
+  }
+  await prisma.department.delete({
+    where: { id },
+  });
+  return department;
+};
+
+export const updateDepartment = async (
+  id: number,
+  data: CreateDepartmentSchema,
+) => {
+  const department = await prisma.department.findUnique({
+    where: { id },
+  });
+  if (!department) {
+    throw new DepartmentNotFoundError(id);
+  }
+  const updatedDepartment = await prisma.department.update({
+    where: { id },
+    data: {
+      name: data.name,
+    },
+  });
+  return updatedDepartment;
 };

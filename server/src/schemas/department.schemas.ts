@@ -17,3 +17,7 @@ export const getDepartmentsSchema = paginationSchema.transform(
 );
 
 export type GetDepartmentsSchema = z.infer<typeof getDepartmentsSchema>;
+
+export const updateDepartmentSchema = createDepartmentSchema;
+
+export type UpdateDepartmentSchema = z.infer<typeof updateDepartmentSchema>;

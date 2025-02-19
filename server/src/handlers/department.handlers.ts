@@ -1,9 +1,37 @@
-import { GetDepartmentsSchema } from '../schemas/department.schemas';
-import { getDepartments } from '../services/department.service';
+import {
+  GetDepartmentsSchema,
+  UpdateDepartmentSchema,
+} from '../schemas/department.schemas';
+import {
+  getDepartments,
+  deleteDepartment,
+  updateDepartment,
+} from '../services/department.service';
 import { handler } from '../utils/handler.utils';
 
 export const getDepartmentsHandler = handler(async (req, res) => {
   const result = await getDepartments(req.query as GetDepartmentsSchema);
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+export const deleteDepartmentHandler = handler(async (req, res) => {
+  const { id } = req.params;
+  const result = await deleteDepartment(Number(id));
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+export const updateDepartmentHandler = handler(async (req, res) => {
+  const { id } = req.params;
+  const result = await updateDepartment(
+    Number(id),
+    req.body as UpdateDepartmentSchema,
+  );
   res.json({
     success: true,
     result,
