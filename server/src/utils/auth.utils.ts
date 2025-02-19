@@ -4,7 +4,13 @@ import crypto from 'crypto';
 import type { User } from '@prisma/client';
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | '*';
-export type Resource = 'staff' | 'idea' | 'comment' | 'vote' | 'all';
+export type Resource =
+  | 'staff'
+  | 'department'
+  | 'idea'
+  | 'comment'
+  | 'vote'
+  | 'all';
 
 export type Permission = `${Resource}:${Action}`;
 

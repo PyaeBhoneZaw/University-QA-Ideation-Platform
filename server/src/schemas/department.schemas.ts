@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  paginationSchema,
+  transformPaginationSchema,
+} from '../utils/pagination.utils';
 
 export const createDepartmentSchema = z.object({
   name: z
@@ -7,3 +11,9 @@ export const createDepartmentSchema = z.object({
 });
 
 export type CreateDepartmentSchema = z.infer<typeof createDepartmentSchema>;
+
+export const getDepartmentsSchema = paginationSchema.transform(
+  transformPaginationSchema,
+);
+
+export type GetDepartmentsSchema = z.infer<typeof getDepartmentsSchema>;

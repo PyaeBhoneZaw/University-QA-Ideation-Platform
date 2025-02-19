@@ -9,17 +9,13 @@ import authRoutes from './routes/auth.routes';
 import { httpLogger } from './middlewares/http-logger.middleware';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-// const logger = pinoLogger.child({ context: 'build-app' });
+import departmentRoutes from './routes/department.routes';
 
 export function buildApp() {
   const app = express();
 
   app.use(express.json());
   app.use(cookieParser());
-  app.use((req, res, next) => {
-    console.log('just logging around');
-    next();
-  });
   app.use(extractAuthInfo);
   app.use(httpLogger);
   app.use(
@@ -42,6 +38,7 @@ export function buildApp() {
 
   app.use('/user', userRoutes);
   app.use('/auth', authRoutes);
+  app.use('/department', departmentRoutes);
 
   app.use('*', errorHandler);
   return app;
