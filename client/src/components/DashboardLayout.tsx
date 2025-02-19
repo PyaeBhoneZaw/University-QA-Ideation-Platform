@@ -162,7 +162,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         sx={{
           flexGrow: 1,
           p: 3,
+
           width: { md: `calc(100% - ${drawerWidth}px)` },
+          maxWidth: "100%",
           mt: { xs: 8, md: 10 },
           ml: { md: `${drawerWidth}px` },
           transition: (theme) =>
