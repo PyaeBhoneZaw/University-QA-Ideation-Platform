@@ -16,7 +16,8 @@ import Login from "./pages/Login";
 import ProtectedRoute from "./protectedRoute/ProtectedRoute";
 import theme from "./theme/theme";
 import DashboardLayout from "./components/DashboardLayout";
-import RegisterAccount from "./components/RegisterAccount";
+import RegisterAccount from "./components/admin/RegisterAccount";
+import Planning from "./components/admin/Planning";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -96,7 +97,7 @@ const App = () => {
           <Route
             path="/"
             element={
-              <DashboardLayout user={user}>
+              <DashboardLayout>
                 <ProtectedRoute user={user}>
                   {isSessionExpired ? <Navigate to="/login" /> : getDashboard()}
                 </ProtectedRoute>
@@ -105,9 +106,20 @@ const App = () => {
           />
 
           <Route
+            path="/planning"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <Planning />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+
+          <Route
             path="/register"
             element={
-              <DashboardLayout user={user}>
+              <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="ADMIN">
                   <RegisterAccount />
                 </ProtectedRoute>

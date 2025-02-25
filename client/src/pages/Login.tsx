@@ -149,7 +149,7 @@ const Login = () => {
             />
           </Box>
           <Box display="flex" flexDirection="column" gap={1}>
-            <FormControlLabel
+            {/* <FormControlLabel
               control={
                 <Checkbox
                   sx={{
@@ -165,7 +165,7 @@ const Login = () => {
                   Remember Me
                 </Typography>
               }
-            />
+            /> */}
 
             <Button
               variant="contained"
@@ -173,8 +173,9 @@ const Login = () => {
               type="submit"
               fullWidth
               sx={{
-                borderRadius: 10,
                 padding: 1.2,
+                marginTop: ".8rem",
+                borderRadius: 2,
               }}
             >
               Login

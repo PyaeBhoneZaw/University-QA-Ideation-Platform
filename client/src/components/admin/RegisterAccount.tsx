@@ -11,9 +11,9 @@ import {
   Typography,
 } from "@mui/material";
 import React from "react";
-import useAdmin from "../hooks/useAdmin";
-import theme from "../theme/theme";
-import { CustomTextField, PasswordField } from "../styles/customStyles";
+import useAdmin from "../../hooks/useAdmin";
+import theme from "../../theme/theme";
+import { CustomTextField, PasswordField } from "../../styles/customStyles";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 const RegisterAccount = () => {
@@ -46,7 +46,7 @@ const RegisterAccount = () => {
               variant="h5"
               fontWeight="bold"
               mb={2}
-              fontFamily={theme.typography.fontFamily[1]}
+              fontFamily={theme?.typography?.fontFamily[1]}
             >
               Register New Staff
             </Typography>

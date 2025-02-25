@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import theme from "../theme/theme";
-import { ThemeProvider } from "@mui/material/styles";
-import CancelIcon from '@mui/icons-material/Cancel';
-import IconButton from '@mui/material/IconButton';
+import CancelIcon from "@mui/icons-material/Cancel";
+import IconButton from "@mui/material/IconButton";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
 import {
   Box,
   Typography,
@@ -57,213 +57,176 @@ const IdeaSubmissionForm: React.FC = () => {
       //  show an alert or error message
       return;
     }
-    console.log({ title, idea, selectedCategories, anonymous, files }); // Sent data to server
+    console.log({ title, idea, selectedCategories, anonymous, files });
   };
 
   return (
-    <ThemeProvider theme={theme}>
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{
-          backgroundColor: "#fff",
-          p: 3,
-          borderRadius: 1,
-        }}
-      >
-        {/* Section Title */}
-        <Typography
-          variant="h6"
-          sx={{ fontWeight: "bold", mb: 2 }}
-        >
-          Idea Submission
-        </Typography>
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      sx={{
+        backgroundColor: "#fff",
+        p: 3,
+        borderRadius: 1,
+      }}
+    >
+      <TextField
+        placeholder="Enter your idea title"
+        fullWidth
+        color="secondary"
+        hiddenLabel
+        variant="outlined"
+        value={title}
+        autoFocus
+        onChange={(e) => setTitle(e.target.value)}
+        sx={{ mb: 3 }}
+        size="small"
+      />
 
-        {/* Title Field */}
-        <TextField
-          label="Title"
-          fullWidth
-          variant="outlined"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          sx={{ mb: 3 }}
-        />
+      <TextField
+        placeholder="Say something about your idea..."
+        fullWidth
+        multiline
+        rows={4}
+        maxRows={8}
+        variant="outlined"
+        value={idea}
+        onChange={(e) => setIdea(e.target.value)}
+        sx={{ mb: 3 }}
+        color="secondary"
+        size="small"
+      />
 
-        {/* Idea Field */}
-        <TextField
-          label="Idea"
-          fullWidth
-          multiline
-          rows={4}
-          variant="outlined"
-          value={idea}
-          onChange={(e) => setIdea(e.target.value)}
-          sx={{ mb: 3 }}
-        />
-
-        {/* Category Selection */}
-        <Typography sx={{ fontWeight: "bold", mb: 1 }}>Select Category</Typography>
-        <FormControl fullWidth sx={{ mb: 3 }}>
-          <InputLabel>Category</InputLabel>
-          <Select
-            multiple
-            value={selectedCategories}
-            onChange={(e) => {
-              const { value } = e.target;
-              setSelectedCategories(
-                typeof value === "string" ? value.split(",") : value
-              );
-            }}
-            input={<OutlinedInput label="Category" />}
-            renderValue={(selected) => (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-                {(selected as string[]).map((value) => (
-                  <Chip
-                    key={value}
-                    label={value}
-                    sx={{
-                      backgroundColor: theme.palette?.background?.default,
-                      color: theme.palette?.text?.secondary,
-                    }}
-                  />
-                ))}
-              </Box>
-            )}
-            MenuProps={MenuProps}
-          >
-            {categories.map((category) => (
-              <MenuItem
-                key={category}
-                value={category}
-                sx={{
-                  // Default state
-                  color: theme.palette?.text?.secondary,
-                  // Selected state
-                  '&.Mui-selected': {
-                    backgroundColor: theme.palette?.background?.default,
-                  },
-                }}
-              >
-                {category}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        {/* File Upload */}
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <Button
-            variant="contained"
-            component="label"
-            sx={{
-              backgroundColor: theme.palette?.background?.default,
-              color: "#000",
-              borderRadius: 20,
-              textTransform: "none",
-              boxShadow: "0px 3px 5px rgba(0, 0, 0, 0.2)",
-              "&:hover": {
-                backgroundColor: theme.palette?.background?.default,
-                opacity: 0.9,
-                boxShadow: "0px 5px 10px rgba(0, 0, 0, 0.25)",
-              },
-            }}
-          >
-            Upload a File
-            <input type="file" multiple hidden onChange={handleFileChange} />
-          </Button>
-          {/* Display all files */}
-          {files.map((file, index) => (
-            <Box key={index} sx={{ display: "flex", alignItems: "center", ml: 2 }}>
-              <Typography>{file.name}</Typography>
-              <IconButton onClick={() => handleFileRemove(index)} size="small" sx={{ ml: 1 }}>
-                <CancelIcon fontSize="small" />
-              </IconButton>
+      {/* Category Selection */}
+      <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+        Select Category
+      </Typography>
+      <FormControl fullWidth sx={{ mb: 3 }}>
+        <Select
+          size="small"
+          color="secondary"
+          multiple
+          hiddenLabel
+          value={selectedCategories}
+          onChange={(e) => {
+            const { value } = e.target;
+            setSelectedCategories(
+              typeof value === "string" ? value.split(",") : value
+            );
+          }}
+          input={<OutlinedInput />}
+          renderValue={(selected) => (
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+              {(selected as string[]).map((value) => (
+                <Chip key={value} label={value} color="success" />
+              ))}
             </Box>
+          )}
+          MenuProps={MenuProps}
+        >
+          {categories.map((category) => (
+            <MenuItem
+              key={category}
+              value={category}
+              sx={{
+                // Selected state
+                "&.Mui-selected": {
+                  backgroundColor: theme.palette?.secondary?.light,
+                  color: theme.palette?.text?.secondary,
+                  "&:hover": {
+                    color: theme.palette?.text?.secondary,
+                    backgroundColor: theme.palette?.secondary?.light,
+                  },
+                },
+              }}
+            >
+              {category}
+            </MenuItem>
           ))}
-        </Box>
+        </Select>
+      </FormControl>
 
-        {/* Divider */}
-        <Box sx={{ borderBottom: "1px solid #ccc", mb: 3 }} />
-
-        {/* Submit as Anonymous */}
-        <Box
+      {/* File Upload */}
+      <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
+        <Button
+          variant="contained"
+          component="label"
+          startIcon={<AttachFileIcon />}
           sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            mb: 3,
+            backgroundColor: "#a1a1a1",
+            color: "#fff",
+            textTransform: "none",
+            "&:hover": {
+              backgroundColor: theme.palette.secondary.light,
+            },
           }}
         >
-          <Typography sx={{ fontWeight: "bold" }}>Submit as Anonymous</Typography>
-          <Switch
-            checked={anonymous}
-            onChange={() => setAnonymous(!anonymous)}
-            color="success"
-          />
-        </Box>
-
-        {/* Terms and Conditions */}
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={acceptedTerms}
-              onChange={() => setAcceptedTerms(!acceptedTerms)}
-            />
-          }
-          label={
-            <Typography>
-              I accept the{" "}
-              <Typography
-                component="a"
-                href="#"  // Add terms and conditions link
-                sx={{ color: "#457B9D", textDecoration: "none" }}
-              >
-                Terms and Conditions
-              </Typography>
-            </Typography>
-          }
-          sx={{ mb: 3 }}
-        />
-
-        {/* Action Buttons */}
-        <Box sx={{ display: "flex", justifyContent: "center", gap: 2 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            sx={{
-              backgroundColor: "#333",
-              color: "#fff",
-              borderRadius: 20,
-              width: 200,
-              textTransform: "none",
-              "&:hover": {
-                backgroundColor: "#333",
-                opacity: 0.9,
-              },
-            }}
-            disabled={!acceptedTerms}
+          Attach File
+          <input type="file" multiple hidden onChange={handleFileChange} />
+        </Button>
+        {/* Display all files */}
+        {files.map((file, index) => (
+          <Box
+            key={index}
+            sx={{ display: "flex", alignItems: "center", ml: 2 }}
           >
-            Submit
-          </Button>
-          <Button
-            variant="contained"
-            sx={{
-              backgroundColor: "#d32f2f",
-              color: "#fff",
-              borderRadius: 20,
-              width: 200,
-              textTransform: "none",
-              "&:hover": {
-                backgroundColor: "#d32f2f",
-                opacity: 0.9,
-              },
-            }}
-          >
-            Cancel
-          </Button>
-        </Box>
+            <Typography>{file.name}</Typography>
+            <IconButton
+              onClick={() => handleFileRemove(index)}
+              size="small"
+              sx={{ ml: 1 }}
+            >
+              <CancelIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        ))}
       </Box>
-    </ThemeProvider>
+
+      {/* Divider */}
+      <Box sx={{ borderBottom: "1px solid #ccc", mb: 1 }} />
+
+      {/* Submit as Anonymous */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Typography sx={{ fontWeight: "bold" }}>Submit as Anonymous</Typography>
+        <Switch
+          checked={anonymous}
+          onChange={() => setAnonymous(!anonymous)}
+          color="success"
+        />
+      </Box>
+
+      {/* Terms and Conditions */}
+      <FormControlLabel
+        control={
+          <Checkbox
+            sx={{
+              color: theme.palette?.secondary.main,
+            }}
+            color="success"
+            checked={acceptedTerms}
+            onChange={() => setAcceptedTerms(!acceptedTerms)}
+          />
+        }
+        label={
+          <Typography>
+            I accept the{" "}
+            <Typography
+              component="a"
+              href="/terms"
+              sx={{ color: "#457B9D", textDecoration: "none" }}
+            >
+              Terms and Conditions
+            </Typography>
+          </Typography>
+        }
+      />
+    </Box>
   );
 };
 

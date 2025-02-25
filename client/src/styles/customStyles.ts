@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  Card,
   Chip,
   Link,
   List,
@@ -11,6 +12,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import theme from "../theme/theme";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
@@ -110,4 +112,25 @@ export const CustomTextField = styled(TextField)(({ theme }) => ({
 
 export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
   borderRadius: 10,
+}));
+
+export const TermCard = styled(Card)(({ theme }) => ({
+  backgroundColor: theme.palette?.success.main,
+  color: theme.palette?.text.secondary,
+  width: "280px",
+  boxShadow:
+    "rgba(0, 0, 0, 0.1) 0px 0px 5px 0px, rgba(0, 0, 0, 0.1) 0px 0px 1px 0px",
+}));
+
+export const CustomDatePicker = styled(DatePicker)(({ theme }) => ({
+  width: "100%",
+
+  "& .MuiOutlinedInput-root": {
+    "&:hover fieldset": {
+      borderColor: theme.palette.secondary.main,
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: theme.palette.secondary.dark,
+    },
+  },
 }));

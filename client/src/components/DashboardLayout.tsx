@@ -89,6 +89,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <AppBar
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        color="secondary"
       >
         <Toolbar>
           <IconButton
@@ -107,12 +108,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <Box display="flex" gap={2} alignItems="center">
             <Avatar alt="User" src="/static/images/avatar/2.jpg" />
             <Box display="flex" flexDirection="column" gap={0}>
-              <Typography variant="body2" color="secondary">
+              <Typography variant="body2" color="text.main">
                 {user?.role !== "ADMIN"
                   ? user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)
                   : user?.fullname}
               </Typography>
-              <Typography variant="body2" color="secondary.light">
+              <Typography variant="body2" color="primary.dark">
                 {getUserRole(user?.role)}
               </Typography>
             </Box>
@@ -133,7 +134,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             display: { xs: "block", md: "none" },
             "& .MuiDrawer-paper": {
               width: drawerWidth,
-              backgroundColor: theme.palette?.secondary.main,
+              backgroundColor: theme.palette?.secondary.light,
             },
           }}
         >
@@ -148,7 +149,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               width: drawerWidth,
               boxSizing: "border-box",
               overflowX: "hidden",
-              backgroundColor: theme.palette?.secondary.main,
+              backgroundColor: theme.palette?.secondary.light,
             },
           }}
           open
