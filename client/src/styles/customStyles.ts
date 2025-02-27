@@ -34,12 +34,20 @@ export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
   alignItems: "center",
   //justifyContent: "center",
   //textAlign: "center",
-  color: theme.palette?.primary.light,
+  color: theme.palette?.secondary.dark,
+
   py: 2,
   gap: "0.5rem",
   borderRadius: "5px",
+  "& .MuiSvgIcon-root": {
+    color: theme.palette.secondary.main,
+  },
   "&:hover": {
-    backgroundColor: theme.palette.secondary.light,
+    backgroundColor: theme.palette.secondary.main,
+    color: theme.palette?.text.secondary,
+    "& .MuiSvgIcon-root": {
+      color: theme.palette.primary.main,
+    },
   },
 }));
 

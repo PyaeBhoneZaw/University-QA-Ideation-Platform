@@ -15,27 +15,14 @@ import AddIcon from "@mui/icons-material/Add";
 import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/useAuthStore";
-import IdeaSubmissionForm from "../components/IdeaSubmission";
+import IdeaSubmissionForm from "../components/staff/IdeaSubmission";
 import theme from "../theme/theme";
 
 const StaffDashBoard = () => {
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
   const [showEditDialog, setShowEditDialog] = React.useState(false);
 
-  const navigate = useNavigate();
-  const { logout } = useAuth();
   const { user } = useAuthStore();
-
-  const handleLogout = async (event: React.FormEvent) => {
-    event.preventDefault();
-
-    try {
-      await logout();
-      navigate("/login");
-    } catch (err: any) {
-      console.log(err);
-    }
-  };
 
   return (
     <React.Fragment>
@@ -62,7 +49,7 @@ const StaffDashBoard = () => {
           startIcon={<AddIcon />}
           onClick={() => setShowCreateDialog(true)}
         >
-          Create Post
+          Post an idea
         </Button>
       </Box>
       <Dialog
@@ -79,13 +66,13 @@ const StaffDashBoard = () => {
             component: "form",
             onSubmit: (event: React.FormEvent) => {
               event.preventDefault();
-              console.log("Create Post");
+              console.log("Posted new idea");
             },
           },
         }}
       >
         <DialogTitle
-          bgcolor={theme.palette?.success.main}
+          bgcolor={theme.palette?.secondary.main}
           color={theme.palette?.text.secondary}
         >
           New Idea Submission

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import theme from "../theme/theme";
+import theme from "../../theme/theme";
 import CancelIcon from "@mui/icons-material/Cancel";
 import IconButton from "@mui/material/IconButton";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
@@ -131,11 +131,11 @@ const IdeaSubmissionForm: React.FC = () => {
               sx={{
                 // Selected state
                 "&.Mui-selected": {
-                  backgroundColor: theme.palette?.secondary?.light,
+                  backgroundColor: theme.palette?.success?.main,
                   color: theme.palette?.text?.secondary,
                   "&:hover": {
                     color: theme.palette?.text?.secondary,
-                    backgroundColor: theme.palette?.secondary?.light,
+                    backgroundColor: theme.palette?.success?.dark,
                   },
                 },
               }}

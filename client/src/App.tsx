@@ -19,6 +19,8 @@ import DashboardLayout from "./components/DashboardLayout";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
 
+import MyPosts from "./components/staff/MyPosts";
+
 const App = () => {
   const { user, session } = useAuthStore();
   const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
@@ -122,6 +124,17 @@ const App = () => {
               <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="ADMIN">
                   <RegisterAccount />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+
+          <Route
+            path="/my-posts"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="STAFF">
+                  <MyPosts />
                 </ProtectedRoute>
               </DashboardLayout>
             }

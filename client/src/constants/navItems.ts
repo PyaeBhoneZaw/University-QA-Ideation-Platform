@@ -4,7 +4,8 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SchoolIcon from "@mui/icons-material/School";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
 import HomeIcon from "@mui/icons-material/Home";
-import { ReactNode } from "react";
+import AddCircleIcon from "@mui/icons-material/AddCircle";
+import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -72,5 +73,10 @@ export const staffNavItems: NavItem[] = [
     icon: HomeIcon,
     text: "Home",
     link: "/",
+  },
+  {
+    icon: DynamicFeedIcon,
+    text: "My Ideas",
+    link: "/my-ideas",
   },
 ];

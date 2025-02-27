@@ -9,7 +9,7 @@ const theme: ThemeOptions = createTheme({
       main: "#49454F",
     },
     background: {
-      default: "#EFEFEF",
+      default: "#FFF",
       paper: "#FFFFFF",
     },
     text: {
