@@ -20,6 +20,7 @@ import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
 
 import MyPosts from "./components/staff/MyPosts";
+import ScrollToTopFab from "./components/utils/ScrollToTopFab";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -75,14 +76,7 @@ const App = () => {
           removeDelay: 1000,
         }}
       />
-      <Toaster
-        position="top-right"
-        gutter={4}
-        toastOptions={{
-          duration: 5000,
-          removeDelay: 1000,
-        }}
-      />
+
       <Router>
         <Routes>
           <Route
@@ -141,6 +135,7 @@ const App = () => {
           />
         </Routes>
       </Router>
+      <ScrollToTopFab />
     </ThemeProvider>
   );
 };
