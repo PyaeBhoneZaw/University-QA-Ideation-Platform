@@ -41,8 +41,8 @@ export function buildApp() {
   app.use('/user', userRoutes);
   app.use('/auth', authRoutes);
   app.use('/department', departmentRoutes);
-  app.use('/api/categories', categoryRoutes);
-  app.use('/api/ideas', ideaRoutes);
+  app.use('/categories', categoryRoutes);
+  app.use('/ideas', ideaRoutes);
 
   app.use('*', errorHandler);
   return app;

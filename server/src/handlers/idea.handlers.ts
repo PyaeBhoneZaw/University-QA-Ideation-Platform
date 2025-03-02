@@ -8,6 +8,7 @@ import {
   getIdeas,
   deleteIdea,
   updateIdea,
+  getIdeaById,
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 
@@ -45,6 +46,15 @@ export const updateIdeaHandler = handler(async (req, res) => {
     Number(id),
     req.body as UpdateIdeaSchema,
   );
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+export const getIdeaByIdHandler = handler(async (req, res) => {
+  const { id } = req.params;
+  const result = await getIdeaById(Number(id));
   res.json({
     success: true,
     result,

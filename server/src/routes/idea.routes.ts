@@ -12,6 +12,7 @@ import {
   getIdeasHandler,
   deleteIdeaHandler,
   updateIdeaHandler,
+  getIdeaByIdHandler,
 } from '../handlers/idea.handlers';
 
 const ideaRoutes = Router();
@@ -45,6 +46,13 @@ ideaRoutes.put(
   authorize('idea:update'),
   validate('body', updateIdeaSchema),
   updateIdeaHandler,
+);
+
+ideaRoutes.get(
+  '/:id',
+  authenticate,
+  authorize('idea:read'),
+  getIdeaByIdHandler,
 );
 
 export default ideaRoutes; 

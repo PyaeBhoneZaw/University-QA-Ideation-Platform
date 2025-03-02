@@ -67,4 +67,14 @@ export const updateIdea = async (
     },
   });
   return updatedIdea;
+};
+
+export const getIdeaById = async (id: number) => {
+  const idea = await prisma.idea.findUnique({
+    where: { id },
+  });
+  if (!idea) {
+    throw new IdeaNotFoundError(id);
+  }
+  return idea;
 }; 
