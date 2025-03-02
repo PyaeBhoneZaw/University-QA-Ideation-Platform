@@ -39,3 +39,27 @@ model User {
 
   @@map("users")
 }
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  isDeleted Boolean  @default(false)
+  ideas     Idea[]
+
+  @@map("categories")
+}
+
+model Idea {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  authorId    Int       @map("Author_Id")
+  categoryId  Int       @map("category_id")
+  isAnonymous Boolean   @default(false) @map("Is_Anonymous")
+  attachedFile String?   @map("attached_file")
+  createdTime DateTime  @default(now()) @map("Created_Time")
+  updatedTime DateTime  @updatedAt @map("Updated_Time")
+  category    Category  @relation(fields: [categoryId], references: [id])
+
+  @@map("ideas")
+}

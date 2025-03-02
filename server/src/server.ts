@@ -4,7 +4,7 @@ dotenv.config();
 import { pinoLogger } from './utils/logger';
 import { buildApp } from './app';
 
-const port = parseInt(process.env.PORT || '3000');
+const PORT = process.env.PORT || 3001;
 const logger = pinoLogger.child({ context: 'generic' });
 
 main();
@@ -12,11 +12,11 @@ main();
 function main() {
   const app = buildApp();
 
-  app.listen(port, (err) => {
+  app.listen(PORT, (err) => {
     if (err) {
       console.error(err);
       process.exit(1);
     }
-    logger.info(`Server started on port ${port}`);
+    logger.info(`Server started on port ${PORT}`);
   });
 }
