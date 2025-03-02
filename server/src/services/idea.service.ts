@@ -13,11 +13,21 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       description: data.description,
       isAnonymous: data.isAnonymous,
       authorId: authorId,
-      categoryId: data.categoryId,
       attachedFile: data.attachedFile,
+      categories: {
+        create: data.categoryIds.map(categoryId => ({
+          category: {
+            connect: { id: categoryId }
+          }
+        }))
+      }
     },
     include: {
-      category: true,
+      categories: {
+        include: {
+          category: true
+        }
+      }
     },
   });
   return idea;
@@ -31,7 +41,11 @@ export const getIdeas = async (query: GetIdeasSchema) => {
       createdTime: 'desc',
     },
     include: {
-      category: true,
+      categories: {
+        include: {
+          category: true
+        }
+      }
     },
   });
   const countPromise = prisma.idea.count();
@@ -66,17 +80,29 @@ export const updateIdea = async (
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
+  
   const updatedIdea = await prisma.idea.update({
     where: { id },
     data: {
       title: data.title,
       description: data.description,
       isAnonymous: data.isAnonymous,
-      categoryId: data.categoryId,
       attachedFile: data.attachedFile,
+      categories: {
+        deleteMany: {},  // Remove all existing category connections
+        create: data.categoryIds.map(categoryId => ({
+          category: {
+            connect: { id: categoryId }
+          }
+        }))
+      }
     },
     include: {
-      category: true,
+      categories: {
+        include: {
+          category: true
+        }
+      }
     },
   });
   return updatedIdea;
