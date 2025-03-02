@@ -4,7 +4,7 @@ import { Members, NewStaff } from "../types/user";
 import { API_BASE_URL, getAuthHeaders } from "../utils/apiConfig";
 import toast from "react-hot-toast";
 import { SelectChangeEvent } from "@mui/material";
-import { showErrorMessage } from "../utils/errorObject";
+import { showErrorMessage } from "../utils/toastUtils";
 import { useAuthStore } from "../stores/useAuthStore";
 
 const useAdmin = () => {

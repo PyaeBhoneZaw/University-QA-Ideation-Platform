@@ -5,5 +5,13 @@ export const showErrorMessage = (error: object) => {
   if (error && error?.message) {
     errorMsg = error?.message;
   }
-  toast.error(errorMsg);
+  toast.error(errorMsg, {
+    icon: "❌",
+  });
+};
+
+export const showSuccessMessage = (message: string) => {
+  toast.success(message, {
+    icon: "👏",
+  });
 };
