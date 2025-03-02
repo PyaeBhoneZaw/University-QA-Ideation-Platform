@@ -10,6 +10,8 @@ export const createIdeaSchema = z.object({
     .min(1, 'Title is required'),
   description: z.string().optional(),
   isAnonymous: z.boolean().default(false),
+  categoryId: z.number({ required_error: 'Category is required' }),
+  attachedFile: z.string().optional(),
 });
 
 export type CreateIdeaSchema = z.infer<typeof createIdeaSchema>;

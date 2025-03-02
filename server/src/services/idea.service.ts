@@ -13,6 +13,11 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       description: data.description,
       isAnonymous: data.isAnonymous,
       authorId: authorId,
+      categoryId: data.categoryId,
+      attachedFile: data.attachedFile,
+    },
+    include: {
+      category: true,
     },
   });
   return idea;
@@ -24,6 +29,9 @@ export const getIdeas = async (query: GetIdeasSchema) => {
     skip: query.offset,
     orderBy: {
       createdTime: 'desc',
+    },
+    include: {
+      category: true,
     },
   });
   const countPromise = prisma.idea.count();
@@ -64,6 +72,11 @@ export const updateIdea = async (
       title: data.title,
       description: data.description,
       isAnonymous: data.isAnonymous,
+      categoryId: data.categoryId,
+      attachedFile: data.attachedFile,
+    },
+    include: {
+      category: true,
     },
   });
   return updatedIdea;
