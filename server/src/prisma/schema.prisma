@@ -39,3 +39,22 @@ model User {
 
   @@map("users")
 }
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  isDeleted Boolean @default(false)
+
+  @@map("categories")
+}
+
+model Idea {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  authorId    Int       @map("Author_Id")
+  isAnonymous Boolean   @default(false) @map("Is_Anonymous")
+  createdTime DateTime  @default(now()) @map("Created_Time")
+  updatedTime DateTime  @updatedAt @map("Updated_Time")
+
+  @@map("ideas")
+}

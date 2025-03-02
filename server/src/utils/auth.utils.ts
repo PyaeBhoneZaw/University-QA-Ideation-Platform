@@ -12,7 +12,18 @@ export type Resource =
   | 'vote'
   | 'all';
 
-export type Permission = `${Resource}:${Action}`;
+export type Permission =
+  | 'department:create'
+  | 'department:update'
+  | 'department:delete'
+  | 'department:read'
+  | 'department:*'
+  | 'category:create'
+  | 'category:update'
+  | 'category:delete'
+  | 'category:read'
+  | 'category:*'
+  | `${Resource}:${Action}`;
 
 export const rules: Record<Role, Permission[]> = {
   QA_MANAGER: ['all:*'],
