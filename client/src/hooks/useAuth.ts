@@ -1,7 +1,7 @@
 import { User } from "../types/user";
 import { useAuthStore, Session } from "../stores/useAuthStore";
 import { API_BASE_URL } from "../utils/apiConfig";
-import { showErrorMessage } from "../utils/errorObject";
+import { showErrorMessage } from "../utils/toastUtils";
 
 const useAuth = () => {
   const { login: storeLogin, logout: storeLogout } = useAuthStore();

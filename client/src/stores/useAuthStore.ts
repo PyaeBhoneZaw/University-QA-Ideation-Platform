@@ -29,13 +29,14 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         set(() => ({ user: null, token: null, session: null }));
-        sessionStorage.removeItem("auth-storage"); // Clear storage on logout
+        sessionStorage.removeItem("auth-storage");
       },
 
-      setToken: (token) => set((state) => ({
-        token,
-        session: state.session ? { ...state.session, token } : null,
-      })),
+      setToken: (token) =>
+        set((state) => ({
+          token,
+          session: state.session ? { ...state.session, token } : null,
+        })),
     }),
     {
       name: "auth-storage",

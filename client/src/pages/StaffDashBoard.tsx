@@ -9,6 +9,7 @@ import {
   DialogTitle,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import React from "react";
 import AddIcon from "@mui/icons-material/Add";
@@ -17,11 +18,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/useAuthStore";
 import IdeaSubmissionForm from "../components/staff/IdeaSubmission";
 import theme from "../theme/theme";
+import { useIdeas } from "../hooks/useIdeas";
 
 const StaffDashBoard = () => {
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
   const [showEditDialog, setShowEditDialog] = React.useState(false);
-
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const { user } = useAuthStore();
 
   return (
@@ -34,6 +36,7 @@ const StaffDashBoard = () => {
           {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
         </Typography>
       </Box>
+      {}
       {/* <Button
         variant="contained"
         color="error"
@@ -53,12 +56,7 @@ const StaffDashBoard = () => {
         </Button>
       </Box>
       <Dialog
-        sx={{
-          "& .MuiDialog-paper": {
-            width: "100%",
-            maxWidth: "620px",
-          },
-        }}
+        fullScreen={fullScreen}
         open={showCreateDialog}
         onClose={() => setShowCreateDialog(false)}
         slotProps={{
