@@ -10,6 +10,8 @@ import { httpLogger } from './middlewares/http-logger.middleware';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import departmentRoutes from './routes/department.routes';
+import categoryRoutes from './routes/category.routes';
+import ideaRoutes from './routes/idea.routes';
 
 export function buildApp() {
   const app = express();
@@ -39,6 +41,8 @@ export function buildApp() {
   app.use('/user', userRoutes);
   app.use('/auth', authRoutes);
   app.use('/department', departmentRoutes);
+  app.use('/api/categories', categoryRoutes);
+  app.use('/api/ideas', ideaRoutes);
 
   app.use('*', errorHandler);
   return app;
