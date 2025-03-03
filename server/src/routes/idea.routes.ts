@@ -14,6 +14,7 @@ import {
   updateIdeaHandler,
   getIdeaByIdHandler,
 } from '../handlers/idea.handlers';
+import { authorize } from '../middlewares/authorize.middleware';
 
 const ideaRoutes = Router();
 
@@ -21,6 +22,7 @@ const ideaRoutes = Router();
 ideaRoutes.get(
   '/',
   authenticate,
+  authorize('idea:read'),
   validate('query', getIdeasSchema),
   getIdeasHandler,
 );
@@ -28,6 +30,7 @@ ideaRoutes.get(
 ideaRoutes.get(
   '/:id',
   authenticate,
+  authorize('idea:read'),
   getIdeaByIdHandler,
 );
 
@@ -35,7 +38,7 @@ ideaRoutes.get(
 ideaRoutes.post(
   '/',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:create'),
   validate('body', createIdeaSchema),
   createIdeaHandler,
 );
@@ -43,7 +46,7 @@ ideaRoutes.post(
 ideaRoutes.put(
   '/:id',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:update'),
   validate('body', updateIdeaSchema),
   updateIdeaHandler,
 );
@@ -51,8 +54,8 @@ ideaRoutes.put(
 ideaRoutes.delete(
   '/:id',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:delete'),
   deleteIdeaHandler,
 );
 
-export default ideaRoutes; 
+export default ideaRoutes;
