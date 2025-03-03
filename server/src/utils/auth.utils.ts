@@ -18,8 +18,15 @@ export type Permission = `${Resource}:${Action}`;
 export const rules: Record<Role, Permission[]> = {
   QA_MANAGER: ['all:*'],
   ADMIN: ['all:*'],
-  STAFF: ['idea:create', 'idea:read', 'idea:update'],
-  QA_COOR: ['staff:read', 'idea:read', 'idea:delete'],
+  STAFF: [
+    'idea:create',
+    'idea:read',
+    'idea:update',
+    'category:read',
+    'vote:*',
+    'comment:*',
+  ],
+  QA_COOR: ['staff:read', 'idea:read', 'idea:delete', 'category:read'],
 };
 
 export function can(
