@@ -142,3 +142,8 @@ export const CustomDatePicker = styled(DatePicker)(({ theme }) => ({
     },
   },
 }));
+
+export const ContentContainer = styled(Box)(({ theme }) => ({
+  padding: "1rem ",
+  margin: "1rem 4rem",
+}));

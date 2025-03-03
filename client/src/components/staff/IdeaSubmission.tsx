@@ -18,6 +18,7 @@ import {
   Select,
   Chip,
 } from "@mui/material";
+import { useIdeas } from "../../hooks/useIdeas";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -30,40 +31,18 @@ const MenuProps = {
   },
 };
 
-const categories = ["Technology", "Environment", "Health", "Education"];
-
-const IdeaSubmissionForm: React.FC = () => {
-  const [title, setTitle] = useState("");
-  const [idea, setIdea] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [anonymous, setAnonymous] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const newFiles = Array.from(event.target.files);
-      setFiles((prevFiles) => [...prevFiles, ...newFiles]);
-    }
-  };
-
-  const handleFileRemove = (index: number) => {
-    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!acceptedTerms) {
-      //  show an alert or error message
-      return;
-    }
-    console.log({ title, idea, selectedCategories, anonymous, files });
-  };
+const IdeaSubmissionForm = () => {
+  const {
+    categories,
+    idea,
+    handleIdeaChange,
+    handleSelectChange,
+    handleFileChange,
+    handleFileRemove,
+  } = useIdeas();
 
   return (
     <Box
-      component="form"
-      onSubmit={handleSubmit}
       sx={{
         backgroundColor: "#fff",
         p: 3,
@@ -76,9 +55,10 @@ const IdeaSubmissionForm: React.FC = () => {
         color="secondary"
         hiddenLabel
         variant="outlined"
-        value={title}
+        name="title"
+        value={idea.title}
         autoFocus
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={handleIdeaChange}
         sx={{ mb: 3 }}
         size="small"
       />
@@ -90,8 +70,9 @@ const IdeaSubmissionForm: React.FC = () => {
         rows={4}
         maxRows={8}
         variant="outlined"
-        value={idea}
-        onChange={(e) => setIdea(e.target.value)}
+        name="description"
+        value={idea.description}
+        onChange={handleIdeaChange}
         sx={{ mb: 3 }}
         color="secondary"
         size="small"
@@ -103,44 +84,33 @@ const IdeaSubmissionForm: React.FC = () => {
       </Typography>
       <FormControl fullWidth sx={{ mb: 3 }}>
         <Select
+          name="categoryIds"
           size="small"
           color="secondary"
           multiple
           hiddenLabel
-          value={selectedCategories}
-          onChange={(e) => {
-            const { value } = e.target;
-            setSelectedCategories(
-              typeof value === "string" ? value.split(",") : value
-            );
-          }}
+          value={idea.categoryIds ?? []}
+          onChange={handleSelectChange}
           input={<OutlinedInput />}
           renderValue={(selected) => (
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-              {(selected as string[]).map((value) => (
-                <Chip key={value} label={value} color="success" />
-              ))}
+              {(selected as number[]).map((id) => {
+                const category = categories.find((cat) => cat.id === id);
+                return (
+                  <Chip
+                    key={id}
+                    label={category?.name || "Unknown"}
+                    color="success"
+                  />
+                );
+              })}
             </Box>
           )}
           MenuProps={MenuProps}
         >
           {categories.map((category) => (
-            <MenuItem
-              key={category}
-              value={category}
-              sx={{
-                // Selected state
-                "&.Mui-selected": {
-                  backgroundColor: theme.palette?.success?.main,
-                  color: theme.palette?.text?.secondary,
-                  "&:hover": {
-                    color: theme.palette?.text?.secondary,
-                    backgroundColor: theme.palette?.success?.dark,
-                  },
-                },
-              }}
-            >
-              {category}
+            <MenuItem key={category.id} value={category.id}>
+              {category.name}
             </MenuItem>
           ))}
         </Select>
@@ -164,22 +134,15 @@ const IdeaSubmissionForm: React.FC = () => {
           Attach File
           <input type="file" multiple hidden onChange={handleFileChange} />
         </Button>
-        {/* Display all files */}
-        {files.map((file, index) => (
-          <Box
-            key={index}
-            sx={{ display: "flex", alignItems: "center", ml: 2 }}
-          >
-            <Typography>{file.name}</Typography>
-            <IconButton
-              onClick={() => handleFileRemove(index)}
-              size="small"
-              sx={{ ml: 1 }}
-            >
+
+        {idea.attachedFile && (
+          <Box sx={{ display: "flex", alignItems: "center", ml: 2 }}>
+            <Typography>{idea.attachedFile?.name}</Typography>
+            <IconButton onClick={handleFileRemove} size="small" sx={{ ml: 1 }}>
               <CancelIcon fontSize="small" />
             </IconButton>
           </Box>
-        ))}
+        )}
       </Box>
 
       {/* Divider */}
@@ -195,9 +158,10 @@ const IdeaSubmissionForm: React.FC = () => {
       >
         <Typography sx={{ fontWeight: "bold" }}>Submit as Anonymous</Typography>
         <Switch
-          checked={anonymous}
-          onChange={() => setAnonymous(!anonymous)}
+          checked={idea.isAnonymous}
+          onChange={handleIdeaChange}
           color="success"
+          name="isAnonymous"
         />
       </Box>
 
@@ -209,8 +173,9 @@ const IdeaSubmissionForm: React.FC = () => {
               color: theme.palette?.secondary.main,
             }}
             color="success"
-            checked={acceptedTerms}
-            onChange={() => setAcceptedTerms(!acceptedTerms)}
+            checked={idea.termsChecked}
+            onChange={handleIdeaChange}
+            name="termsChecked"
           />
         }
         label={

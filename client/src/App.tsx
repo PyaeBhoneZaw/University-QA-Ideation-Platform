@@ -18,9 +18,7 @@ import theme from "./theme/theme";
 import DashboardLayout from "./components/DashboardLayout";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
-
-import MyPosts from "./components/staff/MyPosts";
-import ScrollToTopFab from "./components/utils/ScrollToTopFab";
+import MyIdeas from "./components/staff/MyIdeas";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -124,18 +122,17 @@ const App = () => {
           />
 
           <Route
-            path="/my-posts"
+            path="/my-ideas"
             element={
               <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="STAFF">
-                  <MyPosts />
+                  <MyIdeas />
                 </ProtectedRoute>
               </DashboardLayout>
             }
           />
         </Routes>
       </Router>
-      <ScrollToTopFab />
     </ThemeProvider>
   );
 };

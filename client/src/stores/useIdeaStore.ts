@@ -2,21 +2,36 @@ import { create } from "zustand";
 import { Idea } from "../types/idea";
 
 type IdeaState = {
-  idea: Idea | null;
-  setIdea: (idea: Idea) => void;
-  updateIdea: (updatedIdea: Partial<Idea>) => void;
+  idea: Idea;
+  setIdea: (updatedIdea: Partial<Idea>) => void;
   clearIdea: () => void;
 };
 
 export const useIdeaStore = create<IdeaState>((set) => ({
-  idea: null,
+  idea: {
+    id: null,
+    title: "",
+    description: "",
+    isAnonymous: false,
+    attachedFile: null,
+    categoryIds: [],
+    termsChecked: false,
+  },
 
-  setIdea: (idea) => set(() => ({ idea })),
-
-  updateIdea: (updatedIdea) =>
+  setIdea: (updatedIdea) =>
     set((state) => ({
-      idea: state.idea ? { ...state.idea, ...updatedIdea } : null,
+      idea: { ...state.idea, ...updatedIdea },
     })),
 
-  clearIdea: () => set(() => ({ idea: null })),
+  clearIdea: () =>
+    set(() => ({
+      idea: {
+        id: null,
+        title: "",
+        description: "",
+        isAnonymous: false,
+        attachFile: "",
+        categoryId: null,
+      },
+    })),
 }));

@@ -26,6 +26,8 @@ const StaffDashBoard = () => {
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const { user } = useAuthStore();
 
+  const { submitNewIdea, termsChecked } = useIdeas();
+
   return (
     <React.Fragment>
       <Box display="flex" gap={1}>
@@ -36,15 +38,7 @@ const StaffDashBoard = () => {
           {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
         </Typography>
       </Box>
-      {}
-      {/* <Button
-        variant="contained"
-        color="error"
-        onClick={handleLogout}
-        sx={{ textTransform: "none", borderRadius: 2 }}
-      >
-        Logout
-      </Button> */}
+
       <Box display="flex" justifyContent="flex-end" width="100%">
         <Button
           variant="contained"
@@ -62,9 +56,8 @@ const StaffDashBoard = () => {
         slotProps={{
           paper: {
             component: "form",
-            onSubmit: (event: React.FormEvent) => {
-              event.preventDefault();
-              console.log("Posted new idea");
+            onSubmit: (e: React.FormEvent<HTMLFormElement>) => {
+              submitNewIdea(e, termsChecked);
             },
           },
         }}
@@ -81,6 +74,7 @@ const StaffDashBoard = () => {
         <DialogActions>
           <Button
             autoFocus
+            type="submit"
             sx={{
               background: theme.palette?.secondary.main,
               color: theme.palette?.text.secondary,
