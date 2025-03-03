@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import { checkRole } from '../middlewares/role.middleware';
 import {
   createIdeaSchema,
   getIdeasSchema,
