@@ -14,6 +14,7 @@ import {
   updateIdeaHandler,
   getIdeaByIdHandler,
 } from '../handlers/idea.handlers';
+import { authorize } from '../middlewares/authorize.middleware';
 
 const ideaRoutes = Router();
 
@@ -57,4 +58,4 @@ ideaRoutes.delete(
   deleteIdeaHandler,
 );
 
-export default ideaRoutes; 
+export default ideaRoutes;

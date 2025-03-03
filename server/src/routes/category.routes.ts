@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import { checkRole } from '../middlewares/role.middleware';
 import {
   createCategorySchema,
   getCategoriesSchema,
@@ -13,6 +12,7 @@ import {
   deleteCategoryHandler,
   updateCategoryHandler,
 } from '../handlers/category.handlers';
+import { authorize } from '../middlewares/authorize.middleware';
 
 const categoryRoutes = Router();
 
@@ -20,6 +20,7 @@ const categoryRoutes = Router();
 categoryRoutes.get(
   '/',
   authenticate,
+  authorize('category:read'),
   validate('query', getCategoriesSchema),
   getCategoriesHandler,
 );
@@ -28,7 +29,7 @@ categoryRoutes.get(
 categoryRoutes.post(
   '/',
   authenticate,
-  checkRole(['QA_Manager']),
+  authorize('category:create'),
   validate('body', createCategorySchema),
   createCategoryHandler,
 );
@@ -36,7 +37,7 @@ categoryRoutes.post(
 categoryRoutes.put(
   '/:id',
   authenticate,
-  checkRole(['QA_Manager']),
+  authorize('category:update'),
   validate('body', updateCategorySchema),
   updateCategoryHandler,
 );
@@ -44,8 +45,8 @@ categoryRoutes.put(
 categoryRoutes.delete(
   '/:id',
   authenticate,
-  checkRole(['QA_Manager']),
+  authorize('category:delete'),
   deleteCategoryHandler,
 );
 
-export default categoryRoutes; 
+export default categoryRoutes;
