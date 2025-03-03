@@ -12,6 +12,7 @@ import cors from 'cors';
 import departmentRoutes from './routes/department.routes';
 import categoryRoutes from './routes/category.routes';
 import ideaRoutes from './routes/idea.routes';
+import termsAndConditionsRoutes from './routes/terms-and-conditions.routes';
 
 export function buildApp() {
   const app = express();
@@ -43,6 +44,7 @@ export function buildApp() {
   app.use('/department', departmentRoutes);
   app.use('/categories', categoryRoutes);
   app.use('/ideas', ideaRoutes);
+  app.use('/terms-and-conditions', termsAndConditionsRoutes);
 
   app.use('*', errorHandler);
   return app;
