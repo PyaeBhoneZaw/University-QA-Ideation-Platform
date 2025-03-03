@@ -13,7 +13,6 @@ import {
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
-import { nanoid } from 'nanoid';
 // Add slugify import
 import slugify from 'slugify';
 
@@ -87,7 +86,7 @@ export const uploadFileHandler = handler(async (req, res) => {
       file.originalname.lastIndexOf('.'),
     );
     const slugifiedName = slugify(fileName, { lower: true });
-    const uniqueFileName = `${slugifiedName}-${nanoid(10)}.${fileExtension}`;
+    const uniqueFileName = `${slugifiedName}-${Date.now()}.${fileExtension}`;
 
     const { data, error } = await supabase.storage
       .from('idea-docs')
