@@ -13,8 +13,13 @@ import {
   deleteIdeaHandler,
   updateIdeaHandler,
   getIdeaByIdHandler,
+  uploadFileHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
+import multer from 'multer';
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
 
 const ideaRoutes = Router();
 
@@ -42,6 +47,8 @@ ideaRoutes.post(
   validate('body', createIdeaSchema),
   createIdeaHandler,
 );
+
+ideaRoutes.post('/upload', upload.single('file'), uploadFileHandler);
 
 ideaRoutes.put(
   '/:id',
