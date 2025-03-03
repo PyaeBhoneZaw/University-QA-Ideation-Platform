@@ -36,6 +36,7 @@ model User {
   departmentId Int?        @map("department_id")
   session      Session[]
   department   Department? @relation(fields: [departmentId], references: [id])
+  ideas        Idea[]
 
   @@map("users")
 }
@@ -53,6 +54,7 @@ model Idea {
   id           Int            @id @default(autoincrement())
   title        String
   description  String?
+  author       User           @relation(fields: [authorId], references: [id])
   authorId     Int            @map("Author_Id")
   isAnonymous  Boolean        @default(false) @map("Is_Anonymous")
   attachedFile String?        @map("attached_file")

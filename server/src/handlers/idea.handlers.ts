@@ -33,7 +33,7 @@ export const getIdeasHandler = handler(async (req, res) => {
 
 export const deleteIdeaHandler = handler(async (req, res) => {
   const { id } = req.params;
-  const result = await deleteIdea(Number(id));
+  const result = await deleteIdea(Number(id), req.user!.id);
   res.json({
     success: true,
     result,
@@ -45,6 +45,7 @@ export const updateIdeaHandler = handler(async (req, res) => {
   const result = await updateIdea(
     Number(id),
     req.body as UpdateIdeaSchema,
+    req.user!.id
   );
   res.json({
     success: true,

@@ -5,3 +5,10 @@ export class InvalidCredentialsError extends AppError {
     super('Invalid credentials', 422);
   }
 }
+export class UnauthorizedError extends Error {
+  constructor(message = "Unauthorized access") {
+    super(message);
+    this.name = "UnauthorizedError";
+  }
+}
+

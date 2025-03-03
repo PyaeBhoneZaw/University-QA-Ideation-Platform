@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
+import { checkRole } from '../middlewares/role.middleware';
 import {
   createCategorySchema,
   getCategoriesSchema,
   updateCategorySchema,
 } from '../schemas/category.schemas';
-import { authorize } from '../middlewares/authorize.middleware';
 import {
   createCategoryHandler,
   getCategoriesHandler,
@@ -16,35 +16,36 @@ import {
 
 const categoryRoutes = Router();
 
-categoryRoutes.post(
-  '/',
-  authenticate,
-  authorize('category:create'),
-  validate('body', createCategorySchema),
-  createCategoryHandler,
-);
-
+// All users can view categories
 categoryRoutes.get(
   '/',
   authenticate,
-  authorize('category:read'),
   validate('query', getCategoriesSchema),
   getCategoriesHandler,
 );
 
-categoryRoutes.delete(
-  '/:id',
+// Only QA_Manager can create, update, delete categories
+categoryRoutes.post(
+  '/',
   authenticate,
-  authorize('category:delete'),
-  deleteCategoryHandler,
+  checkRole(['QA_Manager']),
+  validate('body', createCategorySchema),
+  createCategoryHandler,
 );
 
 categoryRoutes.put(
   '/:id',
   authenticate,
-  authorize('category:update'),
+  checkRole(['QA_Manager']),
   validate('body', updateCategorySchema),
   updateCategoryHandler,
+);
+
+categoryRoutes.delete(
+  '/:id',
+  authenticate,
+  checkRole(['QA_Manager']),
+  deleteCategoryHandler,
 );
 
 export default categoryRoutes; 
