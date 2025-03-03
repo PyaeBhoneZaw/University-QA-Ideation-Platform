@@ -1,12 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import {
-  Card,
   CardContent,
   Typography,
   Box,
   IconButton,
   Divider,
   useTheme,
+  Menu,
+  MenuItem,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
@@ -17,51 +18,37 @@ import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import { IdeaCustomCard, VoteIconBox, CategoryChip } from "../../styles/customStyles";
+import { displayIdea } from "../../types/idea";
+import timeAgo from "../../utils/helperFunctions";
 
 interface IdeaCardProps {
-  idea: any;
+  idea: displayIdea;
+  currentUserId: number;
 }
 
-const IdeaCard: React.FC<IdeaCardProps> = ({ idea }) => {
+const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
 
-  // Temporary data for vote counts and others since API doesn't provide them.
-  const upvote = idea.upvote || 0;
-  const downvote = idea.downvote || 0;
-  const comments = idea.comments || 0;
-  const views = idea.views || 0;
-  const upvoted = idea.upvoted || false;
-  const downvoted = idea.downvoted || false;
+  const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
-  // Helper function to calculate "time ago"
-  const timeAgo = (date: string) => {
-    const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
+  // Set default values for UI check
+  idea.upvoted = idea.upvoted || false;
+  idea.downvoted = idea.downvoted || false;
+  idea.comments = idea.comments || 0;
+  idea.views = idea.views || 0;
+  idea.upvote = idea.upvote || 0;
+  idea.downvote = idea.downvote || 0;
 
-    let interval = seconds / 31536000;
-    if (interval > 1) {
-      return Math.floor(interval) + " years ago";
-    }
-    interval = seconds / 2592000;
-    if (interval > 1) {
-      return Math.floor(interval) + " months ago";
-    }
-    interval = seconds / 86400;
-    if (interval > 1) {
-      return Math.floor(interval) + " days ago";
-    }
-    interval = seconds / 3600;
-    if (interval > 1) {
-      return Math.floor(interval) + " hours ago";
-    }
-    interval = seconds / 60;
-    if (interval > 1) {
-      return Math.floor(interval) + " minutes ago";
-    }
-    return Math.floor(seconds) + " seconds ago";
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const moreIconOpen = Boolean(anchorEl);
+
+  const handleMoreIconClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
   };
 
-  // Usage in your IdeaCard component
-  const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
+  const handleMoreIconClose = () => {
+    setAnchorEl(null);
+  };
 
   return (
     <IdeaCustomCard>
@@ -71,16 +58,34 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea }) => {
           <AccountCircleIcon sx={{ width: 50, height: 50, marginRight: 1 }} />
           <Box>
             <Typography variant="subtitle2" color={theme.palette.text.primary}>
-              {idea.isAnonymous ? "Anonymous" : `User ${idea.authorId}`}
+              {idea.isAnonymous ? "Anonymous" : `${idea.author.fullname}`}
             </Typography>
-            <Typography variant="caption" color={theme.palette.text.secondary}>
+            <Typography variant="caption" color={theme.palette.text.primary}>
               {time}
             </Typography>
           </Box>
         </Box>
-        <IconButton>
+        <IconButton onClick={handleMoreIconClick}>
           <MoreVertIcon />
         </IconButton>
+        <Menu
+          anchorEl={anchorEl}
+          open={moreIconOpen}
+          onClose={handleMoreIconClose}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "right",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "right",
+          }}
+        >
+          <MenuItem onClick={handleMoreIconClose}>Report</MenuItem>
+          {currentUserId === idea.authorId && (
+            <MenuItem onClick={handleMoreIconClose}>Remove</MenuItem>
+          )}
+        </Menu>
       </Box>
 
       {/* Content: Title, categories, description */}
@@ -93,13 +98,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea }) => {
         {/* Category tags */}
         <Box sx={{ display: "flex", flexWrap: "wrap" }}>
           {idea.categories && idea.categories.length > 0 ? (
-            idea.categories.map((cat: string, index: number) => (
+            idea.categories.map((item, index) => (
               <CategoryChip key={index}>
-                <Typography
-                  variant="caption"
-                  color={theme.palette.text.secondary}
-                >
-                  {cat}
+                <Typography variant="caption" color={theme.palette.text.secondary}>
+                  {item.category.name}
                 </Typography>
               </CategoryChip>
             ))
@@ -122,43 +124,39 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea }) => {
           {/* Left side: icons + numbers */}
           <Box display="flex" alignItems="center" gap={3}>
             {/* Upvote */}
-            <VoteIconBox
-              onClick={() => console.log(`Upvote ${idea.id}`)}
-            >
-              {upvoted ? (
+            <VoteIconBox onClick={() => console.log(`Upvote ${idea.id}`)}>
+              {idea.upvoted ? (
                 <ThumbUpIcon fontSize="small" sx={{ marginRight: 1 }} />
               ) : (
                 <ThumbUpAltOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
               )}
-              <Typography variant="caption" color={theme.palette.text.primary}>{upvote}k</Typography>
+              <Typography variant="caption" color={theme.palette.text.primary}>{idea.upvote}</Typography>
             </VoteIconBox>
 
             {/* Downvote */}
-            <VoteIconBox
-              onClick={() => console.log(`Downvote ${idea.id}`)}
-            >
-              {downvoted ? (
+            <VoteIconBox onClick={() => console.log(`Downvote ${idea.id}`)}>
+              {idea.downvoted ? (
                 <ThumbDownIcon fontSize="small" sx={{ marginRight: 1 }} />
               ) : (
                 <ThumbDownAltOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
               )}
-              <Typography variant="caption" color={theme.palette.text.primary}>{downvote}</Typography>
+              <Typography variant="caption" color={theme.palette.text.primary}>{idea.downvote}</Typography>
             </VoteIconBox>
 
             {/* Comments */}
-            <Box display="flex" alignItems="center" gap={0.5}>
+            <VoteIconBox>
               <ChatBubbleIcon fontSize="small" sx={{ marginRight: 1 }} />
-              <Typography variant="caption" color={theme.palette.text.primary}>{comments}</Typography>
-            </Box>
+              <Typography variant="caption" color={theme.palette.text.primary}>{idea.comments}</Typography>
+            </VoteIconBox>
           </Box>
           {/* Right side: Views */}
           <Box display="flex" alignItems="center">
             <VisibilityOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
-            <Typography variant="caption" color={theme.palette.text.primary}>{views}</Typography>
+            <Typography variant="caption" color={theme.palette.text.primary}>{idea.views}</Typography>
           </Box>
         </Box>
       </CardContent>
-    </IdeaCustomCard>
+    </IdeaCustomCard >
   );
 };
 

@@ -159,10 +159,11 @@ export const VoteIconBox = styled(Box)(({ theme }) => ({
 }));
 
 export const CategoryChip = styled(Box)(({ theme }) => ({
-  display: "inline-block",
+  display: "inline-flex",
   backgroundColor: theme.palette.info.main,
   padding: "2px 8px",
   borderRadius: "20px",
   marginRight: theme.spacing(1),
   marginBottom: theme.spacing(1),
+  alignItems: "center",
 }));

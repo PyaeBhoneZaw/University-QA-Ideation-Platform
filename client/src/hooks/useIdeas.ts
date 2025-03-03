@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Idea } from "../types/idea";
 import { showErrorMessage, showSuccessMessage } from "../utils/toastUtils";
 import axios from "axios";
-import { getAuthHeaders } from "../utils/apiConfig";
+import { getAuthHeaders, API_BASE_URL } from "../utils/apiConfig";
 import { useIdeaStore } from "../stores/useIdeaStore";
+import { displayIdea } from "../types/idea";
 
 export const useIdeas = () => {
-  const { idea, setIdea, clearIdea } = useIdeaStore();
+  const { idea, setIdea, clearIdea, idealist, setIdeasList } = useIdeaStore();
+  const [isLoading, setIsLoading] = useState(false);
 
   const API_URL = "http://localhost:3000/ideas";
 
@@ -34,5 +36,24 @@ export const useIdeas = () => {
     }
   };
 
-  return { idea, setIdea };
+  const fetchIdeas = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await axios.get(`${API_BASE_URL}/ideas`, {
+        headers: getAuthHeaders(),
+        withCredentials: true,
+      });
+      if (response?.data?.success) {
+        console.log("Ideas fetched successfully");
+        setIdeasList(response.data.result.ideas as displayIdea[]);
+      }
+    } catch (error: any) {
+      console.error("Error fetching ideas:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [setIdeasList]);
+  
+
+  return { idea, setIdea, idealist, fetchIdeas, isLoading };
 };
