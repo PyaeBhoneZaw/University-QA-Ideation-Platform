@@ -26,16 +26,18 @@ model Session {
 }
 
 model User {
-  id           Int         @id() @default(autoincrement())
-  role         String      @db.VarChar
-  password     String      @db.VarChar
-  fullname     String      @db.VarChar
-  email        String      @unique() @db.VarChar
-  phone        String      @db.VarChar
-  isDeleted    Boolean     @default(false) @map("is_deleted")
-  departmentId Int?        @map("department_id")
-  session      Session[]
-  department   Department? @relation(fields: [departmentId], references: [id])
+  id                        Int                  @id() @default(autoincrement())
+  role                      String               @db.VarChar
+  password                  String               @db.VarChar
+  fullname                  String               @db.VarChar
+  email                     String               @unique() @db.VarChar
+  phone                     String               @db.VarChar
+  isDeleted                 Boolean              @default(false) @map("is_deleted")
+  departmentId              Int?                 @map("department_id")
+  session                   Session[]
+  department                Department?          @relation(fields: [departmentId], references: [id])
+  createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
+  updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
 
   @@map("users")
 }
@@ -71,4 +73,17 @@ model IdeaCategory {
 
   @@id([ideaId, categoryId])
   @@map("idea_categories")
+}
+model TermsAndConditions {
+  id              Int      @id() @default(autoincrement())
+  content         String   @db.Text
+  createdAt       DateTime @map("created_at") @db.Timestamp(6)
+  updatedAt       DateTime @map("updated_at") @db.Timestamp(6)
+  createdByUserId Int      @map("created_by_user_id")
+  updatedByUserId Int      @map("updated_by_user_id")
+
+  createdByUser User @relation("createdByUser", fields: [createdByUserId], references: [id])
+  updatedByUser User @relation("updatedByUser", fields: [updatedByUserId], references: [id])
+
+  @@map("terms_and_conditions")
 }
