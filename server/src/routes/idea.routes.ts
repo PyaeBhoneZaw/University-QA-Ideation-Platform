@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import { checkRole } from '../middlewares/role.middleware';
+import { authorize } from '../middlewares/authorize.middleware';
 import {
   createIdeaSchema,
   getIdeasSchema,
@@ -21,6 +21,7 @@ const ideaRoutes = Router();
 ideaRoutes.get(
   '/',
   authenticate,
+  authorize('idea:read'),
   validate('query', getIdeasSchema),
   getIdeasHandler,
 );
@@ -28,6 +29,7 @@ ideaRoutes.get(
 ideaRoutes.get(
   '/:id',
   authenticate,
+  authorize('idea:read'),
   getIdeaByIdHandler,
 );
 
@@ -35,7 +37,7 @@ ideaRoutes.get(
 ideaRoutes.post(
   '/',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:create'),
   validate('body', createIdeaSchema),
   createIdeaHandler,
 );
@@ -43,7 +45,7 @@ ideaRoutes.post(
 ideaRoutes.put(
   '/:id',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:update'),
   validate('body', updateIdeaSchema),
   updateIdeaHandler,
 );
@@ -51,7 +53,7 @@ ideaRoutes.put(
 ideaRoutes.delete(
   '/:id',
   authenticate,
-  checkRole(['Staff']),
+  authorize('idea:delete'),
   deleteIdeaHandler,
 );
 
