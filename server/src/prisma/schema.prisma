@@ -41,25 +41,34 @@ model User {
 }
 
 model Category {
-  id        Int      @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   name      String
-  isDeleted Boolean  @default(false)
-  ideas     Idea[]
+  isDeleted Boolean       @default(false)
+  ideas     IdeaCategory[]
 
   @@map("categories")
 }
 
 model Idea {
-  id          Int       @id @default(autoincrement())
-  title       String
-  description String?
-  authorId    Int       @map("Author_Id")
-  categoryId  Int       @map("category_id")
-  isAnonymous Boolean   @default(false) @map("Is_Anonymous")
-  attachedFile String?   @map("attached_file")
-  createdTime DateTime  @default(now()) @map("Created_Time")
-  updatedTime DateTime  @updatedAt @map("Updated_Time")
-  category    Category  @relation(fields: [categoryId], references: [id])
+  id           Int            @id @default(autoincrement())
+  title        String
+  description  String?
+  authorId     Int            @map("Author_Id")
+  isAnonymous  Boolean        @default(false) @map("Is_Anonymous")
+  attachedFile String?        @map("attached_file")
+  createdTime  DateTime       @default(now()) @map("Created_Time")
+  updatedTime  DateTime       @updatedAt @map("Updated_Time")
+  categories   IdeaCategory[]
 
   @@map("ideas")
+}
+
+model IdeaCategory {
+  ideaId     Int      @map("idea_id")
+  categoryId Int      @map("category_id")
+  idea       Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([ideaId, categoryId])
+  @@map("idea_categories")
 }
