@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
+import { checkRole } from '../middlewares/role.middleware';
 import {
   createIdeaSchema,
   getIdeasSchema,
   updateIdeaSchema,
 } from '../schemas/idea.schemas';
-import { authorize } from '../middlewares/authorize.middleware';
 import {
   createIdeaHandler,
   getIdeasHandler,
@@ -17,42 +17,42 @@ import {
 
 const ideaRoutes = Router();
 
-ideaRoutes.post(
-  '/',
-  authenticate,
-  authorize('idea:create'),
-  validate('body', createIdeaSchema),
-  createIdeaHandler,
-);
-
+// All users can view ideas
 ideaRoutes.get(
   '/',
   authenticate,
-  authorize('idea:read'),
   validate('query', getIdeasSchema),
   getIdeasHandler,
 );
 
-ideaRoutes.delete(
+ideaRoutes.get(
   '/:id',
   authenticate,
-  authorize('idea:delete'),
-  deleteIdeaHandler,
+  getIdeaByIdHandler,
+);
+
+// Only Staff can create, update, delete ideas
+ideaRoutes.post(
+  '/',
+  authenticate,
+  checkRole(['Staff']),
+  validate('body', createIdeaSchema),
+  createIdeaHandler,
 );
 
 ideaRoutes.put(
   '/:id',
   authenticate,
-  authorize('idea:update'),
+  checkRole(['Staff']),
   validate('body', updateIdeaSchema),
   updateIdeaHandler,
 );
 
-ideaRoutes.get(
+ideaRoutes.delete(
   '/:id',
   authenticate,
-  authorize('idea:read'),
-  getIdeaByIdHandler,
+  checkRole(['Staff']),
+  deleteIdeaHandler,
 );
 
 export default ideaRoutes; 
