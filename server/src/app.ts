@@ -10,6 +10,8 @@ import { httpLogger } from './middlewares/http-logger.middleware';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import departmentRoutes from './routes/department.routes';
+import categoryRoutes from './routes/category.routes';
+import ideaRoutes from './routes/idea.routes';
 import termsAndConditionsRoutes from './routes/terms-and-conditions.routes';
 
 export function buildApp() {
@@ -40,6 +42,8 @@ export function buildApp() {
   app.use('/user', userRoutes);
   app.use('/auth', authRoutes);
   app.use('/department', departmentRoutes);
+  app.use('/categories', categoryRoutes);
+  app.use('/ideas', ideaRoutes);
   app.use('/terms-and-conditions', termsAndConditionsRoutes);
 
   app.use('*', errorHandler);
