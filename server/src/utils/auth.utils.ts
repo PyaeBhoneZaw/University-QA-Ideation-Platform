@@ -10,26 +10,23 @@ export type Resource =
   | 'idea'
   | 'comment'
   | 'vote'
+  | 'category'
   | 'all';
 
-export type Permission =
-  | 'department:create'
-  | 'department:update'
-  | 'department:delete'
-  | 'department:read'
-  | 'department:*'
-  | 'category:create'
-  | 'category:update'
-  | 'category:delete'
-  | 'category:read'
-  | 'category:*'
-  | `${Resource}:${Action}`;
+export type Permission = `${Resource}:${Action}`;
 
 export const rules: Record<Role, Permission[]> = {
   QA_MANAGER: ['all:*'],
   ADMIN: ['all:*'],
-  STAFF: ['idea:create', 'idea:read', 'idea:update'],
-  QA_COOR: ['staff:read', 'idea:read', 'idea:delete'],
+  STAFF: [
+    'idea:create',
+    'idea:read',
+    'idea:update',
+    'category:read',
+    'vote:*',
+    'comment:*',
+  ],
+  QA_COOR: ['staff:read', 'idea:read', 'idea:delete', 'category:read'],
 };
 
 export function can(

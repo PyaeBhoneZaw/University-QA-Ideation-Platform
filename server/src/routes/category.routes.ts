@@ -6,24 +6,17 @@ import {
   getCategoriesSchema,
   updateCategorySchema,
 } from '../schemas/category.schemas';
-import { authorize } from '../middlewares/authorize.middleware';
 import {
   createCategoryHandler,
   getCategoriesHandler,
   deleteCategoryHandler,
   updateCategoryHandler,
 } from '../handlers/category.handlers';
+import { authorize } from '../middlewares/authorize.middleware';
 
 const categoryRoutes = Router();
 
-categoryRoutes.post(
-  '/',
-  authenticate,
-  authorize('category:create'),
-  validate('body', createCategorySchema),
-  createCategoryHandler,
-);
-
+// All users can view categories
 categoryRoutes.get(
   '/',
   authenticate,
@@ -32,11 +25,13 @@ categoryRoutes.get(
   getCategoriesHandler,
 );
 
-categoryRoutes.delete(
-  '/:id',
+// Only QA_Manager can create, update, delete categories
+categoryRoutes.post(
+  '/',
   authenticate,
-  authorize('category:delete'),
-  deleteCategoryHandler,
+  authorize('category:create'),
+  validate('body', createCategorySchema),
+  createCategoryHandler,
 );
 
 categoryRoutes.put(
@@ -47,4 +42,11 @@ categoryRoutes.put(
   updateCategoryHandler,
 );
 
-export default categoryRoutes; 
+categoryRoutes.delete(
+  '/:id',
+  authenticate,
+  authorize('category:delete'),
+  deleteCategoryHandler,
+);
+
+export default categoryRoutes;

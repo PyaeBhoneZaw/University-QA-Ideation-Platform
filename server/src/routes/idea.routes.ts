@@ -6,25 +6,23 @@ import {
   getIdeasSchema,
   updateIdeaSchema,
 } from '../schemas/idea.schemas';
-import { authorize } from '../middlewares/authorize.middleware';
 import {
   createIdeaHandler,
   getIdeasHandler,
   deleteIdeaHandler,
   updateIdeaHandler,
   getIdeaByIdHandler,
+  uploadFileHandler,
 } from '../handlers/idea.handlers';
+import { authorize } from '../middlewares/authorize.middleware';
+import multer from 'multer';
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
 
 const ideaRoutes = Router();
 
-ideaRoutes.post(
-  '/',
-  authenticate,
-  authorize('idea:create'),
-  validate('body', createIdeaSchema),
-  createIdeaHandler,
-);
-
+// All users can view ideas
 ideaRoutes.get(
   '/',
   authenticate,
@@ -33,12 +31,23 @@ ideaRoutes.get(
   getIdeasHandler,
 );
 
-ideaRoutes.delete(
+ideaRoutes.get(
   '/:id',
   authenticate,
-  authorize('idea:delete'),
-  deleteIdeaHandler,
+  authorize('idea:read'),
+  getIdeaByIdHandler,
 );
+
+// Only Staff can create, update, delete ideas
+ideaRoutes.post(
+  '/',
+  authenticate,
+  authorize('idea:create'),
+  validate('body', createIdeaSchema),
+  createIdeaHandler,
+);
+
+ideaRoutes.post('/upload', upload.single('file'), uploadFileHandler);
 
 ideaRoutes.put(
   '/:id',
@@ -48,11 +57,11 @@ ideaRoutes.put(
   updateIdeaHandler,
 );
 
-ideaRoutes.get(
+ideaRoutes.delete(
   '/:id',
   authenticate,
-  authorize('idea:read'),
-  getIdeaByIdHandler,
+  authorize('idea:delete'),
+  deleteIdeaHandler,
 );
 
-export default ideaRoutes; 
+export default ideaRoutes;
