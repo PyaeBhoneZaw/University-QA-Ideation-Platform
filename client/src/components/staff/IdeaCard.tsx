@@ -25,6 +25,11 @@ import {
 } from "../../styles/customStyles";
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
+import {
+  ChatBubbleOutlineRounded,
+  ChatBubbleOutlineSharp,
+  ChatBubbleOutlineTwoTone,
+} from "@mui/icons-material";
 
 interface IdeaCardProps {
   idea: DisplayIdea;
@@ -37,7 +42,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   // Set default values for UI check
-  idea.upvoted = idea.upvoted || true;
+  idea.upvoted = idea.upvoted || false;
   idea.downvoted = idea.downvoted || false;
   idea.comments = idea.comments || 0;
   idea.views = idea.views || 0;
@@ -150,14 +155,15 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               {idea.upvoted ? (
                 <ThumbUpIcon
                   fontSize="small"
+                  color="info"
                   sx={{
                     marginRight: 1,
-                    color: theme.palette.info.main,
                   }}
                 />
               ) : (
                 <ThumbUpAltOutlinedIcon
                   fontSize="small"
+                  color="info"
                   sx={{ marginRight: 1 }}
                 />
               )}
@@ -178,25 +184,32 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 <ThumbDownAltOutlinedIcon
                   fontSize="small"
                   sx={{ marginRight: 1 }}
+                  color="error"
                 />
               )}
-              <Typography variant="caption" color={theme.palette.text.primary}>
+              <Typography variant="caption" color="text.primary">
                 {idea.downvote}
               </Typography>
             </VoteIconBox>
 
             {/* Comments */}
             <VoteIconBox>
-              <ChatBubbleIcon fontSize="small" sx={{ marginRight: 1 }} />
-              <Typography variant="caption" color={theme.palette.text.primary}>
+              <ChatBubbleOutlineSharp
+                fontSize="small"
+                sx={{ marginRight: 1 }}
+              />
+              <Typography variant="caption" color="text.primary">
                 {idea.comments}
               </Typography>
             </VoteIconBox>
           </Box>
           {/* Right side: Views */}
           <Box display="flex" alignItems="center">
-            <VisibilityOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
-            <Typography variant="caption" color={theme.palette.text.primary}>
+            <VisibilityOutlinedIcon
+              fontSize="small"
+              sx={{ marginRight: 1, color: theme.palette.secondary.light }}
+            />
+            <Typography variant="caption" color="text.primary">
               {idea.views}
             </Typography>
           </Box>
