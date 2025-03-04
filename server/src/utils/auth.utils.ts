@@ -16,8 +16,17 @@ export type Resource =
 export type Permission = `${Resource}:${Action}`;
 
 export const rules: Record<Role, Permission[]> = {
-  QA_MANAGER: ['all:*'],
-  ADMIN: ['all:*'],
+  QA_MANAGER: [
+    'category:create',
+    'category:read',
+    'category:update',
+    'category:delete',
+    'idea:read'
+  ],
+  ADMIN: [
+    'idea:read',
+    'category:read'
+  ],
   STAFF: [
     'idea:create',
     'idea:read',

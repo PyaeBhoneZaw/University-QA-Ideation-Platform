@@ -24,7 +24,16 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       }
     },
     include: {
-      author: true,
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true
+        }
+      },
       categories: {
         include: {
           category: true
@@ -43,7 +52,16 @@ export const getIdeas = async (query: GetIdeasSchema) => {
       createdTime: 'desc',
     },
     include: {
-      author: true,
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true
+        }
+      },
       categories: {
         include: {
           category: true
@@ -117,7 +135,16 @@ export const updateIdea = async (
       }
     },
     include: {
-      author: true,
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true
+        }
+      },
       categories: {
         include: {
           category: true
@@ -132,7 +159,16 @@ export const getIdeaById = async (id: number) => {
   const idea = await prisma.idea.findUnique({
     where: { id },
     include: {
-      author: true,
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true
+        }
+      },
       categories: {
         include: {
           category: true
