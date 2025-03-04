@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -18,7 +19,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/useAuthStore";
 import IdeaSubmissionForm from "../components/staff/IdeaSubmission";
 import theme from "../theme/theme";
-import { useIdeas } from "../hooks/useIdeas";
+import { useMyIdea } from "../hooks/ideas/useMyIdea";
+import { LoadingOverlay, Overlay } from "../styles/customStyles";
 
 const StaffDashBoard = () => {
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
@@ -26,7 +28,7 @@ const StaffDashBoard = () => {
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const { user } = useAuthStore();
 
-  const { submitNewIdea, termsChecked } = useIdeas();
+  const { submitNewIdea, idea } = useMyIdea();
 
   return (
     <React.Fragment>
@@ -49,6 +51,11 @@ const StaffDashBoard = () => {
           Post an idea
         </Button>
       </Box>
+      {idea.submitLoading && (
+        <LoadingOverlay>
+          <CircularProgress color="primary" />
+        </LoadingOverlay>
+      )}
       <Dialog
         fullScreen={fullScreen}
         open={showCreateDialog}
@@ -57,7 +64,8 @@ const StaffDashBoard = () => {
           paper: {
             component: "form",
             onSubmit: (e: React.FormEvent<HTMLFormElement>) => {
-              submitNewIdea(e, termsChecked);
+              submitNewIdea(e);
+              setShowCreateDialog(false);
             },
           },
         }}

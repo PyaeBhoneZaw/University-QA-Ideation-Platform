@@ -13,9 +13,11 @@ export const useIdeaStore = create<IdeaState>((set) => ({
     title: "",
     description: "",
     isAnonymous: false,
-    attachedFile: null,
+    rawFile: null,
+    attachedFile: "",
     categoryIds: [],
     termsChecked: false,
+    submitLoading: false,
   },
 
   setIdea: (updatedIdea) =>
@@ -30,8 +32,11 @@ export const useIdeaStore = create<IdeaState>((set) => ({
         title: "",
         description: "",
         isAnonymous: false,
-        attachFile: "",
-        categoryId: null,
+        rawFile: null,
+        attachedFile: "",
+        categoryIds: [],
+        termsChecked: false,
+        submitLoading: false,
       },
     })),
 }));

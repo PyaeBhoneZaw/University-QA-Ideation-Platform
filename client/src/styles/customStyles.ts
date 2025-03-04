@@ -89,7 +89,7 @@ export const LoginContainer = styled(Box)<{ backgroundImage: string }>(
   })
 );
 
-export const LoginOverlay = styled(Box)(({ theme }) => ({
+export const Overlay = styled(Box)(({ theme }) => ({
   position: "absolute",
   top: 0,
   left: 0,
@@ -108,7 +108,7 @@ export const LoadingOverlay = styled(Box)(({ theme }) => ({
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  zIndex: 1000,
+  zIndex: 1500,
 }));
 
 export const CustomTextField = styled(TextField)(({ theme }) => ({

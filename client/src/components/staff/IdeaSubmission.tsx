@@ -19,6 +19,7 @@ import {
   Chip,
 } from "@mui/material";
 import { useIdeas } from "../../hooks/useIdeas";
+import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -39,7 +40,7 @@ const IdeaSubmissionForm = () => {
     handleSelectChange,
     handleFileChange,
     handleFileRemove,
-  } = useIdeas();
+  } = useMyIdea();
 
   return (
     <Box
@@ -135,9 +136,9 @@ const IdeaSubmissionForm = () => {
           <input type="file" multiple hidden onChange={handleFileChange} />
         </Button>
 
-        {idea.attachedFile && (
+        {idea.rawFile && (
           <Box sx={{ display: "flex", alignItems: "center", ml: 2 }}>
-            <Typography>{idea.attachedFile?.name}</Typography>
+            <Typography>{idea.rawFile?.name}</Typography>
             <IconButton onClick={handleFileRemove} size="small" sx={{ ml: 1 }}>
               <CancelIcon fontSize="small" />
             </IconButton>

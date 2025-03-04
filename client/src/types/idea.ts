@@ -3,9 +3,11 @@ export interface Idea {
   title: string | null;
   description: string | null;
   isAnonymous: boolean | undefined;
-  attachedFile: File | null;
+  rawFile: File | null;
+  attachedFile: string;
   categoryIds: number[];
   termsChecked: boolean | undefined;
+  submitLoading: boolean;
 }
 
 export interface Category {
