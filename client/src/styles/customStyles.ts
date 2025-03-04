@@ -147,3 +147,27 @@ export const ContentContainer = styled(Box)(({ theme }) => ({
   padding: "1rem ",
   margin: "1rem 4rem",
 }));
+export const IdeaCustomCard = styled(Card)(({ theme }) => ({
+  marginBottom: theme.spacing(2),
+  padding: theme.spacing(2),
+  borderRadius: theme.shape.borderRadius,
+  paddingBottom: 0,
+  boxShadow: theme.shadows[2],
+  backgroundColor: theme.palette.background.paper,
+}));
+
+export const VoteIconBox = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+}));
+
+export const CategoryChip = styled(Box)(({ theme }) => ({
+  display: "inline-flex",
+  backgroundColor: theme.palette.info.main,
+  padding: "2px 8px",
+  borderRadius: "20px",
+  marginRight: theme.spacing(1),
+  marginBottom: theme.spacing(1),
+  alignItems: "center",
+}));

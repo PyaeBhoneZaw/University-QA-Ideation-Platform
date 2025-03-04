@@ -6,5 +6,8 @@ build
 
 *.log
 
+migrations
+
+.vscode
 
 !.env.example
