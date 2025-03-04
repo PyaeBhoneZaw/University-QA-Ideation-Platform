@@ -9,7 +9,7 @@ import React from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useMyIdea } from "../../hooks/ideas/useMyIdea";
-import { LoadingOverlay } from "../../styles/customStyles";
+import { ContentContainer, LoadingOverlay } from "../../styles/customStyles";
 import IdeaLists from "../../components/ideas/IdeaLists";
 import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
@@ -33,26 +33,27 @@ const StaffDashBoard = () => {
 
   return (
     <React.Fragment>
-      <Box display="flex" gap={1}>
-        <Typography variant="h5" color="secondary">
-          Welcome back,
-        </Typography>
-        <Typography variant="h5" color="primary.dark">
-          {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
-        </Typography>
-      </Box>
+      <Box mx={{ xs: 2, sm: 6, md: 10 }}>
+        <Box display="flex" gap={1}>
+          <Typography variant="h5" color="secondary">
+            Welcome back,
+          </Typography>
+          <Typography variant="h5" color="primary.dark">
+            {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
+          </Typography>
+        </Box>
 
-      <Box display="flex" justifyContent="flex-end" width="100%" mt={2}>
-        <Button
-          variant="contained"
-          color="secondary"
-          startIcon={<AddIcon />}
-          onClick={() => setShowDialog(true)}
-        >
-          Post an idea
-        </Button>
+        <Box display="flex" justifyContent="flex-end" width="100%" mt={3}>
+          <Button
+            variant="contained"
+            color="secondary"
+            startIcon={<AddIcon />}
+            onClick={() => setShowDialog(true)}
+          >
+            Post an idea
+          </Button>
+        </Box>
       </Box>
-
       <IdeaLists />
       <IdeaSubmissionDialog
         showDialog={showDialog}
