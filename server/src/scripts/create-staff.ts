@@ -7,15 +7,15 @@ async function main() {
   const password = await hashPassword('123456');
   
   // Create Staff with a different email
-  const staffEmail = 'staff2@example.com';
+  const staffEmail = 'staff4@example.com';
   let staff = await prisma.user.findUnique({ where: { email: staffEmail } });
   if (!staff) {
     staff = await prisma.user.create({
       data: {
         email: staffEmail,
         password: password,
-        fullname: 'Staff Member 2',
-        role: 'Staff',
+        fullname: 'Staff Member 3',
+        role: 'STAFF',
         phone: '1234567891',
       },
     });
