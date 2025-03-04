@@ -220,7 +220,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         open={showProfileMenu}
         onClose={handleClose}
         anchorOrigin={{
-          vertical: "bottom",
+          vertical: "top",
           horizontal: "right",
         }}
         transformOrigin={{
@@ -239,10 +239,14 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           </MenuItem>
           {user?.role === "STAFF" && (
             <MenuItem>
-              <ListItemIcon>
+              <ListItemIcon
+                onClick={() => {
+                  navigate("/my-ideas");
+                }}
+              >
                 <DynamicFeedIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText>My Posts</ListItemText>
+              <ListItemText>My Ideas</ListItemText>
             </MenuItem>
           )}{" "}
           <Divider />

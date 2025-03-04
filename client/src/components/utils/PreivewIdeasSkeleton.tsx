@@ -50,7 +50,7 @@ const PreivewIdeasSkeleton = () => {
             </Stack>
 
             {/* Description */}
-            <Skeleton animation="wave" height={130} width="100%" />
+            <Skeleton animation="wave" height={90} width="100%" />
 
             <Divider orientation="horizontal" flexItem />
 

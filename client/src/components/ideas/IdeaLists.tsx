@@ -1,6 +1,6 @@
 import React from "react";
 import { ContentContainer } from "../../styles/customStyles";
-import IdeaCard from "../../components/staff/IdeaCard";
+import IdeaCard from "./IdeaCard";
 import Pagination from "@mui/material/Pagination";
 import Stack from "@mui/material/Stack";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
@@ -8,7 +8,7 @@ import { Typography } from "@mui/material";
 import { useAuthStore } from "../../stores/useAuthStore";
 import PreivewIdeasSkeleton from "../utils/PreivewIdeasSkeleton";
 const IdeaLists = () => {
-  const { fetchIdeas, idealist, isLoading } = useIdeas();
+  const { idealist, ideaListLoading } = useIdeas();
   const { user } = useAuthStore();
 
   // Pagination
@@ -20,15 +20,10 @@ const IdeaLists = () => {
     currentPage * itemsPerPage
   );
 
-  // Fetching ideas
-  React.useEffect(() => {
-    fetchIdeas();
-  }, [fetchIdeas]);
-
   return (
     <ContentContainer>
-      {isLoading && <PreivewIdeasSkeleton />}
-      {!isLoading && idealist && idealist.length > 0 ? (
+      {ideaListLoading && <PreivewIdeasSkeleton />}
+      {!ideaListLoading && idealist && idealist.length > 0 ? (
         <>
           {slicedIdeas.map((idea) => (
             <IdeaCard

@@ -9,7 +9,9 @@ type IdeaState = {
   clearIdea: () => void;
   //preivew idea list
   idealist: DisplayIdea[];
+  ideaListLoading: boolean;
   setIdeasList: (ideas: DisplayIdea[]) => void;
+  setIdeaListLoading: (loading: boolean) => void;
   updateIdeaInList: (id: number, updatedIdea: Partial<DisplayIdea>) => void;
   clearIdeas: () => void;
 };
@@ -26,6 +28,7 @@ export const useIdeaStore = create<IdeaState>((set) => ({
     categoryIds: [],
     termsChecked: false,
     submitLoading: false,
+    isEditing: false,
   },
   setIdea: (updatedIdea) =>
     set((state) => ({
@@ -47,12 +50,15 @@ export const useIdeaStore = create<IdeaState>((set) => ({
         categoryIds: [],
         termsChecked: false,
         submitLoading: false,
+        isEditing: false,
       },
     })),
 
   // Preivew Idea List
   idealist: [],
+  ideaListLoading: false,
   setIdeasList: (ideas) => set({ idealist: ideas }),
+  setIdeaListLoading: (loading) => set({ ideaListLoading: loading }),
   updateIdeaInList: (id, updatedIdea) =>
     set((state) => ({
       idealist: state.idealist.map((idea) =>

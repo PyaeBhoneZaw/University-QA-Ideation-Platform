@@ -2,29 +2,34 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Typography,
-  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import React from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { useAuthStore } from "../../stores/useAuthStore";
-import IdeaSubmissionForm from "../../components/staff/IdeaSubmission";
-import theme from "../../theme/theme";
 import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import { LoadingOverlay } from "../../styles/customStyles";
-import IdeaLists from "../../components/staff/IdeaLists";
+import IdeaLists from "../../components/ideas/IdeaLists";
+import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
+import { useIdeas } from "../../hooks/ideas/useIdeas";
+import { useCategory } from "../../hooks/categories/useCategory";
+import { useIdeaStore } from "../../stores/useIdeaStore";
 
 const StaffDashBoard = () => {
-  const [showCreateDialog, setShowCreateDialog] = React.useState(false);
-  const [showEditDialog, setShowEditDialog] = React.useState(false);
-  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
-  const { user } = useAuthStore();
+  const [showDialog, setShowDialog] = React.useState<boolean>(false);
 
-  const { submitNewIdea, idea } = useMyIdea();
+  const { user } = useAuthStore();
+  const { clearIdea } = useIdeaStore();
+  const { idea } = useMyIdea();
+  const { fetchIdeas } = useIdeas();
+  const { fetchCategories } = useCategory();
+
+  React.useEffect(() => {
+    fetchIdeas();
+    fetchCategories();
+    clearIdea();
+  }, []);
 
   return (
     <React.Fragment>
@@ -42,55 +47,18 @@ const StaffDashBoard = () => {
           variant="contained"
           color="secondary"
           startIcon={<AddIcon />}
-          onClick={() => setShowCreateDialog(true)}
+          onClick={() => setShowDialog(true)}
         >
           Post an idea
         </Button>
       </Box>
 
       <IdeaLists />
-      <Dialog
-        fullScreen={fullScreen}
-        open={showCreateDialog}
-        onClose={() => setShowCreateDialog(false)}
-        slotProps={{
-          paper: {
-            component: "form",
-            onSubmit: (e: React.FormEvent<HTMLFormElement>) => {
-              submitNewIdea(e);
-              setShowCreateDialog(false);
-            },
-          },
-        }}
-      >
-        <DialogTitle
-          bgcolor={theme.palette?.secondary.main}
-          color={theme.palette?.text.secondary}
-        >
-          New Idea Submission
-        </DialogTitle>
-        <DialogContent dividers>
-          <IdeaSubmissionForm />
-        </DialogContent>
-        <DialogActions>
-          <Button
-            autoFocus
-            type="submit"
-            sx={{
-              background: theme.palette?.secondary.main,
-              color: theme.palette?.text.secondary,
-            }}
-          >
-            Submit
-          </Button>
-          <Button
-            sx={{ background: "#a1a1a1", color: "#fff" }}
-            onClick={() => setShowCreateDialog(false)}
-          >
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <IdeaSubmissionDialog
+        showDialog={showDialog}
+        setShowDialog={setShowDialog}
+        editIdea={null}
+      />
 
       {idea.submitLoading && (
         <LoadingOverlay>

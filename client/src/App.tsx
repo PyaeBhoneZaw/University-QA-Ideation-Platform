@@ -19,9 +19,14 @@ import DashboardLayout from "./components/utils/DashboardLayout";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
 import MyIdeas from "./pages/staff/MyIdeas";
+import { useIdeas } from "./hooks/ideas/useIdeas";
+import { useCategory } from "./hooks/categories/useCategory";
+import { useCategoryStore } from "./stores/useCategoriesStore";
 
 const App = () => {
   const { user, session } = useAuthStore();
+  const { categories } = useCategoryStore();
+
   const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
     null
   );

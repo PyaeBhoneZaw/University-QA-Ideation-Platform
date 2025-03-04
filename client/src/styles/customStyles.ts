@@ -99,7 +99,7 @@ export const Overlay = styled(Box)(({ theme }) => ({
 }));
 
 export const LoadingOverlay = styled(Box)(({ theme }) => ({
-  position: "absolute",
+  position: "fixed",
   top: 0,
   left: 0,
   right: 0,
@@ -154,7 +154,7 @@ export const ContentContainer = styled(Box)(({ theme }) => ({
   },
 }));
 export const IdeaCustomCard = styled(Card)(({ theme }) => ({
-  marginBottom: theme.spacing(2),
+  marginBottom: theme.spacing(4),
   padding: theme.spacing(2),
   borderRadius: theme.shape.borderRadius,
   paddingBottom: 0,

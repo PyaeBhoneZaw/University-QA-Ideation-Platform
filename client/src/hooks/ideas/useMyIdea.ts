@@ -1,46 +1,40 @@
 import { showErrorMessage, showSuccessMessage } from "../../utils/toastUtils";
 import axios from "axios";
-import { API_BASE_URL, getAuthHeaders } from "../../utils/apiConfig";
+import { API_BASE_URL } from "../../utils/apiConfig";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import React from "react";
 import toast from "react-hot-toast";
 import { SelectChangeEvent } from "@mui/material";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { DisplayIdea } from "../../types/idea";
+import { useIdeas } from "./useIdeas";
+import { useCategoryStore } from "../../stores/useCategoriesStore";
 
 export const useMyIdea = () => {
-  const { idea, setIdea, clearIdea } = useIdeaStore();
-  const [categories, setCategories] = React.useState([]);
+  const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
+  const { user } = useAuthStore();
 
-  //Retrieve categories
-  const getCategories = async () => {
-    try {
-      const response = await axios.get(`${API_BASE_URL}/categories`, {
-        headers: getAuthHeaders(),
-        withCredentials: true,
-      });
-      if (response.data.result.categories && response.data?.success) {
-        setCategories(response.data.result.categories);
-      }
-    } catch (error: any) {
-      console.error(error);
-      showErrorMessage(error);
-    }
-  };
+  const [myIdeas, setMyIdeas] = React.useState<DisplayIdea[]>([]);
+  const { fetchIdeas } = useIdeas();
 
   //New Idea submission
-  const submitNewIdea = async (e: React.FormEvent<HTMLFormElement>) => {
+  const submitNewIdea = async (
+    e: React.FormEvent<HTMLFormElement>,
+    onSuccess: () => void
+  ) => {
     e.preventDefault();
-    setIdea({
-      submitLoading: true,
-    });
-    let fileUrl: string = "";
+    setIdea({ submitLoading: true });
+
     if (!idea.termsChecked) {
       toast.error(
         "You need to agree to the terms and conditions to submit your idea!",
         { icon: "⚠️" }
       );
+      setIdea({ submitLoading: false });
       return;
     }
 
+    let fileUrl: string = "";
     if (idea.rawFile) {
       fileUrl = await uploadFile(idea.rawFile);
     }
@@ -53,20 +47,16 @@ export const useMyIdea = () => {
       categoryIds: idea?.categoryIds,
     };
 
-    console.log(payload);
-
     try {
       const response = await axios.post(`${API_BASE_URL}/ideas`, payload, {
-        headers: getAuthHeaders(),
         withCredentials: true,
       });
 
-      console.log(response);
-
       if (response?.data?.success) {
         showSuccessMessage("Your idea is submitted");
+        clearIdea();
+        onSuccess();
       }
-      clearIdea();
     } catch (error: any) {
       console.error(error);
       showErrorMessage(error);
@@ -76,24 +66,55 @@ export const useMyIdea = () => {
   };
 
   //Edit Existing Idea
-  const editNewIdea = async (e) => {
+  const editNewIdea = async (
+    e: React.FormEvent<HTMLFormElement>,
+    editedIdea: any,
+    onSuccess: () => void
+  ) => {
     e.preventDefault();
+
+    console.log("Edited idea:", editedIdea);
+
+    setIdea({
+      submitLoading: true,
+    });
+    let fileUrl: string = "";
+    if (!idea.termsChecked) {
+      toast.error(
+        "You need to agree to the terms and conditions to submit your idea!",
+        { icon: "⚠️" }
+      );
+      return;
+    }
+
+    if (editedIdea.rawFile) {
+      fileUrl = await uploadFile(editedIdea.rawFile);
+    }
+
     const payload = {
-      title: idea?.title,
-      description: idea?.description,
-      isAnonymous: idea?.isAnonymous,
-      attachedFile: idea?.attachedFile,
-      categoryIds: idea?.categoryIds,
+      title: editedIdea?.title,
+      description: editedIdea?.description,
+      isAnonymous: editedIdea?.isAnonymous,
+      attachedFile: fileUrl,
+      categoryIds: editedIdea?.categoryIds,
     };
+
+    console.log(payload);
     try {
-      const response = await axios.put(`${API_BASE_URL}/${idea?.id}`, payload, {
-        headers: getAuthHeaders(),
-        withCredentials: true,
-      });
+      const response = await axios.put(
+        `${API_BASE_URL}/ideas/${idea.id}`,
+        payload,
+        {
+          withCredentials: true,
+        }
+      );
       console.log(response);
       if (response?.data?.success) {
         showSuccessMessage("Idea edited!");
+        fetchIdeas();
+        onSuccess();
       }
+      clearIdea();
     } catch (error: any) {
       console.error(error);
       showErrorMessage(error);
@@ -117,7 +138,6 @@ export const useMyIdea = () => {
         formData,
         {
           headers: {
-            ...getAuthHeaders(),
             "Content-Type": "multipart/form-data",
           },
           withCredentials: true,
@@ -202,19 +222,25 @@ export const useMyIdea = () => {
     });
   };
 
-  //Get categories on component mount
-  React.useEffect(() => {
-    getCategories();
-  }, []);
+  const getMySubmittedIdeas = () => {
+    if (!user) return;
+
+    const myIdeas = idealist.filter(
+      (idea) => idea?.authorId === Number(user?.id)
+    );
+    setMyIdeas(myIdeas);
+  };
 
   return {
     idea,
-    categories,
+    myIdeas,
     setIdea,
     handleIdeaChange,
     handleSelectChange,
     submitNewIdea,
+    editNewIdea,
     handleFileChange,
     handleFileRemove,
+    getMySubmittedIdeas,
   };
 };

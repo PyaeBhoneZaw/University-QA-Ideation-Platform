@@ -7,9 +7,10 @@ export interface Idea {
   isAnonymous: boolean | undefined;
   rawFile: File | null;
   attachedFile: string;
-  categoryIds: number[];
+  categoryIds: (number | null)[];
   termsChecked: boolean | undefined;
   submitLoading: boolean;
+  isEditing: boolean;
 }
 
 export interface Category {
