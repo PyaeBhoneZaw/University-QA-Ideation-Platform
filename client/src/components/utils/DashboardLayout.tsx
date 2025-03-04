@@ -22,19 +22,19 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import PersonIcon from "@mui/icons-material/Person";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import LogoutIcon from "@mui/icons-material/Logout";
-import { NavItemBtn, NavList } from "../styles/customStyles";
+import { NavItemBtn, NavList } from "../../styles/customStyles";
 
 import {
   adminNavItems,
   coordinatorNavItems,
   managerNavItems,
   staffNavItems,
-} from "../constants/navItems";
-import theme from "../theme/theme";
+} from "../../constants/navItems";
+import theme from "../../theme/theme";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../stores/useAuthStore";
-import { getUserRole } from "../utils/userRoles";
-import useAuth from "../hooks/useAuth";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { getUserRole } from "../../utils/userRoles";
+import useAuth from "../../hooks/useAuth";
 
 const drawerWidth = 220;
 

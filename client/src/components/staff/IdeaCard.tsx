@@ -8,6 +8,7 @@ import {
   useTheme,
   Menu,
   MenuItem,
+  Skeleton,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
@@ -17,12 +18,16 @@ import ThumbDownIcon from "@mui/icons-material/ThumbDown";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import { IdeaCustomCard, VoteIconBox, CategoryChip } from "../../styles/customStyles";
-import { displayIdea } from "../../types/idea";
+import {
+  IdeaCustomCard,
+  VoteIconBox,
+  CategoryChip,
+} from "../../styles/customStyles";
+import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
 
 interface IdeaCardProps {
-  idea: displayIdea;
+  idea: DisplayIdea;
   currentUserId: number;
 }
 
@@ -32,7 +37,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   // Set default values for UI check
-  idea.upvoted = idea.upvoted || false;
+  idea.upvoted = idea.upvoted || true;
   idea.downvoted = idea.downvoted || false;
   idea.comments = idea.comments || 0;
   idea.views = idea.views || 0;
@@ -55,12 +60,13 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
       {/* Header: User info and more icon */}
       <Box display="flex" alignItems="center" justifyContent="space-between">
         <Box display="flex" alignItems="center">
-          <AccountCircleIcon sx={{ width: 50, height: 50, marginRight: 1 }} />
+          <AccountCircleIcon sx={{ width: 50, height: 50, mr: 1 }} />
           <Box>
             <Typography variant="subtitle2" color={theme.palette.text.primary}>
               {idea.isAnonymous ? "Anonymous" : `${idea.author.fullname}`}
             </Typography>
-            <Typography variant="caption" color={theme.palette.text.primary}>
+
+            <Typography variant="caption" color={theme.palette.primary.dark}>
               {time}
             </Typography>
           </Box>
@@ -91,7 +97,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
       {/* Content: Title, categories, description */}
       <CardContent sx={{ padding: 0, paddingTop: 1 }}>
         {/* Title */}
-        <Typography variant="h6" sx={{ marginY: 2, fontWeight: "bold" }} color={theme.palette.text.primary}>
+        <Typography
+          variant="h6"
+          sx={{ marginY: 2, fontWeight: "bold" }}
+          color={theme.palette.text.primary}
+        >
           {idea.title}
         </Typography>
 
@@ -100,7 +110,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
           {idea.categories && idea.categories.length > 0 ? (
             idea.categories.map((item, index) => (
               <CategoryChip key={index}>
-                <Typography variant="caption" color={theme.palette.text.secondary}>
+                <Typography
+                  variant="caption"
+                  color={theme.palette.text.secondary}
+                >
                   {item.category.name}
                 </Typography>
               </CategoryChip>
@@ -113,50 +126,83 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
         </Box>
 
         {/* Description */}
-        <Typography variant="body2" sx={{ marginY: 2 }} color={theme.palette.text.primary}>
+        <Typography
+          variant="body2"
+          sx={{ marginY: 2 }}
+          color={theme.palette.text.primary}
+        >
           {idea.description}
         </Typography>
 
         <Divider orientation="horizontal" flexItem />
 
         {/* Upvote, Downvote, Comments, and Views section */}
-        <Box display="flex" alignItems="center" justifyContent="space-between" mt={2}>
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent="space-between"
+          mt={2}
+        >
           {/* Left side: icons + numbers */}
           <Box display="flex" alignItems="center" gap={3}>
             {/* Upvote */}
             <VoteIconBox onClick={() => console.log(`Upvote ${idea.id}`)}>
               {idea.upvoted ? (
-                <ThumbUpIcon fontSize="small" sx={{ marginRight: 1 }} />
+                <ThumbUpIcon
+                  fontSize="small"
+                  sx={{
+                    marginRight: 1,
+                    color: theme.palette.info.main,
+                  }}
+                />
               ) : (
-                <ThumbUpAltOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
+                <ThumbUpAltOutlinedIcon
+                  fontSize="small"
+                  sx={{ marginRight: 1 }}
+                />
               )}
-              <Typography variant="caption" color={theme.palette.text.primary}>{idea.upvote}</Typography>
+              <Typography variant="caption" color={theme.palette.text.primary}>
+                {idea.upvote}
+              </Typography>
             </VoteIconBox>
 
             {/* Downvote */}
             <VoteIconBox onClick={() => console.log(`Downvote ${idea.id}`)}>
               {idea.downvoted ? (
-                <ThumbDownIcon fontSize="small" sx={{ marginRight: 1 }} />
+                <ThumbDownIcon
+                  fontSize="small"
+                  sx={{ marginRight: 1 }}
+                  color="error"
+                />
               ) : (
-                <ThumbDownAltOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
+                <ThumbDownAltOutlinedIcon
+                  fontSize="small"
+                  sx={{ marginRight: 1 }}
+                />
               )}
-              <Typography variant="caption" color={theme.palette.text.primary}>{idea.downvote}</Typography>
+              <Typography variant="caption" color={theme.palette.text.primary}>
+                {idea.downvote}
+              </Typography>
             </VoteIconBox>
 
             {/* Comments */}
             <VoteIconBox>
               <ChatBubbleIcon fontSize="small" sx={{ marginRight: 1 }} />
-              <Typography variant="caption" color={theme.palette.text.primary}>{idea.comments}</Typography>
+              <Typography variant="caption" color={theme.palette.text.primary}>
+                {idea.comments}
+              </Typography>
             </VoteIconBox>
           </Box>
           {/* Right side: Views */}
           <Box display="flex" alignItems="center">
             <VisibilityOutlinedIcon fontSize="small" sx={{ marginRight: 1 }} />
-            <Typography variant="caption" color={theme.palette.text.primary}>{idea.views}</Typography>
+            <Typography variant="caption" color={theme.palette.text.primary}>
+              {idea.views}
+            </Typography>
           </Box>
         </Box>
       </CardContent>
-    </IdeaCustomCard >
+    </IdeaCustomCard>
   );
 };
 

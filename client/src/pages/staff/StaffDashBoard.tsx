@@ -1,26 +1,22 @@
 import {
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  TextField,
   Typography,
   useMediaQuery,
 } from "@mui/material";
 import React from "react";
 import AddIcon from "@mui/icons-material/Add";
-import useAuth from "../hooks/useAuth";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../stores/useAuthStore";
-import IdeaSubmissionForm from "../components/staff/IdeaSubmission";
-import theme from "../theme/theme";
-import { useMyIdea } from "../hooks/ideas/useMyIdea";
-import { LoadingOverlay, Overlay } from "../styles/customStyles";
+import { useAuthStore } from "../../stores/useAuthStore";
+import IdeaSubmissionForm from "../../components/staff/IdeaSubmission";
+import theme from "../../theme/theme";
+import { useMyIdea } from "../../hooks/ideas/useMyIdea";
+import { LoadingOverlay } from "../../styles/customStyles";
+import IdeaLists from "../../components/staff/IdeaLists";
 
 const StaffDashBoard = () => {
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
@@ -41,7 +37,7 @@ const StaffDashBoard = () => {
         </Typography>
       </Box>
 
-      <Box display="flex" justifyContent="flex-end" width="100%">
+      <Box display="flex" justifyContent="flex-end" width="100%" mt={2}>
         <Button
           variant="contained"
           color="secondary"
@@ -51,11 +47,8 @@ const StaffDashBoard = () => {
           Post an idea
         </Button>
       </Box>
-      {idea.submitLoading && (
-        <LoadingOverlay>
-          <CircularProgress color="primary" />
-        </LoadingOverlay>
-      )}
+
+      <IdeaLists />
       <Dialog
         fullScreen={fullScreen}
         open={showCreateDialog}
@@ -98,6 +91,12 @@ const StaffDashBoard = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {idea.submitLoading && (
+        <LoadingOverlay>
+          <CircularProgress color="primary" />
+        </LoadingOverlay>
+      )}
     </React.Fragment>
   );
 };

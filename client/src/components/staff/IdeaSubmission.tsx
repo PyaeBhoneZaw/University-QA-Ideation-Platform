@@ -18,7 +18,7 @@ import {
   Select,
   Chip,
 } from "@mui/material";
-import { useIdeas } from "../../hooks/useIdeas";
+import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 
 const ITEM_HEIGHT = 48;

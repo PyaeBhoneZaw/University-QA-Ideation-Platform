@@ -9,16 +9,16 @@ import { ThemeProvider } from "@mui/material/styles";
 import { Toaster } from "react-hot-toast";
 import { useAuthStore } from "./stores/useAuthStore";
 import AdminDashBoard from "./pages/AdminDashBoard";
-import StaffDashBoard from "./pages/StaffDashBoard";
+import StaffDashBoard from "./pages/staff/StaffDashBoard";
 import CoordinatorDashBoard from "./pages/CoordinatorDashBoard";
 import ManagerDashBoard from "./pages/ManagerDashBoard";
 import Login from "./pages/Login";
 import ProtectedRoute from "./protectedRoute/ProtectedRoute";
 import theme from "./theme/theme";
-import DashboardLayout from "./components/DashboardLayout";
+import DashboardLayout from "./components/utils/DashboardLayout";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
-import MyIdeas from "./components/staff/MyIdeas";
+import MyIdeas from "./pages/staff/MyIdeas";
 
 const App = () => {
   const { user, session } = useAuthStore();

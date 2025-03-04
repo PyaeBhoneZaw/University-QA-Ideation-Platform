@@ -18,7 +18,7 @@ export interface Category {
   isDeleted: boolean | null;
 }
 
-export interface displayIdea {
+export interface DisplayIdea {
   id: number;
   title: string;
   description: string;

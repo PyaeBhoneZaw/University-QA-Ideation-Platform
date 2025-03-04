@@ -146,6 +146,12 @@ export const CustomDatePicker = styled(DatePicker)(({ theme }) => ({
 export const ContentContainer = styled(Box)(({ theme }) => ({
   padding: "1rem ",
   margin: "1rem 4rem",
+  [theme.breakpoints.down("md")]: {
+    margin: "1rem 2rem",
+  },
+  [theme.breakpoints.down("sm")]: {
+    margin: "1rem 0",
+  },
 }));
 export const IdeaCustomCard = styled(Card)(({ theme }) => ({
   marginBottom: theme.spacing(2),
