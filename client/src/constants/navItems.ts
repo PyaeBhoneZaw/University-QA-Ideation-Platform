@@ -3,6 +3,7 @@ import WorkspacesIcon from "@mui/icons-material/Workspaces";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SchoolIcon from "@mui/icons-material/School";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
+import WidgetsIcon from '@mui/icons-material/Widgets';
 import { ReactNode } from "react";
 import { SvgIconComponent } from "@mui/icons-material";
 
@@ -22,6 +23,11 @@ export const adminNavItems: NavItem[] = [
     icon: WorkspacesIcon,
     text: "Team",
     link: "/team",
+  },
+  {
+    icon: WidgetsIcon,
+    text: "Category",
+    link: "/category",
   },
   {
     icon: SchoolIcon,

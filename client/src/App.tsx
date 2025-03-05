@@ -17,6 +17,7 @@ import ProtectedRoute from "./protectedRoute/ProtectedRoute";
 import theme from "./theme/theme";
 import DashboardLayout from "./components/DashboardLayout";
 import RegisterAccount from "./components/RegisterAccount";
+import CategoryPage from "./pages/CategoryPage";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -114,6 +115,18 @@ const App = () => {
               </DashboardLayout>
             }
           />
+
+          <Route
+            path="/category"
+            element={
+              <DashboardLayout user={user}>
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <CategoryPage />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          
         </Routes>
       </Router>
     </ThemeProvider>

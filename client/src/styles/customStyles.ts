@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   Chip,
+  Dialog,
   Link,
   List,
   ListItemButton,
@@ -11,6 +12,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import theme from "../theme/theme";
+import { Padding } from "@mui/icons-material";
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
@@ -111,3 +113,13 @@ export const CustomTextField = styled(TextField)(({ theme }) => ({
 export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
   borderRadius: 10,
 }));
+
+export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": { width: "400px", borderRadius: 10 },
+}));
+
+export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
+}));
+
+

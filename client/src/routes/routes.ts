@@ -19,6 +19,11 @@ export const routes: RouteConfig[] = [
     role: "admin",
   },
   {
+    path: "/category",
+    component: <CategoryPage />,
+    role: "admin",
+  },
+  {
     path: "/planning",
     component: <PlanningPage />,
     role: "admin",
