@@ -38,6 +38,7 @@ const CategoryPage = () => {
   const { fetchCategories, deleteCategory } = useCategory();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"add" | "edit">("add");
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
@@ -59,11 +60,13 @@ const CategoryPage = () => {
 
   const handleAddClick = () => {
     clearCategory();
+    setDialogMode("add"); // Set mode to "add"
     setDialogOpen(true);
-  };
+  };;
 
   const handleEditClick = (category: Category) => {
     setCategory(category);
+    setDialogMode("edit"); // Set mode to "edit"
     setDialogOpen(true);
   };
 
@@ -142,46 +145,49 @@ const CategoryPage = () => {
           )}
           {!categoriesLoading &&
             categories.length > 0 &&
-            slicedCategories?.map((category, index) => (
-              <TableRow
-                key={category.id}
-                sx={{ borderBottom: "1px solid #ddd" }}
-              >
-                <TableCell
-                  align="center"
-                  sx={{ borderRight: "1px solid #ddd" }}
+            slicedCategories?.map((category, index) => {
+              const overallIndex = (currentPage - 1) * itemsPerPage + index;
+              return (
+                <TableRow
+                  key={category.id}
+                  sx={{ borderBottom: "1px solid #ddd" }}
                 >
-                  {index + 1}
-                </TableCell>
-                <TableCell
-                  align="center"
-                  sx={{ borderRight: "1px solid #ddd" }}
-                >
-                  {category.name}
-                </TableCell>
-                <TableCell
-                  align="center"
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: isMobile ? 1 : 2,
-                  }}
-                >
-                  <ActionIconBtn
-                    isEdit={true}
-                    onClick={() => handleEditClick(category)}
+                  <TableCell
+                    align="center"
+                    sx={{ borderRight: "1px solid #ddd" }}
                   >
-                    <ModeEditOutlineOutlinedIcon />
-                  </ActionIconBtn>
-                  <ActionIconBtn
-                    isEdit={false}
-                    onClick={() => handleDeleteClick(String(category.id))}
+                    {overallIndex + 1}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{ borderRight: "1px solid #ddd" }}
                   >
-                    <DeleteOutlineOutlinedIcon />
-                  </ActionIconBtn>
-                </TableCell>
-              </TableRow>
-            ))}
+                    {category.name}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      gap: isMobile ? 1 : 2,
+                    }}
+                  >
+                    <ActionIconBtn
+                      isEdit={true}
+                      onClick={() => handleEditClick(category)}
+                    >
+                      <ModeEditOutlineOutlinedIcon />
+                    </ActionIconBtn>
+                    <ActionIconBtn
+                      isEdit={false}
+                      onClick={() => handleDeleteClick(String(category.id))}
+                    >
+                      <DeleteOutlineOutlinedIcon />
+                    </ActionIconBtn>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           {!categoriesLoading && categories.length === 0 && (
             <TableRow>
               <TableCell colSpan={3} align="center" sx={{ padding: "16px" }}>
@@ -239,7 +245,7 @@ const CategoryPage = () => {
         </Box>
         <CategoryDialog
           categoryData={category}
-          mode={category ? "edit" : "add"}
+          mode={dialogMode}
           open={dialogOpen}
           onClose={handleDialogClose}
           onSave={handleSave}
