@@ -44,11 +44,12 @@ export function can(
   if (!userPermissions) return false;
 
   return _permissions.some((permission) => {
-    const [, action] = permission.split(':') as [Resource, Action];
+    const [resource, action] = permission.split(':') as [Resource, Action];
     return (
       userPermissions.includes(permission) ||
       userPermissions.includes(`all:${action}`) ||
-      userPermissions.includes('all:*')
+      userPermissions.includes('all:*') ||
+      userPermissions.includes(`${resource}:*`)
     );
   });
 }
