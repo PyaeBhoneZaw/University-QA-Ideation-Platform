@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Chip,
+  Dialog,
   Link,
   List,
   ListItemButton,
@@ -13,6 +14,7 @@ import {
 import { styled } from "@mui/material/styles";
 import theme from "../theme/theme";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { Padding } from "@mui/icons-material";
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
@@ -176,4 +178,11 @@ export const CategoryChip = styled(Box)(({ theme }) => ({
   marginRight: theme.spacing(1),
   marginBottom: theme.spacing(1),
   alignItems: "center",
+}));
+export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": { width: "400px", borderRadius: 10 },
+}));
+
+export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
 }));

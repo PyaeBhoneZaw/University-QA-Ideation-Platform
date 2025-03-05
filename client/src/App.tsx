@@ -19,10 +19,8 @@ import DashboardLayout from "./components/utils/DashboardLayout";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import Planning from "./components/admin/Planning";
 import MyIdeas from "./pages/staff/MyIdeas";
-import { useIdeas } from "./hooks/ideas/useIdeas";
-import { useCategory } from "./hooks/categories/useCategory";
-import { useCategoryStore } from "./stores/useCategoriesStore";
 import IdeaDetails from "./pages/IdeaDetails";
+import CategoryPage from "./pages/CategoryPage";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -142,6 +140,16 @@ const App = () => {
               <DashboardLayout>
                 <ProtectedRoute user={user}>
                   <IdeaDetails />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          <Route
+            path="/category"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <CategoryPage />
                 </ProtectedRoute>
               </DashboardLayout>
             }

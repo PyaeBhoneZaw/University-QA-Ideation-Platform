@@ -4,8 +4,8 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SchoolIcon from "@mui/icons-material/School";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
 import HomeIcon from "@mui/icons-material/Home";
-import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
+import WidgetsIcon from "@mui/icons-material/Widgets";
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -24,6 +24,11 @@ export const adminNavItems: NavItem[] = [
     icon: WorkspacesIcon,
     text: "Team",
     link: "/team",
+  },
+  {
+    icon: WidgetsIcon,
+    text: "Category",
+    link: "/category",
   },
   {
     icon: SchoolIcon,
