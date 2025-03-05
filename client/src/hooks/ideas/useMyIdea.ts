@@ -86,6 +86,7 @@ export const useMyIdea = () => {
         "You need to agree to the terms and conditions to submit your idea!",
         { icon: "⚠️" }
       );
+      setIdea({ submitLoading: false });
       return;
     }
 
