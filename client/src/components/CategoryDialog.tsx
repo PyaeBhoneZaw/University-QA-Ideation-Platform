@@ -12,6 +12,7 @@ import useCategories from "../hooks/useCategories";
 import { Category } from "../types/category";
 import { useCategory } from "../hooks/categories/useCategory";
 import { useCategoryStore } from "../stores/useCategoriesStore";
+import React from "react";
 
 interface CategoryDialogProps {
   mode: "add" | "edit";
@@ -69,7 +70,7 @@ const CategoryDialog = ({
           color: "secondary.main",
         }}
       >
-        Category
+        {mode === "add" ? "Add New Category" : "Edit Category"}
       </DialogTitle>
       <DialogContent dividers>
         <Box display="flex" justifyContent="center" alignItems="center" gap={2}>

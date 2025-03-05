@@ -41,19 +41,21 @@ const CategoryPage = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  // Pagination
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 5;
-  const totalPages = Math.ceil(categories.length / itemsPerPage);
-  const slicedCategories = categories.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
   React.useEffect(() => {
     fetchCategories();
     clearCategory();
   }, []);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 5;
+  const totalPages = Math.ceil(categories?.length / itemsPerPage);
+  const slicedCategories = Array.isArray(categories)
+    ? categories.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+      )
+    : [];
 
   const handleAddClick = () => {
     clearCategory();
@@ -140,7 +142,7 @@ const CategoryPage = () => {
           )}
           {!categoriesLoading &&
             categories.length > 0 &&
-            slicedCategories.map((category, index) => (
+            slicedCategories?.map((category, index) => (
               <TableRow
                 key={category.id}
                 sx={{ borderBottom: "1px solid #ddd" }}
@@ -237,18 +239,12 @@ const CategoryPage = () => {
         </Box>
         <CategoryDialog
           categoryData={category}
-          mode="edit"
+          mode={category ? "edit" : "add"}
           open={dialogOpen}
           onClose={handleDialogClose}
           onSave={handleSave}
         />
-        <CategoryDialog
-          categoryData={null}
-          mode="add"
-          open={dialogOpen}
-          onClose={handleDialogClose}
-          onSave={handleSave}
-        />
+
         <ConfirmationDialog
           open={deleteDialogOpen}
           title="Delete Category"
