@@ -22,10 +22,10 @@ import MyIdeas from "./pages/staff/MyIdeas";
 import { useIdeas } from "./hooks/ideas/useIdeas";
 import { useCategory } from "./hooks/categories/useCategory";
 import { useCategoryStore } from "./stores/useCategoriesStore";
+import IdeaDetails from "./pages/IdeaDetails";
 
 const App = () => {
   const { user, session } = useAuthStore();
-  const { categories } = useCategoryStore();
 
   const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
     null
@@ -132,6 +132,16 @@ const App = () => {
               <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="STAFF">
                   <MyIdeas />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          <Route
+            path={`/idea-details/:ideaId`}
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user}>
+                  <IdeaDetails />
                 </ProtectedRoute>
               </DashboardLayout>
             }

@@ -78,7 +78,9 @@ export const useMyIdea = () => {
     setIdea({
       submitLoading: true,
     });
-    let fileUrl: string = "";
+    let fileUrl: string = editedIdea.attachedFile
+      ? editedIdea.attachedFile
+      : "";
     if (!idea.termsChecked) {
       toast.error(
         "You need to agree to the terms and conditions to submit your idea!",

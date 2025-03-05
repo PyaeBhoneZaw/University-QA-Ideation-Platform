@@ -27,6 +27,7 @@ import { ChatBubbleOutlineSharp } from "@mui/icons-material";
 import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
+import { useNavigate } from "react-router-dom";
 
 interface IdeaCardProps {
   idea: DisplayIdea;
@@ -47,9 +48,9 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
-
   const { setIdea } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
+  const [showAll, setShowAll] = React.useState(false);
 
   const showDialogEdit = (selectedIdea: any) => {
     setIdea({
@@ -67,6 +68,8 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
     setShowDialog(true);
     console.log(selectedIdea);
   };
+
+  const navigate = useNavigate();
 
   return (
     <React.Fragment>
@@ -125,7 +128,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
           {/* Title */}
           <Typography
             variant="h6"
-            sx={{ marginY: 2, fontWeight: "bold" }}
+            sx={{ marginY: 1, fontWeight: "bold" }}
             color={theme.palette.text.primary}
           >
             {idea.title}
@@ -134,22 +137,34 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
           {/* Category tags */}
           <Box sx={{ display: "flex", flexWrap: "wrap" }}>
             {idea.categories && idea.categories.length > 0 ? (
-            <>
-              {idea.categories.slice(0, 3).map((item, index) => (
-                <CategoryChip key={index}>
-                  <Typography variant="caption" color={theme.palette.text.secondary}>
-                    {item.category.name}
-                  </Typography>
-                </CategoryChip>
-              ))}
-              {idea.categories.length > 3 && (
-                <CategoryChip>
-                  <Typography variant="caption" color={theme.palette.text.secondary}>
-                    ...
-                  </Typography>
-                </CategoryChip>
-              )}
-            </>
+              <>
+                {idea.categories
+                  .slice(0, showAll ? idea.categories.length : 3)
+                  .map((item, index) => (
+                    <CategoryChip key={index}>
+                      <Typography
+                        variant="caption"
+                        color={theme.palette.text.secondary}
+                      >
+                        {item.category.name}
+                      </Typography>
+                    </CategoryChip>
+                  ))}
+
+                {idea.categories.length > 3 && !showAll && (
+                  <CategoryChip
+                    onClick={() => setShowAll(true)}
+                    sx={{ cursor: "pointer" }}
+                  >
+                    <Typography
+                      variant="caption"
+                      color={theme.palette.text.secondary}
+                    >
+                      ...
+                    </Typography>
+                  </CategoryChip>
+                )}
+              </>
             ) : (
               <CategoryChip>
                 <Typography
@@ -164,15 +179,27 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
           {/* Description */}
           <Typography
-          variant="body2"
-          sx={{ marginY: 2 }}
-          color={theme.palette.text.primary}
-        >
-          {idea.description.split(" ").slice(0, 50).join(" ")}
-          {idea.description.split(" ").length > 50 && (
-            <span style={{ fontStyle: "italic" }}> ... Read More</span>
-          )}
-        </Typography>
+            variant="body2"
+            sx={{ marginY: 2 }}
+            color={theme.palette.text.primary}
+          >
+            {idea.description.split(" ").slice(0, 30).join(" ")}
+            {idea.description.split(" ").length > 30 && (
+              <span
+                style={{
+                  fontStyle: "italic",
+                  color: theme.palette.info.main,
+                  cursor: "pointer",
+                }}
+                onClick={() => {
+                  navigate(`/idea-details/${idea?.id}`);
+                }}
+              >
+                {" "}
+                ... Read More
+              </span>
+            )}
+          </Typography>
 
           <Divider orientation="horizontal" flexItem />
 
