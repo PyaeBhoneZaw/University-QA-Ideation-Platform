@@ -1,6 +1,12 @@
 import React from "react";
 import { ContentContainer, LoadingOverlay } from "../../styles/customStyles";
-import { CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  Pagination,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import IdeaCard from "../../components/ideas/IdeaCard";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
@@ -25,6 +31,15 @@ const MyIdeas = () => {
     getMySubmittedIdeas();
   }, [ideaListLoading]);
 
+  // Pagination
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 5;
+  const totalPages = Math.ceil(myIdeas.length / itemsPerPage);
+  const slicedIdeas = myIdeas.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
     <>
       {idea.submitLoading && (
@@ -38,16 +53,34 @@ const MyIdeas = () => {
           My Submitted Ideas
         </Typography>
         {ideaListLoading && <PreivewIdeasSkeleton />}
-        {!ideaListLoading &&
-          myIdeas.map((myIdea) => {
-            return (
-              <IdeaCard
-                key={myIdea.id}
-                idea={myIdea}
-                currentUserId={myIdea.authorId}
+
+        {!ideaListLoading && myIdeas && myIdeas.length > 0 ? (
+          <>
+            {myIdeas.map((myIdea) => {
+              return (
+                <IdeaCard
+                  key={myIdea.id}
+                  idea={myIdea}
+                  currentUserId={myIdea.authorId}
+                />
+              );
+            })}
+
+            <Stack spacing={4} alignItems="center" sx={{ mt: 3 }}>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={(_, page) => setCurrentPage(page)}
+                variant="outlined"
+                shape="rounded"
               />
-            );
-          })}
+            </Stack>
+          </>
+        ) : (
+          <Typography variant="body1" color="textSecondary">
+            No ideas available.
+          </Typography>
+        )}
       </ContentContainer>
     </>
   );

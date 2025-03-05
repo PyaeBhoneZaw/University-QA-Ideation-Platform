@@ -8,7 +8,6 @@ import { SelectChangeEvent } from "@mui/material";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { DisplayIdea } from "../../types/idea";
 import { useIdeas } from "./useIdeas";
-import { useCategoryStore } from "../../stores/useCategoriesStore";
 
 export const useMyIdea = () => {
   const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
@@ -55,6 +54,7 @@ export const useMyIdea = () => {
       if (response?.data?.success) {
         showSuccessMessage("Your idea is submitted");
         clearIdea();
+        fetchIdeas();
         onSuccess();
       }
     } catch (error: any) {

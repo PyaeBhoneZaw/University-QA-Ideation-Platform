@@ -173,7 +173,21 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
               MenuProps={MenuProps}
             >
               {categories.map((category) => (
-                <MenuItem key={category.id} value={category.id}>
+                <MenuItem
+                  key={category.id}
+                  value={category.id}
+                  sx={{
+                    color: theme.palette?.text?.primary,
+                    // Selected state
+                    "&.Mui-selected": {
+                      backgroundColor: theme.palette?.success?.main,
+                      color: theme.palette?.common?.white,
+                      "&:hover": {
+                        backgroundColor: theme.palette?.success?.dark,
+                      },
+                    },
+                  }}
+                >
                   {category.name}
                 </MenuItem>
               ))}
