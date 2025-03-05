@@ -222,7 +222,7 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
             </Button>
 
             {idea.rawFile && (
-              <Box sx={{ display: "flex", alignItems: "center" }}>
+              <Box display="flex" alignItems="center" ml={{ xs: 0, sm: 1 }}>
                 <Typography>{idea.rawFile?.name}</Typography>
                 <IconButton
                   onClick={handleFileRemove}
@@ -234,7 +234,7 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
               </Box>
             )}
             {idea.attachedFile && !idea.rawFile && (
-              <Box display="flex" alignItems="center">
+              <Box display="flex" alignItems="center" ml={{ xs: 0, sm: 1 }}>
                 <Typography>
                   <a
                     href={idea.attachedFile}
