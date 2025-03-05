@@ -1,7 +1,10 @@
 import {
   Box,
   Button,
+  Card,
   Chip,
+  Dialog,
+  IconButton,
   Link,
   List,
   ListItemButton,
@@ -10,7 +13,11 @@ import {
   TextField,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import theme from "../theme/theme";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+
+interface ActionIconBtnProps {
+  isEdit?: boolean;
+}
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
@@ -32,12 +39,20 @@ export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
   alignItems: "center",
   //justifyContent: "center",
   //textAlign: "center",
-  color: theme.palette?.primary.light,
+  color: theme.palette?.secondary.dark,
+
   py: 2,
   gap: "0.5rem",
   borderRadius: "5px",
+  "& .MuiSvgIcon-root": {
+    color: theme.palette.secondary.main,
+  },
   "&:hover": {
-    backgroundColor: theme.palette.secondary.light,
+    backgroundColor: theme.palette.secondary.main,
+    color: theme.palette?.text.secondary,
+    "& .MuiSvgIcon-root": {
+      color: theme.palette.primary.main,
+    },
   },
 }));
 
@@ -79,7 +94,7 @@ export const LoginContainer = styled(Box)<{ backgroundImage: string }>(
   })
 );
 
-export const LoginOverlay = styled(Box)(({ theme }) => ({
+export const Overlay = styled(Box)(({ theme }) => ({
   position: "absolute",
   top: 0,
   left: 0,
@@ -89,7 +104,7 @@ export const LoginOverlay = styled(Box)(({ theme }) => ({
 }));
 
 export const LoadingOverlay = styled(Box)(({ theme }) => ({
-  position: "absolute",
+  position: "fixed",
   top: 0,
   left: 0,
   right: 0,
@@ -98,7 +113,7 @@ export const LoadingOverlay = styled(Box)(({ theme }) => ({
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  zIndex: 1000,
+  zIndex: 1500,
 }));
 
 export const CustomTextField = styled(TextField)(({ theme }) => ({
@@ -111,3 +126,88 @@ export const CustomTextField = styled(TextField)(({ theme }) => ({
 export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
   borderRadius: 10,
 }));
+
+export const TermCard = styled(Card)(({ theme }) => ({
+  backgroundColor: theme.palette?.success.main,
+  color: theme.palette?.text.secondary,
+  width: "280px",
+  boxShadow:
+    "rgba(0, 0, 0, 0.1) 0px 0px 5px 0px, rgba(0, 0, 0, 0.1) 0px 0px 1px 0px",
+}));
+
+export const CustomDatePicker = styled(DatePicker)(({ theme }) => ({
+  width: "100%",
+
+  "& .MuiOutlinedInput-root": {
+    "&:hover fieldset": {
+      borderColor: theme.palette.secondary.main,
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: theme.palette.secondary.dark,
+    },
+  },
+}));
+
+export const ContentContainer = styled(Box)(({ theme }) => ({
+  padding: "1rem ",
+  margin: "1rem 4rem",
+  [theme.breakpoints.down("md")]: {
+    margin: "1rem 2rem",
+  },
+  [theme.breakpoints.down("sm")]: {
+    margin: "1rem 0",
+  },
+}));
+export const IdeaCustomCard = styled(Card)(({ theme }) => ({
+  marginBottom: theme.spacing(4),
+  padding: theme.spacing(2),
+  borderRadius: theme.shape.borderRadius,
+  paddingBottom: 0,
+  boxShadow: theme.shadows[2],
+  backgroundColor: theme.palette.background.paper,
+}));
+
+export const VoteIconBox = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+}));
+
+export const CategoryChip = styled(Box)(({ theme }) => ({
+  display: "inline-flex",
+  backgroundColor: theme.palette.info.main,
+  padding: "2px 8px",
+  borderRadius: "20px",
+  marginRight: theme.spacing(1),
+  marginBottom: theme.spacing(1),
+  alignItems: "center",
+}));
+export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": {
+    width: "400px",
+    borderRadius: 10,
+  },
+}));
+
+export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
+}));
+
+export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
+  ({ theme, isEdit }) => ({
+    backgroundColor: isEdit
+      ? theme.palette.success.main
+      : theme.palette.error.main,
+    color: "white",
+    borderRadius: "15px",
+    padding: "8px 10px",
+    [theme.breakpoints.down("sm")]: {
+      padding: "6px",
+    },
+    "&:hover": {
+      backgroundColor: isEdit
+        ? theme.palette.success.light
+        : theme.palette.error.light,
+    },
+  })
+);

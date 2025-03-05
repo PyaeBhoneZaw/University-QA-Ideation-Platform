@@ -3,7 +3,9 @@ import WorkspacesIcon from "@mui/icons-material/Workspaces";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SchoolIcon from "@mui/icons-material/School";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
-import { ReactNode } from "react";
+import HomeIcon from "@mui/icons-material/Home";
+import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
+import WidgetsIcon from "@mui/icons-material/Widgets";
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -23,6 +25,7 @@ export const adminNavItems: NavItem[] = [
     text: "Team",
     link: "/team",
   },
+
   {
     icon: SchoolIcon,
     text: "Planning",
@@ -46,6 +49,11 @@ export const managerNavItems: NavItem[] = [
     text: "Departments",
     link: "/departments",
   },
+  {
+    icon: WidgetsIcon,
+    text: "Category",
+    link: "/category",
+  },
 ];
 
 export const coordinatorNavItems: NavItem[] = [
@@ -57,7 +65,7 @@ export const coordinatorNavItems: NavItem[] = [
   {
     icon: AnnouncementIcon,
     text: "Announcement",
-    link: "/",
+    link: "/announcement",
   },
   {
     icon: WorkspacesIcon,
@@ -68,8 +76,13 @@ export const coordinatorNavItems: NavItem[] = [
 
 export const staffNavItems: NavItem[] = [
   {
-    icon: DashboardIcon,
-    text: "Dashboard",
+    icon: HomeIcon,
+    text: "Home",
     link: "/",
+  },
+  {
+    icon: DynamicFeedIcon,
+    text: "My Ideas",
+    link: "/my-ideas",
   },
 ];

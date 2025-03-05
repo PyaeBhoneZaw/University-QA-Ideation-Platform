@@ -4,10 +4,10 @@ import { hashPassword } from '../utils/auth.utils';
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await hashPassword('123456');
-  
+  const password = await hashPassword('Abc123123!');
+
   // Create Staff with a different email
-  const staffEmail = 'staff4@example.com';
+  const staffEmail = 'daniel@example.com';
   let staff = await prisma.user.findUnique({ where: { email: staffEmail } });
   if (!staff) {
     staff = await prisma.user.create({
@@ -32,4 +32,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-  }); 
+  });

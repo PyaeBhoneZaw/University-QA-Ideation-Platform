@@ -9,24 +9,24 @@ const theme: ThemeOptions = createTheme({
       main: "#49454F",
     },
     background: {
-      default: "#FFFFFF",
+      default: "#FFF",
       paper: "#FFFFFF",
     },
     text: {
       primary: "#49454F",
-      secondary: "#FFE3C7",
+      secondary: "#FFF",
     },
     error: {
-      main: "#FF6F61",
+      main: "#D9534F",
     },
     warning: {
       main: "#F4A261",
     },
     success: {
-      main: "#2A9D8F",
+      main: "#6A9E6F",
     },
     info: {
-      main: "#457B9D",
+      main: "#4A6FA5",
     },
     common: {
       black: "#000",

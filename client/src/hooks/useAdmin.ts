@@ -1,10 +1,10 @@
 import axios from "axios";
 import React from "react";
 import { Members, NewStaff } from "../types/user";
-import { API_BASE_URL, getAuthHeaders } from "../utils/apiConfig";
+import { API_BASE_URL } from "../utils/apiConfig";
 import toast from "react-hot-toast";
 import { SelectChangeEvent } from "@mui/material";
-import { showErrorMessage } from "../utils/errorObject";
+import { showErrorMessage } from "../utils/toastUtils";
 import { useAuthStore } from "../stores/useAuthStore";
 
 const useAdmin = () => {
@@ -27,7 +27,7 @@ const useAdmin = () => {
 
     try {
       const response = await axios.get(`${API_BASE_URL}/user`, {
-        headers: getAuthHeaders(),
+        //headers: getAuthHeaders(),
         withCredentials: true,
       });
 
@@ -48,7 +48,7 @@ const useAdmin = () => {
     setAddLoading(true);
     try {
       const response = await axios.post(`${API_BASE_URL}/user`, newStaff, {
-        headers: getAuthHeaders(),
+        //headers: getAuthHeaders(),
         withCredentials: true,
       });
 

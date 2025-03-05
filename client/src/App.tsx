@@ -9,17 +9,22 @@ import { ThemeProvider } from "@mui/material/styles";
 import { Toaster } from "react-hot-toast";
 import { useAuthStore } from "./stores/useAuthStore";
 import AdminDashBoard from "./pages/AdminDashBoard";
-import StaffDashBoard from "./pages/StaffDashBoard";
+import StaffDashBoard from "./pages/staff/StaffDashBoard";
 import CoordinatorDashBoard from "./pages/CoordinatorDashBoard";
 import ManagerDashBoard from "./pages/ManagerDashBoard";
 import Login from "./pages/Login";
 import ProtectedRoute from "./protectedRoute/ProtectedRoute";
 import theme from "./theme/theme";
-import DashboardLayout from "./components/DashboardLayout";
-import RegisterAccount from "./components/RegisterAccount";
+import DashboardLayout from "./components/utils/DashboardLayout";
+import RegisterAccount from "./components/admin/RegisterAccount";
+import Planning from "./components/admin/Planning";
+import MyIdeas from "./pages/staff/MyIdeas";
+import IdeaDetails from "./pages/IdeaDetails";
+import CategoryPage from "./pages/CategoryPage";
 
 const App = () => {
   const { user, session } = useAuthStore();
+
   const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
     null
   );
@@ -72,14 +77,7 @@ const App = () => {
           removeDelay: 1000,
         }}
       />
-      <Toaster
-        position="top-right"
-        gutter={4}
-        toastOptions={{
-          duration: 5000,
-          removeDelay: 1000,
-        }}
-      />
+
       <Router>
         <Routes>
           <Route
@@ -96,7 +94,7 @@ const App = () => {
           <Route
             path="/"
             element={
-              <DashboardLayout user={user}>
+              <DashboardLayout>
                 <ProtectedRoute user={user}>
                   {isSessionExpired ? <Navigate to="/login" /> : getDashboard()}
                 </ProtectedRoute>
@@ -105,11 +103,53 @@ const App = () => {
           />
 
           <Route
+            path="/planning"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <Planning />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+
+          <Route
             path="/register"
             element={
-              <DashboardLayout user={user}>
+              <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="ADMIN">
                   <RegisterAccount />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+
+          <Route
+            path="/my-ideas"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="STAFF">
+                  <MyIdeas />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          <Route
+            path={`/idea-details/:ideaId`}
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user}>
+                  <IdeaDetails />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          <Route
+            path="/category"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="QA_MANAGER">
+                  <CategoryPage />
                 </ProtectedRoute>
               </DashboardLayout>
             }

@@ -2,12 +2,8 @@ import React, { useState } from "react";
 import {
   Box,
   Typography,
-  TextField,
-  FormControlLabel,
-  Checkbox,
   Button,
   CircularProgress,
-  OutlinedInput,
   InputAdornment,
   IconButton,
 } from "@mui/material";
@@ -18,7 +14,7 @@ import theme from "../theme/theme";
 import {
   LoginPaper,
   LoginContainer,
-  LoginOverlay,
+  Overlay,
   LoadingOverlay,
   CustomTextField,
   PasswordField,
@@ -29,7 +25,6 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
@@ -57,7 +52,7 @@ const Login = () => {
   return (
     <LoginContainer backgroundImage={backgroundImage}>
       {/* Background Overlay */}
-      <LoginOverlay />
+      <Overlay />
 
       <LoginPaper elevation={6}>
         {/* Header */}
@@ -149,32 +144,15 @@ const Login = () => {
             />
           </Box>
           <Box display="flex" flexDirection="column" gap={1}>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  sx={{
-                    color: "secondary.main",
-                  }}
-                  color="secondary"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-              }
-              label={
-                <Typography color="black" fontWeight={400}>
-                  Remember Me
-                </Typography>
-              }
-            />
-
             <Button
               variant="contained"
               color="secondary"
               type="submit"
               fullWidth
               sx={{
-                borderRadius: 10,
                 padding: 1.2,
+                marginTop: ".8rem",
+                borderRadius: 2,
               }}
             >
               Login

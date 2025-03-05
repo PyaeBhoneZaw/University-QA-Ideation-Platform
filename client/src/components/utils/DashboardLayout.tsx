@@ -11,21 +11,30 @@ import {
   ListItemIcon,
   ListItemText,
   ListItem,
+  Paper,
+  MenuList,
+  MenuItem,
+  Divider,
+  Menu,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import { NavItemBtn, NavList } from "../styles/customStyles";
+import PersonIcon from "@mui/icons-material/Person";
+import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { NavItemBtn, NavList } from "../../styles/customStyles";
 
 import {
   adminNavItems,
   coordinatorNavItems,
   managerNavItems,
   staffNavItems,
-} from "../constants/navItems";
-import theme from "../theme/theme";
+} from "../../constants/navItems";
+import theme from "../../theme/theme";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../stores/useAuthStore";
-import { getUserRole } from "../utils/userRoles";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { getUserRole } from "../../utils/userRoles";
+import useAuth from "../../hooks/useAuth";
 
 const drawerWidth = 220;
 
@@ -35,10 +44,31 @@ type DashboardLayoutProps = {
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const showProfileMenu = Boolean(anchorEl);
   const { user } = useAuthStore();
+  const { logout } = useAuth();
+
+  const handleLogout = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    try {
+      await logout();
+      navigate("/login");
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
+  };
+
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
   };
 
   const navigate = useNavigate();
@@ -89,6 +119,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <AppBar
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        color="secondary"
       >
         <Toolbar>
           <IconButton
@@ -107,17 +138,23 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <Box display="flex" gap={2} alignItems="center">
             <Avatar alt="User" src="/static/images/avatar/2.jpg" />
             <Box display="flex" flexDirection="column" gap={0}>
-              <Typography variant="body2" color="secondary">
+              <Typography variant="body2" color="text.main">
                 {user?.role !== "ADMIN"
                   ? user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)
                   : user?.fullname}
               </Typography>
-              <Typography variant="body2" color="secondary.light">
-                {getUserRole(user?.role)}
+              <Typography variant="body2" color="primary.dark">
+                {getUserRole(user?.role ?? "")}
               </Typography>
             </Box>
-            <IconButton>
-              <ArrowDropDownIcon color="secondary" />
+            <IconButton
+              id="profile-menu-button"
+              aria-controls={showProfileMenu ? "profile-menu" : undefined}
+              aria-haspopup="true"
+              aria-expanded={showProfileMenu ? "true" : undefined}
+              onClick={handleClick}
+            >
+              <ArrowDropDownIcon color="primary" />
             </IconButton>
           </Box>
         </Toolbar>
@@ -133,7 +170,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             display: { xs: "block", md: "none" },
             "& .MuiDrawer-paper": {
               width: drawerWidth,
-              backgroundColor: theme.palette?.secondary.main,
+              backgroundColor: theme.palette?.primary.light,
             },
           }}
         >
@@ -145,10 +182,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           sx={{
             display: { xs: "none", md: "block" },
             "& .MuiDrawer-paper": {
+              boxShadow: 5,
               width: drawerWidth,
               boxSizing: "border-box",
               overflowX: "hidden",
-              backgroundColor: theme.palette?.secondary.main,
+              backgroundColor: theme.palette?.primary.light,
             },
           }}
           open
@@ -176,6 +214,50 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       >
         {children}
       </Box>
+      {/* Profile Menu */}
+
+      <Menu
+        open={showProfileMenu}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: "top",
+          horizontal: "right",
+        }}
+        transformOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+        id="profile-menu"
+        aria-labelledby="profile-menu-button"
+      >
+        <MenuList>
+          <MenuItem>
+            <ListItemIcon>
+              <PersonIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>View Profile</ListItemText>
+          </MenuItem>
+          {user?.role === "STAFF" && (
+            <MenuItem>
+              <ListItemIcon
+                onClick={() => {
+                  navigate("/my-ideas");
+                }}
+              >
+                <DynamicFeedIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>My Ideas</ListItemText>
+            </MenuItem>
+          )}{" "}
+          <Divider />
+          <MenuItem onClick={handleLogout}>
+            <ListItemIcon>
+              <LogoutIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Logout</ListItemText>
+          </MenuItem>
+        </MenuList>
+      </Menu>
     </Box>
   );
 };
