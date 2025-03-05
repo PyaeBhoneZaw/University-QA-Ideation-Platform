@@ -7,6 +7,7 @@ import {
     CreateCategorySchema,
     GetCategoriesSchema,
   } from '../schemas/category.schemas';
+  import { AppError } from '../utils/errors.utils';
   
   export const createCategory = async (data: CreateCategorySchema) => {
     const categoryWithSameName = await prisma.category.findFirst({
@@ -53,10 +54,20 @@ import {
         id,
         isDeleted: false 
       },
+      include: {
+        ideas: true // Include related ideas
+      }
     });
+
     if (!category) {
       throw new CategoryNotFoundError(id);
     }
+
+    // Check if category is used in any ideas
+    if (category.ideas.length > 0) {
+      throw new AppError('Cannot delete category that is being used in ideas', 400);
+    }
+
     const updatedCategory = await prisma.category.update({
       where: { id },
       data: { 
