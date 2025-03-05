@@ -15,6 +15,7 @@ import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { useCategory } from "../../hooks/categories/useCategory";
 import { useIdeaStore } from "../../stores/useIdeaStore";
+import IdeaSubmitBtn from "../../components/ideas/ideaSubmitBtn";
 
 const StaffDashBoard = () => {
   const [showDialog, setShowDialog] = React.useState<boolean>(false);
@@ -43,16 +44,7 @@ const StaffDashBoard = () => {
           </Typography>
         </Box>
 
-        <Box display="flex" justifyContent="flex-end" width="100%" mt={3}>
-          <Button
-            variant="contained"
-            color="secondary"
-            startIcon={<AddIcon />}
-            onClick={() => setShowDialog(true)}
-          >
-            Post an idea
-          </Button>
-        </Box>
+        <IdeaSubmitBtn setShowDialog={setShowDialog} />
       </Box>
       <IdeaLists />
       <IdeaSubmissionDialog

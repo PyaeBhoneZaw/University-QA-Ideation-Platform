@@ -13,12 +13,6 @@ export interface Idea {
   isEditing: boolean;
 }
 
-export interface Category {
-  id: number | null;
-  name: string | null;
-  isDeleted: boolean | null;
-}
-
 export interface DisplayIdea {
   id: number;
   title: string;

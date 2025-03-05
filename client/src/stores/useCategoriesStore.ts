@@ -1,12 +1,11 @@
 import { create } from "zustand";
-import { Category } from "../types/idea";
+import { Category } from "../types/category";
 
 type CategoryState = {
   // Single category obj
   category: Category | null;
   categoryLoading: boolean;
-  setCategory: (category: Category | null) => void;
-  updateCategory: (updatedCategory: Partial<Category>) => void;
+  setCategory: (updatedIdea: Partial<Category>) => void;
   setCategoryLoading: (loading: boolean) => void;
   clearCategory: () => void;
 
@@ -23,12 +22,9 @@ export const useCategoryStore = create<CategoryState>((set) => ({
   // Single selected obj
   category: null,
   categoryLoading: false,
-  setCategory: (category) => set({ category: category }),
-  updateCategory: (updatedCategory) =>
+  setCategory: (updatedCategory) =>
     set((state) => ({
-      category: state.category
-        ? { ...state.category, ...updatedCategory }
-        : null,
+      category: { ...state.category, ...updatedCategory } as Category,
     })),
   setCategoryLoading: (loading) => set({ categoryLoading: loading }),
   clearCategory: () => set({ category: null }),

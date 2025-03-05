@@ -4,6 +4,7 @@ import {
   Card,
   Chip,
   Dialog,
+  IconButton,
   Link,
   List,
   ListItemButton,
@@ -12,9 +13,11 @@ import {
   TextField,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import theme from "../theme/theme";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { Padding } from "@mui/icons-material";
+
+interface ActionIconBtnProps {
+  isEdit?: boolean;
+}
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
@@ -180,9 +183,31 @@ export const CategoryChip = styled(Box)(({ theme }) => ({
   alignItems: "center",
 }));
 export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
-  "& .MuiDialog-paper": { width: "400px", borderRadius: 10 },
+  "& .MuiDialog-paper": {
+    width: "400px",
+    borderRadius: 10,
+  },
 }));
 
 export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
 }));
+
+export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
+  ({ theme, isEdit }) => ({
+    backgroundColor: isEdit
+      ? theme.palette.success.main
+      : theme.palette.error.main,
+    color: "white",
+    borderRadius: "15px",
+    padding: "8px 10px",
+    [theme.breakpoints.down("sm")]: {
+      padding: "6px",
+    },
+    "&:hover": {
+      backgroundColor: isEdit
+        ? theme.palette.success.light
+        : theme.palette.error.light,
+    },
+  })
+);

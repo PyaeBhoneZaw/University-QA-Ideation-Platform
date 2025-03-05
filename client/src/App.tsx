@@ -148,7 +148,7 @@ const App = () => {
             path="/category"
             element={
               <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="ADMIN">
+                <ProtectedRoute user={user} requiredRole="QA_MANAGER">
                   <CategoryPage />
                 </ProtectedRoute>
               </DashboardLayout>

@@ -8,6 +8,7 @@ import {
   useTheme,
   Menu,
   MenuItem,
+  useMediaQuery,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
@@ -48,6 +49,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const { setIdea } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
@@ -183,8 +185,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             sx={{ marginY: 2 }}
             color={theme.palette.text.primary}
           >
-            {idea.description.split(" ").slice(0, 30).join(" ")}
-            {idea.description.split(" ").length > 30 && (
+            {idea.description
+              .split(" ")
+              .slice(0, isMobile ? 10 : 25)
+              .join(" ")}
+            {idea.description.split(" ").length > (isMobile ? 10 : 25) && (
               <span
                 style={{
                   fontStyle: "italic",

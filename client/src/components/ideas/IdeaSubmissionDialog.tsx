@@ -322,7 +322,11 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           {editIdea ? "Update" : "Submit"}
         </Button>
         <Button
-          sx={{ background: "#a1a1a1", color: "#fff" }}
+          sx={{
+            background: "#a1a1a1",
+            color: "#fff",
+            "&:hover": { backgroundColor: "#777" },
+          }}
           onClick={handleCloseDialog}
         >
           Cancel
