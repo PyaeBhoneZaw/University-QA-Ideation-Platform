@@ -3,7 +3,7 @@ import { createTheme, ThemeOptions } from "@mui/material/styles";
 const theme: ThemeOptions = createTheme({
   palette: {
     primary: {
-      main: "#FFE3C7",
+      main: "#FFD59A",
     },
     secondary: {
       main: "#49454F",
