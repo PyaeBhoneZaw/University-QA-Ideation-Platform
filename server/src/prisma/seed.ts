@@ -20,6 +20,11 @@ async function seed() {
       departmentId: adminDep!.id,
     },
   });
+  await prisma.category.create({
+    data: {
+      name: 'General',
+    },
+  });
 }
 
 seed()

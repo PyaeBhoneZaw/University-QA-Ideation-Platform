@@ -1,3 +1,4 @@
+import { ROLES } from '../constants/role.constants';
 import { IdeaNotFoundError } from '../errors/idea.errors';
 import prisma from '../prisma';
 import {
@@ -6,6 +7,8 @@ import {
   UpdateIdeaSchema,
 } from '../schemas/idea.schemas';
 import { AppError } from '../utils/errors.utils';
+import { pinoLogger } from '../utils/logger';
+import { emailService } from './email.service';
 
 export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   const idea = await prisma.idea.create({
@@ -16,12 +19,12 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       authorId: authorId,
       attachedFile: data.attachedFile,
       categories: {
-        create: data.categoryIds.map(categoryId => ({
+        create: data.categoryIds.map((categoryId) => ({
           category: {
-            connect: { id: categoryId }
-          }
-        }))
-      }
+            connect: { id: categoryId },
+          },
+        })),
+      },
     },
     include: {
       author: {
@@ -31,16 +34,23 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           fullname: true,
           role: true,
           phone: true,
-          departmentId: true
-        }
+          departmentId: true,
+        },
       },
       categories: {
         include: {
-          category: true
-        }
-      }
+          category: true,
+        },
+      },
     },
   });
+  if (idea.author.departmentId) {
+    await sendCreatedEmail({
+      author: idea.author,
+      idea,
+      departmentId: idea.author.departmentId,
+    });
+  }
   return idea;
 };
 
@@ -59,14 +69,14 @@ export const getIdeas = async (query: GetIdeasSchema) => {
           fullname: true,
           role: true,
           phone: true,
-          departmentId: true
-        }
+          departmentId: true,
+        },
       },
       categories: {
         include: {
-          category: true
-        }
-      }
+          category: true,
+        },
+      },
     },
   });
   const countPromise = prisma.idea.count();
@@ -81,18 +91,18 @@ export const getIdeas = async (query: GetIdeasSchema) => {
 export const deleteIdea = async (id: number, currentUserId: number) => {
   const idea = await prisma.idea.findUnique({
     where: { id },
-    include: { author: true }
+    include: { author: true },
   });
-  
+
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
-  
+
   // Check if the user is the author of the idea
   if (idea.authorId !== currentUserId) {
     throw new AppError('You can only delete your own ideas', 403);
   }
-  
+
   await prisma.idea.delete({
     where: { id },
   });
@@ -102,22 +112,22 @@ export const deleteIdea = async (id: number, currentUserId: number) => {
 export const updateIdea = async (
   id: number,
   data: UpdateIdeaSchema,
-  currentUserId: number
+  currentUserId: number,
 ) => {
   const idea = await prisma.idea.findUnique({
     where: { id },
-    include: { author: true }
+    include: { author: true },
   });
-  
+
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
-  
+
   // Check if the user is the author of the idea
   if (idea.authorId !== currentUserId) {
     throw new AppError('You can only update your own ideas', 403);
   }
-  
+
   const updatedIdea = await prisma.idea.update({
     where: { id },
     data: {
@@ -127,12 +137,12 @@ export const updateIdea = async (
       attachedFile: data.attachedFile,
       categories: {
         deleteMany: {},
-        create: data.categoryIds.map(categoryId => ({
+        create: data.categoryIds.map((categoryId) => ({
           category: {
-            connect: { id: categoryId }
-          }
-        }))
-      }
+            connect: { id: categoryId },
+          },
+        })),
+      },
     },
     include: {
       author: {
@@ -142,14 +152,14 @@ export const updateIdea = async (
           fullname: true,
           role: true,
           phone: true,
-          departmentId: true
-        }
+          departmentId: true,
+        },
       },
       categories: {
         include: {
-          category: true
-        }
-      }
+          category: true,
+        },
+      },
     },
   });
   return updatedIdea;
@@ -166,18 +176,75 @@ export const getIdeaById = async (id: number) => {
           fullname: true,
           role: true,
           phone: true,
-          departmentId: true
-        }
+          departmentId: true,
+        },
       },
       categories: {
         include: {
-          category: true
-        }
-      }
+          category: true,
+        },
+      },
     },
   });
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
   return idea;
-}; 
+};
+
+type SendCreatedEmailArg = {
+  author: {
+    id: number;
+    fullname: string;
+  };
+  idea: {
+    id: number;
+    title: string;
+  };
+  departmentId: number;
+};
+
+/**
+ * @description
+ * This function sends an email to the QA Coordinator
+ * of the department of the author of the idea.
+ *
+ * It finds the QA Coordinator first and then sends the email.
+ */
+async function sendCreatedEmail({
+  author,
+  idea,
+  departmentId,
+}: SendCreatedEmailArg) {
+  const logger = pinoLogger.child({ context: 'sendCreatedEmail' });
+  try {
+    const qaCoordinator = await prisma.user.findFirst({
+      where: {
+        role: ROLES.QA_COOR,
+        departmentId,
+      },
+    });
+    if (!qaCoordinator) return;
+
+    logger.info(`Sending email to QA Coordinator ${qaCoordinator.email}`);
+    await emailService.sendEmail({
+      subject: `New Idea Created by ${author.fullname}`,
+      to: qaCoordinator.email,
+      html: `
+    <html>
+      <body>
+        <p>Dear QA Coordinator,</p>
+        <p>${author.fullname} has created a new idea with the title "${idea.title}".</p>
+        <p>Please review the idea and take necessary actions.</p>
+        <p>Thank you!</p>
+      </body>
+    </html>
+    `,
+    });
+  } catch (error) {
+    logger.error(
+      error,
+      'There was an error while sending email to QA Coordinator',
+    );
+  }
+}

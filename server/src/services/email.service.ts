@@ -48,48 +48,6 @@ export class EmailService {
       throw error;
     }
   }
-
-  /**
-   * Send a welcome email to a new user
-   * @param email User's email
-   * @param name User's name
-   */
-  async sendWelcomeEmail(email: string, name: string): Promise<void> {
-    const subject = 'Welcome to our platform!';
-    const text = `Hello ${name},\n\nWelcome to our platform! We're excited to have you onboard.\n\nRegards,\nThe Team`;
-    const html = `
-      <h1>Welcome to our platform!</h1>
-      <p>Hello ${name},</p>
-      <p>Welcome to our platform! We're excited to have you onboard.</p>
-      <p>Regards,<br>The Team</p>
-    `;
-
-    await this.sendEmail({ to: email, subject, text, html });
-  }
-
-  /**
-   * Send a password reset email
-   * @param email User's email
-   * @param resetToken Reset token
-   * @param resetUrl URL for password reset
-   */
-  async sendPasswordResetEmail(
-    email: string,
-    resetToken: string,
-    resetUrl: string,
-  ): Promise<void> {
-    const subject = 'Password Reset Request';
-    const text = `You requested a password reset. Please use the following link to reset your password: ${resetUrl}?token=${resetToken}\n\nIf you didn't request this, please ignore this email.`;
-    const html = `
-      <h1>Password Reset</h1>
-      <p>You requested a password reset.</p>
-      <p>Please click the link below to reset your password:</p>
-      <a href="${resetUrl}?token=${resetToken}">Reset Password</a>
-      <p>If you didn't request this, please ignore this email.</p>
-    `;
-
-    await this.sendEmail({ to: email, subject, text, html });
-  }
 }
 
 // Create and export a singleton instance of EmailService

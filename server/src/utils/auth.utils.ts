@@ -21,12 +21,9 @@ export const rules: Record<Role, Permission[]> = {
     'category:read',
     'category:update',
     'category:delete',
-    'idea:read'
-  ],
-  ADMIN: [
     'idea:read',
-    'category:read'
   ],
+  ADMIN: ['idea:read', 'category:read', 'staff:*'],
   STAFF: [
     'idea:create',
     'idea:read',
