@@ -115,173 +115,196 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
   return (
     <Box
-      sx={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: 1,
-        backgroundColor: "#E1E1E1",
-        padding: 1,
-        borderRadius: 1,
-      }}
+      display="flex"
+      flexWrap="wrap"
+      flexDirection="column"
+      gap={1}
+      bgcolor="#e1e1e1"
+      p={1}
+      borderRadius={1}
     >
-      {/* Headings */}
-      {headings.map((heading) => (
-        <Button
-          key={heading.level}
-          variant="text"
-          size="small"
-          onClick={() =>
-            editor
-              ?.chain()
-              .focus()
-              .toggleHeading({ level: heading.level })
-              .run()
-          }
-          sx={{
-            textTransform: "none",
-            flex: "0 0 auto",
-            color: editor?.isActive("heading", { level: heading.level })
-              ? "common.white"
-              : "text.primary",
-            backgroundColor: editor?.isActive("heading", {
-              level: heading.level,
-            })
-              ? "secondary.main"
-              : "transparent",
-            "&:hover": {
+      <Box display="flex" gap={1}>
+        {/* Headings */}
+        {headings.map((heading) => (
+          <IconButton
+            key={heading.level}
+            size="small"
+            onClick={() =>
+              editor
+                ?.chain()
+                .focus()
+                .toggleHeading({ level: heading.level })
+                .run()
+            }
+            sx={{
+              textTransform: "none",
+              flex: "0 0 auto",
+              color: editor?.isActive("heading", { level: heading.level })
+                ? "common.white"
+                : "text.primary",
               backgroundColor: editor?.isActive("heading", {
                 level: heading.level,
               })
-                ? "secondary.dark"
-                : "action.hover",
-            },
-          }}
-        >
-          {heading.label}
-        </Button>
-      ))}
+                ? "secondary.main"
+                : "transparent",
+              "&:hover": {
+                backgroundColor: editor?.isActive("heading", {
+                  level: heading.level,
+                })
+                  ? "secondary.dark"
+                  : "action.hover",
+              },
+            }}
+          >
+            {heading.label}
+          </IconButton>
+        ))}
 
-      {/* Font Family */}
-      <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-        <InputLabel
-          id="font-family-label"
-          sx={{
-            color: theme.palette?.secondary?.light,
-          }}
-        >
-          Font
-        </InputLabel>
-        <Select
-          color="secondary"
-          labelId="font-family-label"
-          value={editor?.getAttributes("textStyle").fontFamily || "Sans Serif"}
-          onChange={(e) =>
-            editor?.chain().focus().setFontFamily(e.target.value).run()
-          }
-          label="Font"
-          size="small"
-        >
-          {fontFamilies.map((font) => (
-            <MenuItem key={font.value} value={font.value}>
-              {font.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+        {/* Font Family */}
+        <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
+          <InputLabel
+            id="font-family-label"
+            sx={{
+              color: theme.palette?.secondary?.light,
+            }}
+          >
+            Font
+          </InputLabel>
+          <Select
+            color="secondary"
+            labelId="font-family-label"
+            value={
+              editor?.getAttributes("textStyle").fontFamily || "Sans Serif"
+            }
+            onChange={(e) =>
+              editor?.chain().focus().setFontFamily(e.target.value).run()
+            }
+            label="Font"
+            size="small"
+          >
+            {fontFamilies.map((font) => (
+              <MenuItem key={font.value} value={font.value}>
+                {font.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
-      {/* Font Size */}
-      <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-        <InputLabel
-          id="font-size-label"
-          sx={{ color: theme.palette?.text?.primary }}
-        >
-          Size
-        </InputLabel>
-        <Select
-          labelId="font-size-label"
-          value={editor?.getAttributes("fontSize").fontSize || "14px"}
-          onChange={(e) =>
-            editor?.chain().focus().setFontSize(e.target.value).run()
-          }
-          label="Size"
-          size="small"
-        >
-          {fontSizes.map((size) => (
-            <MenuItem key={size.value} value={size.value}>
-              {size.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+        {/* Font Size */}
+        <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
+          <InputLabel
+            id="font-size-label"
+            sx={{ color: theme.palette?.text?.primary }}
+          >
+            Size
+          </InputLabel>
+          <Select
+            labelId="font-size-label"
+            value={editor?.getAttributes("fontSize").fontSize || "14px"}
+            onChange={(e) =>
+              editor?.chain().focus().setFontSize(e.target.value).run()
+            }
+            label="Size"
+            size="small"
+          >
+            {fontSizes.map((size) => (
+              <MenuItem key={size.value} value={size.value}>
+                {size.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
-      {/* Bold, Italic, Underline, Lists */}
-      {[
-        {
-          icon: <FormatBoldIcon />,
-          command: () => editor?.chain().focus().toggleBold().run(),
-          active: editor?.isActive("bold"),
-        },
-        {
-          icon: <FormatItalicIcon />,
-          command: () => editor?.chain().focus().toggleItalic().run(),
-          active: editor?.isActive("italic"),
-        },
-        {
-          icon: <FormatUnderlinedIcon />,
-          command: () => editor?.chain().focus().toggleUnderline().run(),
-          active: editor?.isActive("underline"),
-        },
-        {
-          icon: <FormatListBulletedIcon />,
-          command: () => editor?.chain().focus().toggleBulletList().run(),
-          active: editor?.isActive("bulletList"),
-        },
-        {
-          icon: <FormatListNumberedIcon />,
-          command: () => editor?.chain().focus().toggleOrderedList().run(),
-          active: editor?.isActive("orderedList"),
-        },
-      ].map((button, index) => (
-        <IconButton
-          key={index}
-          onClick={button.command}
-          sx={{
-            color: button.active ? "common.white" : "text.primary",
-            backgroundColor: button.active ? "secondary.main" : "transparent",
-            "&:hover": {
-              backgroundColor: button.active
-                ? "secondary.dark"
-                : "action.hover",
-            },
-          }}
-        >
-          {button.icon}
-        </IconButton>
-      ))}
+        {/* Bold, Italic, Underline, Lists */}
+        {[
+          {
+            icon: <FormatBoldIcon />,
+            command: () => editor?.chain().focus().toggleBold().run(),
+            active: editor?.isActive("bold"),
+          },
+          {
+            icon: <FormatItalicIcon />,
+            command: () => editor?.chain().focus().toggleItalic().run(),
+            active: editor?.isActive("italic"),
+          },
+          {
+            icon: <FormatUnderlinedIcon />,
+            command: () => editor?.chain().focus().toggleUnderline().run(),
+            active: editor?.isActive("underline"),
+          },
+        ].map((button, index) => (
+          <IconButton
+            key={index}
+            onClick={button.command}
+            sx={{
+              color: button.active ? "common.white" : "text.primary",
+              backgroundColor: button.active ? "secondary.main" : "transparent",
+              "&:hover": {
+                backgroundColor: button.active
+                  ? "secondary.dark"
+                  : "action.hover",
+              },
+            }}
+          >
+            {button.icon}
+          </IconButton>
+        ))}
+      </Box>
+      <Box display="flex" gap={1}>
+        {[
+          {
+            icon: <FormatListBulletedIcon />,
+            command: () => editor?.chain().focus().toggleBulletList().run(),
+            active: editor?.isActive("bulletList"),
+          },
+          {
+            icon: <FormatListNumberedIcon />,
+            command: () => editor?.chain().focus().toggleOrderedList().run(),
+            active: editor?.isActive("orderedList"),
+          },
+        ].map((button, index) => (
+          <IconButton
+            key={index}
+            onClick={button.command}
+            sx={{
+              color: button.active ? "common.white" : "text.primary",
+              backgroundColor: button.active ? "secondary.main" : "transparent",
+              "&:hover": {
+                backgroundColor: button.active
+                  ? "secondary.dark"
+                  : "action.hover",
+              },
+            }}
+          >
+            {button.icon}
+          </IconButton>
+        ))}
 
-      {/* Text Alignment */}
-      {alignments.map((alignment) => (
-        <IconButton
-          key={alignment.value}
-          onClick={alignment.command}
-          sx={{
-            color: editor?.isActive({ textAlign: alignment.value })
-              ? "common.white"
-              : "text.primary",
-            backgroundColor: editor?.isActive({ textAlign: alignment.value })
-              ? "secondary.main"
-              : "transparent",
-            "&:hover": {
+        {/* Text Alignment */}
+        {alignments.map((alignment) => (
+          <IconButton
+            key={alignment.value}
+            onClick={alignment.command}
+            sx={{
+              color: editor?.isActive({ textAlign: alignment.value })
+                ? "common.white"
+                : "text.primary",
               backgroundColor: editor?.isActive({ textAlign: alignment.value })
-                ? "secondary.dark"
-                : "action.hover",
-            },
-          }}
-        >
-          {alignment.icon}
-        </IconButton>
-      ))}
+                ? "secondary.main"
+                : "transparent",
+              "&:hover": {
+                backgroundColor: editor?.isActive({
+                  textAlign: alignment.value,
+                })
+                  ? "secondary.dark"
+                  : "action.hover",
+              },
+            }}
+          >
+            {alignment.icon}
+          </IconButton>
+        ))}
+      </Box>
     </Box>
   );
 };
