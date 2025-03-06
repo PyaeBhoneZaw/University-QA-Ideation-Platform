@@ -6,6 +6,7 @@ import AnnouncementIcon from "@mui/icons-material/Announcement";
 import HomeIcon from "@mui/icons-material/Home";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import WidgetsIcon from "@mui/icons-material/Widgets";
+import DescriptionIcon from "@mui/icons-material/Description"; 
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -53,6 +54,11 @@ export const managerNavItems: NavItem[] = [
     icon: WidgetsIcon,
     text: "Category",
     link: "/category",
+  },
+  {
+    icon: DescriptionIcon,
+    text: "Terms and Conditions",
+    link: "/terms",
   },
 ];
 

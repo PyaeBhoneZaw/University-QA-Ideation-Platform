@@ -21,6 +21,7 @@ import Planning from "./components/admin/Planning";
 import MyIdeas from "./pages/staff/MyIdeas";
 import IdeaDetails from "./pages/IdeaDetails";
 import CategoryPage from "./pages/CategoryPage";
+import TermsForm from "./components/terms/TermsForm";
 
 const App = () => {
   const { user, session } = useAuthStore();
@@ -150,6 +151,16 @@ const App = () => {
               <DashboardLayout>
                 <ProtectedRoute user={user} requiredRole="QA_MANAGER">
                   <CategoryPage />
+                </ProtectedRoute>
+              </DashboardLayout>
+            }
+          />
+          <Route
+            path="/terms"
+            element={
+              <DashboardLayout>
+                <ProtectedRoute user={user} requiredRole="QA_MANAGER">
+                  <TermsForm />
                 </ProtectedRoute>
               </DashboardLayout>
             }

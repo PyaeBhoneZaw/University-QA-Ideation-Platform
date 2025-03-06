@@ -27,6 +27,7 @@ import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import { DisplayIdea } from "../../types/idea";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useCategoryStore } from "../../stores/useCategoriesStore";
+import TermsDialog from "../terms/TermsDialog";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -63,6 +64,7 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
 
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
 
+  const [showTermsDialog, setShowTermsDialog] = React.useState<boolean>(false);
   const { setIdea, clearIdea } = useIdeaStore();
   const { categories } = useCategoryStore();
 
@@ -73,6 +75,14 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
   const handleCloseDialog = () => {
     clearIdea();
     setShowDialog(false);
+  };
+
+  const handleOpenDialog = () => {
+    setShowTermsDialog(true);
+  };
+
+  const handleTermsCloseDialog = () => {
+    setShowTermsDialog(false);
   };
 
   return (
@@ -300,8 +310,12 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
                 I accept the{" "}
                 <Typography
                   component="a"
-                  href="/terms"
+                  href="#"
                   sx={{ color: "#457B9D", textDecoration: "none" }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleOpenDialog();
+                  }}
                 >
                   Terms and Conditions
                 </Typography>
@@ -332,6 +346,10 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           Cancel
         </Button>
       </DialogActions>
+      <TermsDialog
+        open={showTermsDialog}
+        onClose={handleTermsCloseDialog}
+      />
     </Dialog>
   );
 };
