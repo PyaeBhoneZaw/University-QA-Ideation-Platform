@@ -14,6 +14,7 @@ import {
   Select,
   Typography,
   IconButton,
+  CircularProgress,
 } from "@mui/material";
 import theme from "../../theme/theme";
 import useTerm from "../../hooks/terms/useTerm";
@@ -27,6 +28,7 @@ import {
   FormatAlignCenter as FormatAlignCenterIcon,
   FormatAlignRight as FormatAlignRightIcon,
 } from "@mui/icons-material";
+import { showErrorMessage } from "../../utils/toastUtils";
 
 // Custom FontSize Extension
 const FontSize = Mark.create({
@@ -62,11 +64,11 @@ const FontSize = Mark.create({
     return {
       setFontSize:
         (fontSize: any) =>
-        ({ chain }) =>
+        ({ chain }: { chain: any }) =>
           chain().setMark(this.name, { fontSize }).run(),
       unsetFontSize:
         () =>
-        ({ chain }) =>
+        ({ chain }: { chain: any }) =>
           chain().unsetMark(this.name).run(),
     };
   },
@@ -163,9 +165,10 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
         {/* Font Family */}
         <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
           <InputLabel
+            color="secondary"
             id="font-family-label"
             sx={{
-              color: theme.palette?.secondary?.light,
+              color: theme.palette?.text?.primary,
             }}
           >
             Font
@@ -193,12 +196,14 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
         {/* Font Size */}
         <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
           <InputLabel
+            color="secondary"
             id="font-size-label"
             sx={{ color: theme.palette?.text?.primary }}
           >
             Size
           </InputLabel>
           <Select
+            color="secondary"
             labelId="font-size-label"
             value={editor?.getAttributes("fontSize").fontSize || "14px"}
             onChange={(e) =>
@@ -282,7 +287,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
         {/* Text Alignment */}
         {alignments.map((alignment) => (
-          <IconButton
+          <IconButton// Local loading state for fetch
             key={alignment.value}
             onClick={alignment.command}
             sx={{
@@ -313,8 +318,8 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 const TermsForm: React.FC = () => {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
-  const { addLoading, htmlContent, fetchTermsContent, postTermsContent } =
-    useTerm();
+  const [isFetching, setIsFetching] = useState(true);
+  const { loading, addLoading, htmlContent, fetchTermsContent, postTermsContent } = useTerm();
 
   // Default text to show when htmlContent is null or empty
   const defaultText = "<p>Start typing your content here...</p>";
@@ -331,7 +336,8 @@ const TermsForm: React.FC = () => {
       FontFamily.configure({ types: ["textStyle"] }),
       FontSize,
     ],
-    content: htmlContent || defaultText, // Use defaultText if htmlContent is null or empty
+    content: isFetching ? "" : htmlContent || defaultText,
+    editable: !loading, 
     onUpdate: ({ editor }) => {
       const updatedHtmlContent = editor.getHTML();
       setContent(updatedHtmlContent);
@@ -340,12 +346,22 @@ const TermsForm: React.FC = () => {
   });
 
   useEffect(() => {
-    fetchTermsContent();
+    const fetchData = async () => {
+      setIsFetching(true); 
+      try {
+        await fetchTermsContent();
+      } catch (error:any) {
+        showErrorMessage(error);
+      } finally {
+        setIsFetching(false); 
+      }
+    };
+
+    fetchData();
   }, []);
 
   useEffect(() => {
-    if (editor) {
-      // Set content to defaultText if htmlContent is null or empty
+    if (editor && !isFetching) {
       editor.commands.setContent(htmlContent || defaultText);
     }
   }, [editor, htmlContent]);
@@ -389,10 +405,10 @@ const TermsForm: React.FC = () => {
             border: "1px solid",
             borderColor: "divider",
             padding: 2,
-
             borderRadius: 1,
             minHeight: "400px",
             backgroundColor: "white",
+            position: "relative",
             "& .ProseMirror:focus": {
               outline: "none",
               border: "none",
@@ -400,6 +416,24 @@ const TermsForm: React.FC = () => {
             },
           }}
         >
+          {isFetching && (
+            <Box
+              sx={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "rgba(255, 255, 255, 0.8)",
+                zIndex: 1,
+              }}
+            >
+              <CircularProgress color="secondary" />
+            </Box>
+          )}
           <EditorContent editor={editor} className="prosemirror-editor" />
         </Box>
         {error && (
