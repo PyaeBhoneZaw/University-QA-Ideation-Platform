@@ -29,7 +29,6 @@ import { ActionIconBtn } from "../styles/customStyles";
 const CategoryPage = () => {
   const {
     categories,
-    setCategories,
     categoriesLoading,
     category,
     setCategory,
@@ -60,13 +59,13 @@ const CategoryPage = () => {
 
   const handleAddClick = () => {
     clearCategory();
-    setDialogMode("add"); // Set mode to "add"
+    setDialogMode("add");
     setDialogOpen(true);
   };;
 
   const handleEditClick = (category: Category) => {
     setCategory(category);
-    setDialogMode("edit"); // Set mode to "edit"
+    setDialogMode("edit");
     setDialogOpen(true);
   };
 
@@ -239,7 +238,7 @@ const CategoryPage = () => {
             count={totalPages}
             page={currentPage}
             onChange={(_, value) => setCurrentPage(value)}
-            color="primary"
+            variant="outlined"
             shape="rounded"
           />
         </Box>
