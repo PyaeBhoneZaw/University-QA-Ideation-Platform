@@ -1,11 +1,15 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { showErrorMessage, showInfoMessage, showSuccessMessage } from "../../utils/toastUtils";
+import {
+  showErrorMessage,
+  showInfoMessage,
+  showSuccessMessage,
+} from "../../utils/toastUtils";
 import { API_BASE_URL } from "../../utils/apiConfig";
-
 
 const useTerm = () => {
   const [htmlContent, setHtmlContent] = useState("");
+  const [updatedDate, setUpdatedDate] = useState("");
   const [loading, setLoading] = React.useState<boolean>(false);
   const [addLoading, setAddLoading] = React.useState<boolean>(false);
 
@@ -18,6 +22,10 @@ const useTerm = () => {
       });
 
       if (response?.data?.success) {
+        console.log(response.data);
+        if (response.data.result.updatedAt) {
+          setUpdatedDate(response.data.result.updatedAt);
+        }
         const content = response?.data?.result?.content;
 
         if (content !== null) {
@@ -43,7 +51,7 @@ const useTerm = () => {
       );
 
       if (response.data.success) {
-        showSuccessMessage("New Terms & Condition added")
+        showSuccessMessage("New Terms & Condition added");
       }
     } catch (error: any) {
       showErrorMessage(error);
@@ -52,14 +60,14 @@ const useTerm = () => {
     }
   };
 
-
   return {
     loading,
     addLoading,
     htmlContent,
+    updatedDate,
     fetchTermsContent,
     postTermsContent,
-  }
-}
+  };
+};
 
 export default useTerm;

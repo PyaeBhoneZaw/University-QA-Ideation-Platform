@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { EditorContent, useEditor, Mark } from "@tiptap/react";
+import { EditorContent, useEditor, Mark, Editor } from "@tiptap/react";
+import TextStyle from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
@@ -60,23 +61,22 @@ const FontSize = Mark.create({
   addCommands() {
     return {
       setFontSize:
-        (fontSize:any) =>
-        ({ chain }) => chain().setMark(this.name, { fontSize }).run(),
+        (fontSize: any) =>
+        ({ chain }) =>
+          chain().setMark(this.name, { fontSize }).run(),
       unsetFontSize:
         () =>
-        ({ chain }) => chain().unsetMark(this.name).run(),
+        ({ chain }) =>
+          chain().unsetMark(this.name).run(),
     };
   },
 });
 
-// Toolbar Component
-import { Editor } from "@tiptap/react";
-
 const Toolbar = ({ editor }: { editor: Editor | null }) => {
   const headings = [
-    { level: 1, label: "H1" },
-    { level: 2, label: "H2" },
-    { level: 3, label: "H3" },
+    { level: 1, label: "H₁" },
+    { level: 2, label: "H₂" },
+    { level: 3, label: "H₃" },
   ];
 
   const fontSizes = [
@@ -90,12 +90,27 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
     { value: "Sans Serif", label: "Sans Serif" },
     { value: "Serif", label: "Serif" },
     { value: "Monospace", label: "Monospace" },
+    { value: "Inter", label: "Inter" },
+    { value: "Arial", label: "Arial" },
+    { value: "Times New Roman", label: "Times New Roman" },
   ];
 
   const alignments = [
-    { icon: <FormatAlignLeftIcon />, value: "left", command: () => editor?.chain().focus().setTextAlign("left").run() },
-    { icon: <FormatAlignCenterIcon />, value: "center", command: () => editor?.chain().focus().setTextAlign("center").run() },
-    { icon: <FormatAlignRightIcon />, value: "right", command: () => editor?.chain().focus().setTextAlign("right").run() },
+    {
+      icon: <FormatAlignLeftIcon />,
+      value: "left",
+      command: () => editor?.chain().focus().setTextAlign("left").run(),
+    },
+    {
+      icon: <FormatAlignCenterIcon />,
+      value: "center",
+      command: () => editor?.chain().focus().setTextAlign("center").run(),
+    },
+    {
+      icon: <FormatAlignRightIcon />,
+      value: "right",
+      command: () => editor?.chain().focus().setTextAlign("right").run(),
+    },
   ];
 
   return (
@@ -116,14 +131,30 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
           key={heading.level}
           variant="text"
           size="small"
-          onClick={() => editor?.chain().focus().toggleHeading({ level: heading.level }).run()}
+          onClick={() =>
+            editor
+              ?.chain()
+              .focus()
+              .toggleHeading({ level: heading.level })
+              .run()
+          }
           sx={{
             textTransform: "none",
             flex: "0 0 auto",
-            color: editor?.isActive("heading", { level: heading.level }) ? "common.white" : "text.primary",
-            backgroundColor: editor?.isActive("heading", { level: heading.level }) ? "secondary.main" : "transparent",
+            color: editor?.isActive("heading", { level: heading.level })
+              ? "common.white"
+              : "text.primary",
+            backgroundColor: editor?.isActive("heading", {
+              level: heading.level,
+            })
+              ? "secondary.main"
+              : "transparent",
             "&:hover": {
-              backgroundColor: editor?.isActive("heading", { level: heading.level }) ? "secondary.dark" : "action.hover",
+              backgroundColor: editor?.isActive("heading", {
+                level: heading.level,
+              })
+                ? "secondary.dark"
+                : "action.hover",
             },
           }}
         >
@@ -133,13 +164,21 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
       {/* Font Family */}
       <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-        <InputLabel id="font-family-label" sx={{ color: theme.palette?.text?.primary }}>
+        <InputLabel
+          id="font-family-label"
+          sx={{
+            color: theme.palette?.secondary?.light,
+          }}
+        >
           Font
         </InputLabel>
         <Select
+          color="secondary"
           labelId="font-family-label"
           value={editor?.getAttributes("textStyle").fontFamily || "Sans Serif"}
-          onChange={(e) => editor?.chain().focus().setFontFamily(e.target.value).run()}
+          onChange={(e) =>
+            editor?.chain().focus().setFontFamily(e.target.value).run()
+          }
           label="Font"
           size="small"
         >
@@ -153,13 +192,18 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
       {/* Font Size */}
       <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-        <InputLabel id="font-size-label" sx={{ color: theme.palette?.text?.primary }}>
+        <InputLabel
+          id="font-size-label"
+          sx={{ color: theme.palette?.text?.primary }}
+        >
           Size
         </InputLabel>
         <Select
           labelId="font-size-label"
           value={editor?.getAttributes("fontSize").fontSize || "14px"}
-          onChange={(e) => editor?.chain().focus().setFontSize(e.target.value).run()}
+          onChange={(e) =>
+            editor?.chain().focus().setFontSize(e.target.value).run()
+          }
           label="Size"
           size="small"
         >
@@ -173,11 +217,31 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
       {/* Bold, Italic, Underline, Lists */}
       {[
-        { icon: <FormatBoldIcon />, command: () => editor?.chain().focus().toggleBold().run(), active: editor?.isActive("bold") },
-        { icon: <FormatItalicIcon />, command: () => editor?.chain().focus().toggleItalic().run(), active: editor?.isActive("italic") },
-        { icon: <FormatUnderlinedIcon />, command: () => editor?.chain().focus().toggleUnderline().run(), active: editor?.isActive("underline") },
-        { icon: <FormatListBulletedIcon />, command: () => editor?.chain().focus().toggleBulletList().run(), active: editor?.isActive("bulletList") },
-        { icon: <FormatListNumberedIcon />, command: () => editor?.chain().focus().toggleOrderedList().run(), active: editor?.isActive("orderedList") },
+        {
+          icon: <FormatBoldIcon />,
+          command: () => editor?.chain().focus().toggleBold().run(),
+          active: editor?.isActive("bold"),
+        },
+        {
+          icon: <FormatItalicIcon />,
+          command: () => editor?.chain().focus().toggleItalic().run(),
+          active: editor?.isActive("italic"),
+        },
+        {
+          icon: <FormatUnderlinedIcon />,
+          command: () => editor?.chain().focus().toggleUnderline().run(),
+          active: editor?.isActive("underline"),
+        },
+        {
+          icon: <FormatListBulletedIcon />,
+          command: () => editor?.chain().focus().toggleBulletList().run(),
+          active: editor?.isActive("bulletList"),
+        },
+        {
+          icon: <FormatListNumberedIcon />,
+          command: () => editor?.chain().focus().toggleOrderedList().run(),
+          active: editor?.isActive("orderedList"),
+        },
       ].map((button, index) => (
         <IconButton
           key={index}
@@ -186,7 +250,9 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
             color: button.active ? "common.white" : "text.primary",
             backgroundColor: button.active ? "secondary.main" : "transparent",
             "&:hover": {
-              backgroundColor: button.active ? "secondary.dark" : "action.hover",
+              backgroundColor: button.active
+                ? "secondary.dark"
+                : "action.hover",
             },
           }}
         >
@@ -200,10 +266,16 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
           key={alignment.value}
           onClick={alignment.command}
           sx={{
-            color: editor?.isActive({ textAlign: alignment.value }) ? "common.white" : "text.primary",
-            backgroundColor: editor?.isActive({ textAlign: alignment.value }) ? "secondary.main" : "transparent",
+            color: editor?.isActive({ textAlign: alignment.value })
+              ? "common.white"
+              : "text.primary",
+            backgroundColor: editor?.isActive({ textAlign: alignment.value })
+              ? "secondary.main"
+              : "transparent",
             "&:hover": {
-              backgroundColor: editor?.isActive({ textAlign: alignment.value }) ? "secondary.dark" : "action.hover",
+              backgroundColor: editor?.isActive({ textAlign: alignment.value })
+                ? "secondary.dark"
+                : "action.hover",
             },
           }}
         >
@@ -218,7 +290,8 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 const TermsForm: React.FC = () => {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
-  const { addLoading, htmlContent, fetchTermsContent, postTermsContent } = useTerm();
+  const { addLoading, htmlContent, fetchTermsContent, postTermsContent } =
+    useTerm();
 
   // Default text to show when htmlContent is null or empty
   const defaultText = "<p>Start typing your content here...</p>";
@@ -227,7 +300,11 @@ const TermsForm: React.FC = () => {
     extensions: [
       StarterKit,
       Underline,
-      TextAlign.configure({ types: ["heading", "paragraph", "listItem"], defaultAlignment: "left" }),
+      TextStyle,
+      TextAlign.configure({
+        types: ["heading", "paragraph", "listItem"],
+        defaultAlignment: "left",
+      }),
       FontFamily.configure({ types: ["textStyle"] }),
       FontSize,
     ],
@@ -267,29 +344,70 @@ const TermsForm: React.FC = () => {
   };
 
   return (
-    <Box sx={{ backgroundColor: "action.hover", padding: { xs: 0, md: 4 }, borderRadius: 2 }}>
-      <Box sx={{ maxWidth: "fill", margin: "auto", backgroundColor: "background.paper", boxShadow: 1, borderRadius: 2 }}>
+    <Box
+      sx={{
+        backgroundColor: "action.hover",
+        padding: { xs: 0, md: 4 },
+        borderRadius: 2,
+      }}
+    >
+      <Box
+        sx={{
+          maxWidth: "fill",
+          margin: "auto",
+          backgroundColor: "background.paper",
+          boxShadow: 1,
+          borderRadius: 2,
+        }}
+      >
         <Toolbar editor={editor} />
         <Box
           sx={{
             border: "1px solid",
             borderColor: "divider",
             padding: 2,
+
             borderRadius: 1,
-            minHeight: "200px",
+            minHeight: "400px",
             backgroundColor: "white",
-            "& .ProseMirror:focus": { outline: "none", border: "none", boxShadow: "none" },
+            "& .ProseMirror:focus": {
+              outline: "none",
+              border: "none",
+              boxShadow: "none",
+            },
           }}
         >
           <EditorContent editor={editor} className="prosemirror-editor" />
         </Box>
-        {error && <Typography color="error" mt={2}>{error}</Typography>}
+        {error && (
+          <Typography color="error" mt={2}>
+            {error}
+          </Typography>
+        )}
       </Box>
-      <Box sx={{ display: "flex", justifyContent: "center", marginTop: 3, gap: 2 }}>
-        <Button variant="contained" color="secondary" sx={{ borderRadius: 2, px: 4 }} onClick={handleSubmit} disabled={addLoading}>
+      <Box
+        sx={{ display: "flex", justifyContent: "center", marginTop: 3, gap: 2 }}
+      >
+        <Button
+          variant="contained"
+          color="secondary"
+          sx={{ borderRadius: 2, px: 4 }}
+          onClick={handleSubmit}
+          disabled={addLoading}
+        >
           {addLoading ? "Uploading..." : "Upload"}
         </Button>
-        <Button variant="contained" sx={{ borderRadius: 2, px: 4, backgroundColor: "#B0AEB8", color: "#FFFFFF", "&:hover": { backgroundColor: "#A5A5A5" } }} onClick={handleReset}>
+        <Button
+          variant="contained"
+          sx={{
+            borderRadius: 2,
+            px: 4,
+            backgroundColor: "#B0AEB8",
+            color: "#FFFFFF",
+            "&:hover": { backgroundColor: "#A5A5A5" },
+          }}
+          onClick={handleReset}
+        >
           Reset
         </Button>
       </Box>
