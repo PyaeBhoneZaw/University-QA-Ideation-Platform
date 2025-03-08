@@ -107,6 +107,7 @@ export const useCategory = () => {
       }
     } catch (error: any) {
       console.error("Error deleting category:", error);
+      console.log(error);
       showErrorMessage(error);
     } finally {
       setCategoryLoading(false);
