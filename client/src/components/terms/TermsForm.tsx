@@ -135,7 +135,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
               editor
                 ?.chain()
                 .focus()
-                .toggleHeading({ level: heading.level })
+                .toggleHeading({ level: heading.level as any })
                 .run()
             }
             sx={{
@@ -317,6 +317,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 // Main Component
 const TermsForm: React.FC = () => {
   const [content, setContent] = useState("");
+  const [initialContent, setInitialContent] = useState("");
   const [error, setError] = useState("");
   const [isFetching, setIsFetching] = useState(true);
   const { loading, addLoading, htmlContent, fetchTermsContent, postTermsContent } = useTerm();
@@ -362,24 +363,40 @@ const TermsForm: React.FC = () => {
 
   useEffect(() => {
     if (editor && !isFetching) {
-      editor.commands.setContent(htmlContent || defaultText);
+      const initialContentToSet = htmlContent || defaultText;
+      editor.commands.setContent(initialContentToSet);
+      setContent(initialContentToSet);
+      setInitialContent(initialContentToSet);
     }
-  }, [editor, htmlContent]);
+  }, [editor, htmlContent, isFetching]);
 
   const handleReset = () => {
     if (editor) {
-      editor.commands.setContent(htmlContent || defaultText);
-      setContent(htmlContent || defaultText);
+      editor.commands.setContent(initialContent);
+      setContent(initialContent);
       setError("");
     }
   };
 
   const handleSubmit = async () => {
-    if (!content || content.trim() === "<p></p>") {
-      setError("Content is required");
+    const strippedContent = content.replace(/<[^>]+>/g, "").trim();
+
+    if (!strippedContent) {
+      setError("Please type some content before uploading.");
       return;
     }
-    await postTermsContent(content);
+    if (content === initialContent) {
+      setError("Please modify the content before uploading.");
+      return;
+    }
+
+    try {
+      await postTermsContent(content);
+      setInitialContent(content);
+      setError("");
+    } catch (error:any) {
+      showErrorMessage(error)
+    }
   };
 
   return (
@@ -437,7 +454,7 @@ const TermsForm: React.FC = () => {
           <EditorContent editor={editor} className="prosemirror-editor" />
         </Box>
         {error && (
-          <Typography color="error" mt={2}>
+          <Typography color="error" py={3} sx={{textAlign: "center"}}>
             {error}
           </Typography>
         )}
