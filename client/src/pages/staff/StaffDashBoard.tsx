@@ -22,7 +22,6 @@ const StaffDashBoard = () => {
 
   const { user } = useAuthStore();
   const { clearIdea } = useIdeaStore();
-  const { idea } = useMyIdea();
   const { fetchIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
 
@@ -53,11 +52,11 @@ const StaffDashBoard = () => {
         editIdea={null}
       />
 
-      {idea.submitLoading && (
+      {/* {idea.submitLoading && (
         <LoadingOverlay>
           <CircularProgress color="primary" />
         </LoadingOverlay>
-      )}
+      )} */}
     </React.Fragment>
   );
 };

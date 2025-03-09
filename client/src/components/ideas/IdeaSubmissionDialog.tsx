@@ -331,9 +331,14 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           sx={{
             background: theme.palette?.secondary.main,
             color: theme.palette?.text.secondary,
+            //disabled text color
+            "&:disabled": {
+              background: "#ccc",
+            },
           }}
+          disabled={idea?.submitLoading}
         >
-          {editIdea ? "Update" : "Submit"}
+          {idea?.submitLoading ? "Saving..." : editIdea ? "Update" : "Submit"}
         </Button>
         <Button
           sx={{
@@ -346,10 +351,7 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           Cancel
         </Button>
       </DialogActions>
-      <TermsDialog
-        open={showTermsDialog}
-        onClose={handleTermsCloseDialog}
-      />
+      <TermsDialog open={showTermsDialog} onClose={handleTermsCloseDialog} />
     </Dialog>
   );
 };

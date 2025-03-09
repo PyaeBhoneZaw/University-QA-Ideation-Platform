@@ -10,7 +10,7 @@ import { DisplayIdea } from "../../types/idea";
 import { useIdeas } from "./useIdeas";
 
 export const useMyIdea = () => {
-  const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
+  const { idea, setIdea, clearIdea, idealist, setIdeasList } = useIdeaStore();
   const { user } = useAuthStore();
 
   const [myIdeas, setMyIdeas] = React.useState<DisplayIdea[]>([]);
@@ -47,19 +47,31 @@ export const useMyIdea = () => {
     };
 
     try {
-      const response = await axios.post(`${API_BASE_URL}/ideas`, payload, {
-        withCredentials: true,
+      // Use fetch instead of Axios
+      const response = await fetch(`${API_BASE_URL}/ideas`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        credentials: "include", // Equivalent to withCredentials: true in Axios
+        body: JSON.stringify(payload),
       });
 
-      if (response?.data?.success) {
+      const data = await response.json();
+      console.log(data);
+
+      if (response.ok && data?.success) {
         showSuccessMessage("Your idea is submitted");
+        onSuccess();
         clearIdea();
         fetchIdeas();
-        onSuccess();
+      } else {
+        throw new Error(data?.message || "Failed to submit idea.");
       }
     } catch (error: any) {
-      console.error(error);
-      showErrorMessage(error);
+      console.error("Fetch error:", error);
+      showErrorMessage(error.message);
     } finally {
       setIdea({ submitLoading: false });
     }
@@ -75,12 +87,8 @@ export const useMyIdea = () => {
 
     console.log("Edited idea:", editedIdea);
 
-    setIdea({
-      submitLoading: true,
-    });
-    let fileUrl: string = editedIdea.attachedFile
-      ? editedIdea.attachedFile
-      : "";
+    setIdea({ submitLoading: true });
+
     if (!idea.termsChecked) {
       toast.error(
         "You need to agree to the terms and conditions to submit your idea!",
@@ -90,6 +98,9 @@ export const useMyIdea = () => {
       return;
     }
 
+    let fileUrl: string = editedIdea.attachedFile
+      ? editedIdea.attachedFile
+      : "";
     if (editedIdea.rawFile) {
       fileUrl = await uploadFile(editedIdea.rawFile);
     }
@@ -103,24 +114,35 @@ export const useMyIdea = () => {
     };
 
     console.log(payload);
+
     try {
-      const response = await axios.put(
-        `${API_BASE_URL}/ideas/${idea.id}`,
-        payload,
-        {
-          withCredentials: true,
-        }
-      );
-      console.log(response);
-      if (response?.data?.success) {
+      // Use fetch instead of Axios
+      const response = await fetch(`${API_BASE_URL}/ideas/${idea.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        credentials: "include", // Equivalent to withCredentials: true in Axios
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      console.log(data);
+
+      if (response.ok && data?.success) {
         showSuccessMessage("Idea edited!");
-        fetchIdeas();
         onSuccess();
+        clearIdea();
+        fetchIdeas();
+      } else {
+        throw new Error(data?.message || "Failed to edit idea.");
       }
-      clearIdea();
     } catch (error: any) {
-      console.error(error);
-      showErrorMessage(error);
+      console.error("Fetch error:", error);
+      showErrorMessage(error.message);
+    } finally {
+      setIdea({ submitLoading: false });
     }
   };
 
