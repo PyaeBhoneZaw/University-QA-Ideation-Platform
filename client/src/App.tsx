@@ -8,41 +8,26 @@ import {
 import { ThemeProvider } from "@mui/material/styles";
 import { Toaster } from "react-hot-toast";
 import { useAuthStore } from "./stores/useAuthStore";
-import AdminDashBoard from "./pages/AdminDashBoard";
-import StaffDashBoard from "./pages/staff/StaffDashBoard";
-import CoordinatorDashBoard from "./pages/CoordinatorDashBoard";
-import ManagerDashBoard from "./pages/ManagerDashBoard";
-import Login from "./pages/Login";
-import ProtectedRoute from "./protectedRoute/ProtectedRoute";
-import theme from "./theme/theme";
 import DashboardLayout from "./components/utils/DashboardLayout";
-import RegisterAccount from "./components/admin/RegisterAccount";
-import Planning from "./components/admin/Planning";
-import MyIdeas from "./pages/staff/MyIdeas";
-import IdeaDetails from "./pages/IdeaDetails";
-import CategoryPage from "./pages/CategoryPage";
-import TermsForm from "./components/terms/TermsForm";
+import ProtectedRoute from "./protectedRoute/ProtectedRoute";
+import Login from "./pages/Login";
+import theme from "./theme/theme";
+
+import { UserRole } from "./types/user";
+import { getRoutes } from "./routes";
+import { checkSessionExpiration } from "./utils/authUtils";
+import PageNotFound from "./pages/PageNotFound";
 
 const App = () => {
   const { user, session } = useAuthStore();
-
   const [isSessionExpired, setIsSessionExpired] = useState<boolean | null>(
     null
   );
 
-  React.useEffect(() => {
+  // Check if session is expired
+  useEffect(() => {
     if (user && session && isSessionExpired === null) {
-      const now = Date.now(); // Current timestamp
-      const sessionExpirationTime = new Date(session.expiredAt).getTime();
-      console.log("SESSION:", sessionExpirationTime);
-      console.log("CURRENT TIME:", Date.now());
-      if (isNaN(sessionExpirationTime)) {
-        console.error("Invalid session expiration time:", session.expiredAt);
-        return;
-      }
-
-      const sessionExpired = sessionExpirationTime < now;
-      console.log("SESSION EXPIRED: ", sessionExpired);
+      const sessionExpired = checkSessionExpiration(session.expiredAt);
 
       if (sessionExpired) {
         useAuthStore.getState().logout();
@@ -51,22 +36,10 @@ const App = () => {
         setIsSessionExpired(false);
       }
     }
-  }, [user, session]);
+  }, [user, session, isSessionExpired]);
 
-  const getDashboard = () => {
-    switch (user?.role) {
-      case "ADMIN":
-        return <AdminDashBoard />;
-      case "STAFF":
-        return <StaffDashBoard />;
-      case "QA_COOR":
-        return <CoordinatorDashBoard />;
-      case "QA_MANAGER":
-        return <ManagerDashBoard />;
-      default:
-        return <Navigate to="/login" />;
-    }
-  };
+  // Get routes configuration
+  const routes = getRoutes(isSessionExpired, user?.role as UserRole);
 
   return (
     <ThemeProvider theme={theme}>
@@ -81,6 +54,7 @@ const App = () => {
 
       <Router>
         <Routes>
+          {/* Login Route */}
           <Route
             path="/login"
             element={
@@ -93,78 +67,31 @@ const App = () => {
           />
 
           <Route
-            path="/"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user}>
-                  {isSessionExpired ? <Navigate to="/login" /> : getDashboard()}
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
+            path="/*"
+            element={user && session && !isSessionExpired && <PageNotFound />}
           />
 
-          <Route
-            path="/planning"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="ADMIN">
-                  <Planning />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
+          {/* Protected Routes */}
+          {routes.map((route: any) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={
+                <DashboardLayout>
+                  <ProtectedRoute
+                    user={user}
+                    requiredRole={route.requiredRole}
+                    allowedRoles={route.allowedRoles}
+                  >
+                    {route.element}
+                  </ProtectedRoute>
+                </DashboardLayout>
+              }
+            />
+          ))}
 
-          <Route
-            path="/register"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="ADMIN">
-                  <RegisterAccount />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
-
-          <Route
-            path="/my-ideas"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="STAFF">
-                  <MyIdeas />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path={`/idea-details/:ideaId`}
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user}>
-                  <IdeaDetails />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/category"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="QA_MANAGER">
-                  <CategoryPage />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/terms"
-            element={
-              <DashboardLayout>
-                <ProtectedRoute user={user} requiredRole="QA_MANAGER">
-                  <TermsForm />
-                </ProtectedRoute>
-              </DashboardLayout>
-            }
-          />
+          {/* 404 Route */}
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Router>
     </ThemeProvider>
