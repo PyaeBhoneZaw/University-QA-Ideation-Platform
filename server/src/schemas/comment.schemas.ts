@@ -28,3 +28,7 @@ export const getCommentsSchema = paginationSchema
   .transform(transformPaginationSchema);
 
 export type GetCommentsSchema = z.infer<typeof getCommentsSchema>;
+
+export const editCommentSchema = createCommentSchema.omit({ ideaId: true });
+
+export type EditCommentSchema = z.infer<typeof editCommentSchema>;

@@ -4,10 +4,14 @@ import { authorize } from '../middlewares/authorize.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   createCommentSchema,
+  editCommentSchema,
   getCommentsSchema,
 } from '../schemas/comment.schemas';
 import {
   createCommentHandler,
+  deleteCommentHandler,
+  editCommentHandler,
+  getCommentByIdHandler,
   getCommentsHandler,
 } from '../handlers/comment.handlers';
 
@@ -27,6 +31,28 @@ commentRoutes.get(
   authorize('comment:read'),
   validate('query', getCommentsSchema),
   getCommentsHandler,
+);
+
+commentRoutes.get(
+  '/:id',
+  authenticate,
+  authorize('comment:read'),
+  getCommentByIdHandler,
+);
+
+commentRoutes.put(
+  '/:id',
+  authenticate,
+  authorize('comment:update'),
+  validate('body', editCommentSchema),
+  editCommentHandler,
+);
+
+commentRoutes.delete(
+  '/:id',
+  authenticate,
+  authorize('comment:delete'),
+  deleteCommentHandler,
 );
 
 export default commentRoutes;
