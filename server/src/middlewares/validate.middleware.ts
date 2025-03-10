@@ -19,6 +19,7 @@ export const validate = (t: PayloadType, schema: ZodSchema) => {
       });
       return;
     }
+    req[t] = result.data;
     next();
   };
 };

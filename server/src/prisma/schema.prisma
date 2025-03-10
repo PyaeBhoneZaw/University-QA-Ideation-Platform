@@ -39,6 +39,7 @@ model User {
   createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
   ideas                     Idea[]
+  comments                  Comment[]
 
   @@map("users")
 }
@@ -77,6 +78,7 @@ model Idea {
   createdTime  DateTime       @default(now()) @map("Created_Time")
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
   categories   IdeaCategory[]
+  comments     Comment[]
 
   @@map("ideas")
 }
@@ -89,4 +91,17 @@ model IdeaCategory {
 
   @@id([ideaId, categoryId])
   @@map("idea_categories")
+}
+
+model Comment {
+  id          Int     @id @default(autoincrement())
+  ideaId      Int     @map("idea_id")
+  authorId    Int     @map("author_id")
+  content     String
+  isAnonymous Boolean @default(false) @map("is_anonymous")
+
+  idea   Idea @relation(fields: [ideaId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+
+  time DateTime @default(now())
 }
