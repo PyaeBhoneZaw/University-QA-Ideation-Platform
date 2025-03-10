@@ -4,7 +4,9 @@ import { Idea, DisplayIdea } from "../types/idea";
 type IdeaState = {
   //idea obj
   idea: Idea;
+  ideaLoading: boolean;
   setIdea: (updatedIdea: Partial<Idea>) => void;
+  setIdeaLoading: (loading: boolean) => void;
   updateIdea: (updatedIdea: Partial<Idea>) => void;
   clearIdea: () => void;
   //preivew idea list
@@ -30,6 +32,8 @@ export const useIdeaStore = create<IdeaState>((set) => ({
     submitLoading: false,
     isEditing: false,
   },
+  ideaLoading: false,
+  setIdeaLoading: (loading) => set({ ideaListLoading: loading }),
   setIdea: (updatedIdea) =>
     set((state) => ({
       idea: { ...state.idea, ...updatedIdea },

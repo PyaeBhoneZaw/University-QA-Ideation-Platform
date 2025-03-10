@@ -2,6 +2,8 @@ import {
   Box,
   Button,
   Card,
+  CardActionArea,
+  cardActionAreaClasses,
   Chip,
   Dialog,
   IconButton,
@@ -171,6 +173,7 @@ export const VoteIconBox = styled(Box)(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   gap: theme.spacing(0.5),
+  cursor: "pointer",
 }));
 
 export const CategoryChip = styled(Box)(({ theme }) => ({
@@ -211,3 +214,13 @@ export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
     },
   })
 );
+
+export const CustomCardActionArea = styled(CardActionArea)(({ theme }) => ({
+  [`&:hover .${cardActionAreaClasses.focusHighlight}`]: {
+    opacity: "0 !important",
+  },
+  [`&.${cardActionAreaClasses.focusVisible} .${cardActionAreaClasses.focusHighlight}`]:
+    {
+      opacity: "0 !important",
+    },
+}));
