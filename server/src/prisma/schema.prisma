@@ -40,6 +40,7 @@ model User {
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
   ideas                     Idea[]
   comments                  Comment[]
+  votes                     Vote[]
 
   @@map("users")
 }
@@ -79,6 +80,7 @@ model Idea {
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
   categories   IdeaCategory[]
   comments     Comment[]
+  votes        Vote[]
 
   @@map("ideas")
 }
@@ -104,4 +106,20 @@ model Comment {
   author User @relation(fields: [authorId], references: [id])
 
   time DateTime @default(now())
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+model Vote {
+  id     Int      @id @default(autoincrement())
+  ideaId Int      @map("idea_id")
+  userId Int      @map("user_id")
+  type   VoteType
+  time   DateTime @default(now())
+
+  idea Idea @relation(fields: [ideaId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 }
