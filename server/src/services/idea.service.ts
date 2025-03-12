@@ -18,6 +18,10 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       isAnonymous: data.isAnonymous,
       authorId: authorId,
       attachedFile: data.attachedFile,
+      views: 0, // Default views count as 0 when creating a new idea
+      comments: {
+        create: [], // Start with no comments for the new idea
+      },
       categories: {
         create: data.categoryIds.map((categoryId) => ({
           category: {
@@ -42,8 +46,11 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           category: true,
         },
       },
+      comments: true, // Include comments when returning the created idea
     },
   });
+
+  // If the idea has an associated department, send a notification email
   if (idea.author.departmentId) {
     await sendCreatedEmail({
       author: idea.author,
@@ -51,15 +58,17 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       departmentId: idea.author.departmentId,
     });
   }
+
   return idea;
 };
 
 export const getIdeas = async (query: GetIdeasSchema) => {
+  // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     take: query.limit,
     skip: query.offset,
     orderBy: {
-      createdTime: 'desc',
+      createdTime: 'desc', // Sorting ideas by creation time in descending order
     },
     include: {
       author: {
@@ -77,16 +86,25 @@ export const getIdeas = async (query: GetIdeasSchema) => {
           category: true,
         },
       },
+      comments: true, // Include comments with each idea
     },
   });
-  const countPromise = prisma.idea.count();
+
+  const countPromise = prisma.idea.count(); // Get the total count of ideas for pagination
+
   const [ideas, count] = await Promise.all([ideasPromise, countPromise]);
+
   return {
-    ideas,
+    ideas: ideas.map(idea => ({
+      ...idea,
+      commentCount: idea.comments.length, // Add a field to count comments per idea
+      views: idea.views, // Include views
+    })),
     totalCount: count,
-    nextPage: query.offset + query.limit < count ? query.page + 1 : null,
+    nextPage: query.offset + query.limit < count ? query.page + 1 : null, // Pagination logic
   };
 };
+
 
 export const deleteIdea = async (id: number, currentUserId: number) => {
   const idea = await prisma.idea.findUnique({
@@ -135,11 +153,12 @@ export const updateIdea = async (
       description: data.description,
       isAnonymous: data.isAnonymous,
       attachedFile: data.attachedFile,
+      views: idea.views, // Maintain the current views count (views are not typically updated in an idea update)
       categories: {
-        deleteMany: {},
+        deleteMany: {}, // Remove previous categories
         create: data.categoryIds.map((categoryId) => ({
           category: {
-            connect: { id: categoryId },
+            connect: { id: categoryId }, // Reassign the categories based on the new data
           },
         })),
       },
@@ -160,12 +179,15 @@ export const updateIdea = async (
           category: true,
         },
       },
+      comments: true, // Keep the comments intact
     },
   });
+
   return updatedIdea;
 };
 
 export const getIdeaById = async (id: number) => {
+  // Fetch the idea by its ID
   const idea = await prisma.idea.findUnique({
     where: { id },
     include: {
@@ -184,13 +206,198 @@ export const getIdeaById = async (id: number) => {
           category: true,
         },
       },
+      comments:true
     },
   });
+
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
+
+  // Increment the view count by 1
+  await prisma.idea.update({
+    where: { id },
+    data: {
+      views: idea.views + 1, // Increase the current view count by 1
+    },
+  });
+
+  // Return the updated idea
   return idea;
 };
+
+
+// 1. Get Ideas posted anonymously
+export const getAnonymousIdeas = async () => {
+  return await prisma.idea.findMany({
+    where: {
+      isAnonymous: true,
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+
+    },
+  });
+};
+
+// 2. Get Ideas with no comments
+export const getIdeasWithNoComments = async () => {
+  return await prisma.idea.findMany({
+    where: {
+      comments: {
+        none:{}, // Prisma way to check if the related comments are empty
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+    },
+  });
+};
+
+
+// 3. Get Ideas with the most comments
+export const getIdeasWithMostComments = async () => {
+  return await prisma.idea.findMany({
+    orderBy: {
+      comments: {
+        _count: 'desc', // Sort by comment count
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+    },
+  });
+};
+
+// 4. Get Ideas by Department ID
+export const getIdeasByDepartment = async (departmentId: number) => {
+  return await prisma.idea.findMany({
+    where: {
+      author: {
+        departmentId: departmentId, // Filter by departmentId
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+    },
+  });
+};
+
+// 5. Get Most Popular Ideas (Based on views)
+export const getMostPopularIdeas = async () => {
+  return await prisma.idea.findMany({
+    orderBy: {
+      views: 'desc', // Most views first
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+    },
+  });
+};
+
+// 6. Get Most Viewed Ideas
+export const getMostViewedIdeas = async () => {
+  return await prisma.idea.findMany({
+    orderBy: {
+      views: 'desc', // Sort by views
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments:true
+    },
+  });
+};
+
+
 
 type SendCreatedEmailArg = {
   author: {

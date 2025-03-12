@@ -39,6 +39,8 @@ model User {
   createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
   ideas                     Idea[]
+  comments                  Comment[]            @relation("UserComments")  // Add this line
+
 
   @@map("users")
 }
@@ -76,6 +78,8 @@ model Idea {
   attachedFile String?        @map("attached_file")
   createdTime  DateTime       @default(now()) @map("Created_Time")
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
+  views        Int            @default(0)  // New field for counting views
+  comments     Comment[]      @relation("IdeaComments")  // Add relation if not existing
   categories   IdeaCategory[]
 
   @@map("ideas")
@@ -90,3 +94,18 @@ model IdeaCategory {
   @@id([ideaId, categoryId])
   @@map("idea_categories")
 }
+
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ideaId    Int
+  userId    Int
+  idea      Idea     @relation("IdeaComments", fields: [ideaId], references: [id])
+  user      User     @relation("UserComments", fields: [userId], references: [id])
+
+  @@map("comments")
+}
+

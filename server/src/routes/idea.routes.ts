@@ -13,6 +13,12 @@ import {
   updateIdeaHandler,
   getIdeaByIdHandler,
   uploadFileHandler,
+  getAnonymousIdeasHandler,
+  getIdeasWithNoCommentsHandler,
+  getIdeasWithMostCommentsHandler,
+  getIdeasByDepartmentHandler,
+  getMostPopularIdeasHandler,
+  getMostViewedIdeasHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
@@ -31,12 +37,6 @@ ideaRoutes.get(
   getIdeasHandler,
 );
 
-ideaRoutes.get(
-  '/:id',
-  authenticate,
-  authorize('idea:read'),
-  getIdeaByIdHandler,
-);
 
 // Only Staff can create, update, delete ideas
 ideaRoutes.post(
@@ -62,6 +62,63 @@ ideaRoutes.delete(
   authenticate,
   authorize('idea:delete'),
   deleteIdeaHandler,
+);
+
+// Additional routes for new features
+
+// Get ideas posted anonymously
+ideaRoutes.get(
+  '/anonymous',
+  authenticate,
+  authorize('idea:read'),
+  getAnonymousIdeasHandler,
+);
+
+// Get ideas with no comments
+ideaRoutes.get(
+  '/no-comments',
+  authenticate,
+  authorize('idea:read'),
+  getIdeasWithNoCommentsHandler,
+);
+
+// Get ideas with the most comments
+ideaRoutes.get(
+  '/most-comments',
+  authenticate,
+  authorize('idea:read'),
+  getIdeasWithMostCommentsHandler,
+);
+
+// Get ideas by department ID
+ideaRoutes.get(
+  '/by-department',
+  authenticate,
+  authorize('idea:read'),
+  getIdeasByDepartmentHandler,
+);
+
+// Get most popular ideas based on views
+ideaRoutes.get(
+  '/most-popular',
+  authenticate,
+  authorize('idea:read'),
+  getMostPopularIdeasHandler,
+);
+
+// Get the most viewed ideas
+ideaRoutes.get(
+  '/most-viewed',
+  authenticate,
+  authorize('idea:read'),
+  getMostViewedIdeasHandler,
+);
+
+ideaRoutes.get(
+  '/:id',
+  authenticate,
+  authorize('idea:read'),
+  getIdeaByIdHandler,
 );
 
 export default ideaRoutes;
