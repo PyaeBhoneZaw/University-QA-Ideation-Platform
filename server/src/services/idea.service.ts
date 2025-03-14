@@ -36,6 +36,7 @@ const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
     votes: {
       select: {
         type: true,
+        userId: true,
       },
     },
   },
@@ -100,7 +101,7 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   return idea;
 };
 
-export const getIdeas = async (query: GetIdeasSchema) => {
+export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     take: query.limit,
@@ -117,7 +118,7 @@ export const getIdeas = async (query: GetIdeasSchema) => {
     countPromise,
   ]);
 
-  const ideas = ideasWithVotes.map(mapIdea);
+  const ideas = ideasWithVotes.map((i) => mapIdea({ ...i, userId }));
 
   return {
     ideas,
@@ -211,7 +212,7 @@ export const updateIdea = async (
   return updatedIdea;
 };
 
-export const getIdeaById = async (id: number) => {
+export const getIdeaById = async (id: number, userId: number) => {
   // Fetch the idea by its ID
   const idea = await prisma.idea.findUnique({
     where: { id },
@@ -231,7 +232,7 @@ export const getIdeaById = async (id: number) => {
   });
 
   // Return the updated idea
-  return mapIdea(idea);
+  return mapIdea({ ...idea, userId });
 };
 
 // 1. Get Ideas posted anonymously
@@ -514,15 +515,18 @@ async function sendCreatedEmail({
   }
 }
 
-function mapIdea(payload: DbIdea) {
+function mapIdea(payload: DbIdea & { userId?: number }) {
   const upvotes = payload.votes.filter((vote) => vote.type === 'UP').length;
   const downvotes = payload.votes.filter((vote) => vote.type === 'DOWN').length;
 
   const { votes, _count: _, ...ideaWithoutVotes } = payload;
+  const userVote =
+    payload.votes.find((vote) => vote.userId === payload.userId) || null;
   return {
     ...ideaWithoutVotes,
     upCount: upvotes,
     downCount: downvotes,
     commentCount: payload._count.comments,
+    userVote: userVote,
   };
 }

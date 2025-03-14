@@ -35,22 +35,22 @@ export const createIdeaHandler = handler(async (req, res) => {
   });
 });
 
-
 export const getIdeasHandler = handler(async (req, res) => {
   const query = getIdeasSchema.parse({
     page: req.query.page ? parseInt(req.query.page as string) : 1,
     limit: req.query.limit ? parseInt(req.query.limit as string) : 20,
-    isAnonymous: req.query.isAnonymous ? req.query.isAnonymous === 'true' : undefined,
-    noComments: req.query.noComments ? req.query.noComments === 'true' : undefined,
+    isAnonymous:
+      req.query.isAnonymous ? req.query.isAnonymous === 'true' : undefined,
+    noComments:
+      req.query.noComments ? req.query.noComments === 'true' : undefined,
   });
 
-  const result = await getIdeas(query);
+  const result = await getIdeas(query, req.user.id);
   res.json({
     success: true,
     result,
   });
 });
-
 
 export const deleteIdeaHandler = handler(async (req, res) => {
   const { id } = req.params;
@@ -76,7 +76,7 @@ export const updateIdeaHandler = handler(async (req, res) => {
 
 export const getIdeaByIdHandler = handler(async (req, res) => {
   const { id } = req.params;
-  const result = await getIdeaById(Number(id));
+  const result = await getIdeaById(Number(id), req.user.id);
   res.json({
     success: true,
     result,
@@ -84,7 +84,7 @@ export const getIdeaByIdHandler = handler(async (req, res) => {
 });
 
 // Handler to get anonymous ideas
-export const  getAnonymousIdeasHandler = handler(async (req, res) => {
+export const getAnonymousIdeasHandler = handler(async (req, res) => {
   const result = await getAnonymousIdeas();
   res.json({
     success: true,
@@ -190,7 +190,6 @@ export const uploadFileHandler = handler(async (req, res) => {
     });
   }
 });
-
 
 //get idea by category
 export const getIdeasByCategoryHandler = handler(async (req, res) => {

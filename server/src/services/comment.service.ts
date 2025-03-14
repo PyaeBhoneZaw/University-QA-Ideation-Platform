@@ -34,7 +34,11 @@ export const createComment = async (
     },
     include: {
       idea: true,
-      author: true,
+      author: {
+        omit: {
+          password: true,
+        },
+      },
     },
   });
   logger.info({ comment }, 'Comment created');
@@ -52,7 +56,11 @@ export const getComments = async (query: GetCommentsSchema) => {
     skip: query.offset,
     where,
     include: {
-      author: true,
+      author: {
+        omit: {
+          password: true,
+        },
+      },
     },
   });
   const countPromise = prisma.comment.count({ where });
@@ -97,7 +105,11 @@ export const editComment = async (id: number, data: EditCommentSchema) => {
       isAnonymous: data.anonymous,
     },
     include: {
-      author: true,
+      author: {
+        omit: {
+          password: true,
+        },
+      },
     },
   });
   logger.info({ comment: updatedComment }, 'Comment updated');
@@ -125,7 +137,11 @@ export const deleteComment = async (id: number) => {
 function mapComment(
   comment: Prisma.CommentGetPayload<{
     include: {
-      author: true;
+      author: {
+        omit: {
+          password: true;
+        };
+      };
     };
   }>,
 ) {
