@@ -22,6 +22,12 @@ import {
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
+import {
+  getVoteCountByIdeaIdHandler,
+  getVotesByIdeaIdHandler,
+  thumbsDownHandler,
+  thumbsUpHandler,
+} from '../handlers/vote.handlers';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -37,6 +43,10 @@ ideaRoutes.get(
   getIdeasHandler,
 );
 
+
+ideaRoutes.get('/:id/vote', authenticate, getVotesByIdeaIdHandler);
+
+ideaRoutes.get('/:id/vote/count', authenticate, getVoteCountByIdeaIdHandler);
 
 // Only Staff can create, update, delete ideas
 ideaRoutes.post(
@@ -119,6 +129,20 @@ ideaRoutes.get(
   authenticate,
   authorize('idea:read'),
   getIdeaByIdHandler,
+);
+
+ideaRoutes.post(
+  '/:id/vote/up',
+  authenticate,
+  authorize('vote:create'),
+  thumbsUpHandler,
+);
+
+ideaRoutes.post(
+  '/:id/vote/down',
+  authenticate,
+  authorize('vote:create'),
+  thumbsDownHandler,
 );
 
 export default ideaRoutes;

@@ -39,8 +39,13 @@ model User {
   createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
   ideas                     Idea[]
+<<<<<<< HEAD
   comments                  Comment[]            @relation("UserComments")  // Add this line
 
+=======
+  comments                  Comment[]
+  votes                     Vote[]
+>>>>>>> e0ee8852cebd0129255e827226473a5fe145a012
 
   @@map("users")
 }
@@ -81,6 +86,8 @@ model Idea {
   views        Int            @default(0)  // New field for counting views
   comments     Comment[]      @relation("IdeaComments")  // Add relation if not existing
   categories   IdeaCategory[]
+  comments     Comment[]
+  votes        Vote[]
 
   @@map("ideas")
 }
@@ -95,6 +102,7 @@ model IdeaCategory {
   @@map("idea_categories")
 }
 
+<<<<<<< HEAD
 
 model Comment {
   id        Int      @id @default(autoincrement())
@@ -109,3 +117,33 @@ model Comment {
   @@map("comments")
 }
 
+=======
+model Comment {
+  id          Int     @id @default(autoincrement())
+  ideaId      Int     @map("idea_id")
+  authorId    Int     @map("author_id")
+  content     String
+  isAnonymous Boolean @default(false) @map("is_anonymous")
+
+  idea   Idea @relation(fields: [ideaId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+
+  time DateTime @default(now())
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+model Vote {
+  id     Int      @id @default(autoincrement())
+  ideaId Int      @map("idea_id")
+  userId Int      @map("user_id")
+  type   VoteType
+  time   DateTime @default(now())
+
+  idea Idea @relation(fields: [ideaId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+}
+>>>>>>> e0ee8852cebd0129255e827226473a5fe145a012
