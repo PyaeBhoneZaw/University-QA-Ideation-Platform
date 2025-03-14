@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { ROLES } from '../constants/role.constants';
 import { IdeaNotFoundError } from '../errors/idea.errors';
 import prisma from '../prisma';
@@ -9,6 +10,38 @@ import {
 import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
+
+const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
+  include: {
+    author: {
+      select: {
+        id: true,
+        email: true,
+        fullname: true,
+        role: true,
+        phone: true,
+        departmentId: true,
+      },
+    },
+    categories: {
+      include: {
+        category: true,
+      },
+    },
+    _count: {
+      select: {
+        comments: true,
+      },
+    },
+    votes: {
+      select: {
+        type: true,
+      },
+    },
+  },
+});
+
+type DbIdea = Prisma.IdeaGetPayload<typeof ideaValidator>;
 
 export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   const idea = await prisma.idea.create({
@@ -46,7 +79,12 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           category: true,
         },
       },
-      comments: true, // Include comments when returning the created idea
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
 
@@ -86,16 +124,19 @@ export const getIdeas = async (query: GetIdeasSchema) => {
           category: true,
         },
       },
-      comments: true, // Include comments with each idea
     },
   });
 
-  const countPromise = prisma.idea.count(); // Get the total count of ideas for pagination
+  const countPromise = prisma.idea.count();
+  const [ideasWithVotes, count] = await Promise.all([
+    ideasPromise,
+    countPromise,
+  ]);
 
-  const [ideas, count] = await Promise.all([ideasPromise, countPromise]);
+  const ideas = ideasWithVotes.map(mapIdea);
 
   return {
-    ideas: ideas.map(idea => ({
+    ideas: ideas.map((idea) => ({
       ...idea,
       commentCount: idea.comments.length, // Add a field to count comments per idea
       views: idea.views, // Include views
@@ -104,7 +145,6 @@ export const getIdeas = async (query: GetIdeasSchema) => {
     nextPage: query.offset + query.limit < count ? query.page + 1 : null, // Pagination logic
   };
 };
-
 
 export const deleteIdea = async (id: number, currentUserId: number) => {
   const idea = await prisma.idea.findUnique({
@@ -179,7 +219,12 @@ export const updateIdea = async (
           category: true,
         },
       },
-      comments: true, // Keep the comments intact
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
 
@@ -206,7 +251,6 @@ export const getIdeaById = async (id: number) => {
           category: true,
         },
       },
-      comments:true
     },
   });
 
@@ -223,9 +267,8 @@ export const getIdeaById = async (id: number) => {
   });
 
   // Return the updated idea
-  return idea;
+  return mapIdea(idea);
 };
-
 
 // 1. Get Ideas posted anonymously
 export const getAnonymousIdeas = async () => {
@@ -249,8 +292,7 @@ export const getAnonymousIdeas = async () => {
           category: true,
         },
       },
-      comments:true
-
+      comments: true,
     },
   });
 };
@@ -260,7 +302,7 @@ export const getIdeasWithNoComments = async () => {
   return await prisma.idea.findMany({
     where: {
       comments: {
-        none:{}, // Prisma way to check if the related comments are empty
+        none: {}, // Prisma way to check if the related comments are empty
       },
     },
     include: {
@@ -279,11 +321,10 @@ export const getIdeasWithNoComments = async () => {
           category: true,
         },
       },
-      comments:true
+      comments: true,
     },
   });
 };
-
 
 // 3. Get Ideas with the most comments
 export const getIdeasWithMostComments = async () => {
@@ -309,7 +350,7 @@ export const getIdeasWithMostComments = async () => {
           category: true,
         },
       },
-      comments:true
+      comments: true,
     },
   });
 };
@@ -338,7 +379,7 @@ export const getIdeasByDepartment = async (departmentId: number) => {
           category: true,
         },
       },
-      comments:true
+      comments: true,
     },
   });
 };
@@ -347,7 +388,6 @@ export const getIdeasByDepartment = async (departmentId: number) => {
 export const getMostPopularIdeas = async () => {
   // Fetch all ideas with their votes
   const ideas = await prisma.idea.findMany({
-    
     include: {
       author: {
         select: {
@@ -379,7 +419,9 @@ export const getMostPopularIdeas = async () => {
   });
 
   // Sort ideas by total votes (descending order)
-  const sortedIdeas = ideasWithVotes.sort((a, b) => b.totalVotes - a.totalVotes);
+  const sortedIdeas = ideasWithVotes.sort(
+    (a, b) => b.totalVotes - a.totalVotes,
+  );
 
   return sortedIdeas;
 };
@@ -406,7 +448,7 @@ export const getMostViewedIdeas = async () => {
           category: true,
         },
       },
-      comments:true
+      comments: true,
     },
   });
 };
@@ -506,4 +548,17 @@ async function sendCreatedEmail({
       'There was an error while sending email to QA Coordinator',
     );
   }
+}
+
+function mapIdea(payload: DbIdea) {
+  const upvotes = payload.votes.filter((vote) => vote.type === 'UP').length;
+  const downvotes = payload.votes.filter((vote) => vote.type === 'DOWN').length;
+
+  const { votes, _count: _, ...ideaWithoutVotes } = payload;
+  return {
+    ...ideaWithoutVotes,
+    upCount: upvotes,
+    downCount: downvotes,
+    commentCount: payload._count.comments,
+  };
 }
