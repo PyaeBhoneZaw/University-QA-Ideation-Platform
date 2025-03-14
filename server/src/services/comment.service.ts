@@ -8,6 +8,7 @@ import {
 } from '../schemas/comment.schemas';
 import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
+import { EmailOptions, emailService } from './email.service';
 
 const logger = pinoLogger.child({ context: 'comment-service' });
 
@@ -37,6 +38,7 @@ export const createComment = async (
     },
   });
   logger.info({ comment }, 'Comment created');
+  sendEmailToIdeaAuthorWhenCommented({ commentId: comment.id });
   return mapComment(comment);
 };
 
@@ -131,4 +133,53 @@ function mapComment(
     ...comment,
     author: comment.isAnonymous ? null : comment.author,
   };
+}
+
+type SendEmailToIdeaAuthorWhenCommentedArg = {
+  commentId: number;
+};
+
+async function sendEmailToIdeaAuthorWhenCommented({
+  commentId,
+}: SendEmailToIdeaAuthorWhenCommentedArg) {
+  const logger = pinoLogger.child({
+    context: 'send-email-to-idea-author-when-commented',
+  });
+  try {
+    const comment = await prisma.comment.findUnique({
+      where: {
+        id: commentId,
+      },
+      include: {
+        idea: {
+          include: {
+            author: {
+              select: {
+                fullname: true,
+                email: true,
+              },
+            },
+          },
+        },
+        author: {
+          select: {
+            id: true,
+            email: true,
+            fullname: true,
+          },
+        },
+      },
+    });
+    if (comment) {
+      const emailOptions: EmailOptions = {
+        to: comment.idea.author.email,
+        subject: 'New comment on your idea',
+        from: 'no-reply@ewsd.com',
+        text: `Hi ${comment.idea.author.fullname},\n\n${comment.author.fullname} commented on your idea "${comment.idea.title}".\n\nComment: ${comment.content}\n\nThanks,\nEWSD Team`,
+      };
+      await emailService.sendEmail(emailOptions);
+    }
+  } catch (error) {
+    logger.error({ error }, 'Failed to send email to idea author');
+  }
 }
