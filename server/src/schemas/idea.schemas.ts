@@ -14,6 +14,7 @@ export const createIdeaSchema = z.object({
   attachedFile: z.string().optional(),
 });
 
+
 export type CreateIdeaSchema = z.infer<typeof createIdeaSchema>;
 
 export const getIdeasSchema = paginationSchema.transform(
@@ -25,3 +26,4 @@ export type GetIdeasSchema = z.infer<typeof getIdeasSchema>;
 export const updateIdeaSchema = createIdeaSchema;
 
 export type UpdateIdeaSchema = z.infer<typeof updateIdeaSchema>; 
+

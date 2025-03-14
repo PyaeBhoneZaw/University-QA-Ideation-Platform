@@ -17,6 +17,7 @@ import {
   getIdeasByDepartment,
   getMostPopularIdeas,
   getMostViewedIdeas,
+  getIdeasByCategory,
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
@@ -33,6 +34,7 @@ export const createIdeaHandler = handler(async (req, res) => {
     result,
   });
 });
+
 
 export const getIdeasHandler = handler(async (req, res) => {
   const query = getIdeasSchema.parse({
@@ -187,4 +189,16 @@ export const uploadFileHandler = handler(async (req, res) => {
       message: (error as Error).message,
     });
   }
+});
+
+
+//get idea by category
+export const getIdeasByCategoryHandler = handler(async (req, res) => {
+  const { categoryId } = req.params;
+  const result = await getIdeasByCategory(Number(categoryId));
+
+  res.json({
+    success: true,
+    result: result || [], // Ensure result is always an array
+  });
 });

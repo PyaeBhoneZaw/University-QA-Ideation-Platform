@@ -11,6 +11,7 @@ export type Resource =
   | 'comment'
   | 'vote'
   | 'category'
+  | 'academicYear'
   | 'all';
 
 export type Permission = `${Resource}:${Action}`;
@@ -23,7 +24,8 @@ export const rules: Record<Role, Permission[]> = {
     'category:delete',
     'idea:read',
   ],
-  ADMIN: ['idea:read', 'category:read', 'staff:*'],
+  ADMIN: ['idea:read', 'category:read', 'staff:*','academicYear:create', 'academicYear:read',
+    'academicYear:update',],
   STAFF: [
     'idea:create',
     'idea:read',
@@ -31,8 +33,9 @@ export const rules: Record<Role, Permission[]> = {
     'category:read',
     'vote:*',
     'comment:*',
+    'academicYear:read'
   ],
-  QA_COOR: ['staff:read', 'idea:read', 'idea:delete', 'category:read'],
+  QA_COOR: ['staff:read', 'idea:read', 'idea:delete', 'category:read','academicYear:read',],
 };
 
 export function can(

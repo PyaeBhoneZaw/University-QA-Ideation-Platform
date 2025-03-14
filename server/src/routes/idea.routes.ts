@@ -19,6 +19,7 @@ import {
   getIdeasByDepartmentHandler,
   getMostPopularIdeasHandler,
   getMostViewedIdeasHandler,
+  getIdeasByCategoryHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
@@ -28,6 +29,8 @@ import {
   thumbsDownHandler,
   thumbsUpHandler,
 } from '../handlers/vote.handlers';
+
+
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -108,7 +111,7 @@ ideaRoutes.get(
   getIdeasByDepartmentHandler,
 );
 
-// Get most popular ideas based on views
+// Get most popular ideas based on votes
 ideaRoutes.get(
   '/most-popular',
   authenticate,
@@ -143,6 +146,14 @@ ideaRoutes.post(
   authenticate,
   authorize('vote:create'),
   thumbsDownHandler,
+);
+
+// get ideas by category
+ideaRoutes.get(
+  '/by-category/:categoryId',
+  authenticate,
+  authorize('idea:read'),
+  getIdeasByCategoryHandler,
 );
 
 export default ideaRoutes;

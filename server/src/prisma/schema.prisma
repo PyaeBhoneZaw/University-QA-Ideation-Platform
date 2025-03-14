@@ -38,14 +38,10 @@ model User {
   department                Department?          @relation(fields: [departmentId], references: [id])
   createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
+  views                     Int                  @default(0)
   ideas                     Idea[]
-<<<<<<< HEAD
-  comments                  Comment[]            @relation("UserComments")  // Add this line
-
-=======
   comments                  Comment[]
   votes                     Vote[]
->>>>>>> e0ee8852cebd0129255e827226473a5fe145a012
 
   @@map("users")
 }
@@ -63,6 +59,7 @@ model TermsAndConditions {
 
   @@map("terms_and_conditions")
 }
+
 
 model Category {
   id        Int            @id @default(autoincrement())
@@ -84,7 +81,6 @@ model Idea {
   createdTime  DateTime       @default(now()) @map("Created_Time")
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
   views        Int            @default(0)  // New field for counting views
-  comments     Comment[]      @relation("IdeaComments")  // Add relation if not existing
   categories   IdeaCategory[]
   comments     Comment[]
   votes        Vote[]
@@ -102,22 +98,18 @@ model IdeaCategory {
   @@map("idea_categories")
 }
 
-<<<<<<< HEAD
+model AcademicYear {
+  id           Int      @id @default(autoincrement()) @map("Id")
+  academicYear  String   @unique @map("ACYear")
+  startDate    DateTime @map("Start_Date") @db.Timestamp(6)
+  closureDate  DateTime @map("Closure_Date") @db.Timestamp(6)
+  finalDate    DateTime @map("Final_Date") @db.Timestamp(6)
 
-model Comment {
-  id        Int      @id @default(autoincrement())
-  content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ideaId    Int
-  userId    Int
-  idea      Idea     @relation("IdeaComments", fields: [ideaId], references: [id])
-  user      User     @relation("UserComments", fields: [userId], references: [id])
-
-  @@map("comments")
+  @@map("acadmic_years") 
 }
 
-=======
+
+
 model Comment {
   id          Int     @id @default(autoincrement())
   ideaId      Int     @map("idea_id")
@@ -136,6 +128,7 @@ enum VoteType {
   DOWN
 }
 
+
 model Vote {
   id     Int      @id @default(autoincrement())
   ideaId Int      @map("idea_id")
@@ -146,4 +139,3 @@ model Vote {
   idea Idea @relation(fields: [ideaId], references: [id])
   user User @relation(fields: [userId], references: [id])
 }
->>>>>>> e0ee8852cebd0129255e827226473a5fe145a012

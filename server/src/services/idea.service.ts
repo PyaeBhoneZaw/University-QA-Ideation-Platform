@@ -343,12 +343,11 @@ export const getIdeasByDepartment = async (departmentId: number) => {
   });
 };
 
-// 5. Get Most Popular Ideas (Based on views)
+// 5. Get Most Popular Ideas (Based on votes)
 export const getMostPopularIdeas = async () => {
-  return await prisma.idea.findMany({
-    orderBy: {
-      views: 'desc', // Most views first
-    },
+  // Fetch all ideas with their votes
+  const ideas = await prisma.idea.findMany({
+    
     include: {
       author: {
         select: {
@@ -365,9 +364,24 @@ export const getMostPopularIdeas = async () => {
           category: true,
         },
       },
-      comments:true
+      comments: true,
+      votes: true, // Include votes
     },
   });
+
+  // Calculate total votes for each idea
+  const ideasWithVotes = ideas.map((idea) => {
+    const totalVotes = idea.votes.length;
+    return {
+      ...idea,
+      totalVotes,
+    };
+  });
+
+  // Sort ideas by total votes (descending order)
+  const sortedIdeas = ideasWithVotes.sort((a, b) => b.totalVotes - a.totalVotes);
+
+  return sortedIdeas;
 };
 
 // 6. Get Most Viewed Ideas
@@ -397,7 +411,45 @@ export const getMostViewedIdeas = async () => {
   });
 };
 
+export const getIdeasByCategory = async (categoryId: number) => {
+  // Fetch ideas for the specified category
+  const ideas = await prisma.idea.findMany({
+    where: {
+      categories: {
+        some: {
+          categoryId: categoryId, // Filter by categoryId
+        },
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+      votes: true,
+    },
+  });
 
+  // Add totalVotes to each idea (safe even if votes is undefined)
+  const ideasWithVotes = ideas.map((idea) => ({
+    ...idea,
+    totalVotes: idea.votes?.length || 0,
+  }));
+
+  return ideasWithVotes; // Return the array (even if empty)
+};
 
 type SendCreatedEmailArg = {
   author: {
