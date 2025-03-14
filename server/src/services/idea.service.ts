@@ -108,23 +108,7 @@ export const getIdeas = async (query: GetIdeasSchema) => {
     orderBy: {
       createdTime: 'desc', // Sorting ideas by creation time in descending order
     },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullname: true,
-          role: true,
-          phone: true,
-          departmentId: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    ...ideaValidator,
   });
 
   const countPromise = prisma.idea.count();
@@ -136,11 +120,7 @@ export const getIdeas = async (query: GetIdeasSchema) => {
   const ideas = ideasWithVotes.map(mapIdea);
 
   return {
-    ideas: ideas.map((idea) => ({
-      ...idea,
-      commentCount: idea.comments.length, // Add a field to count comments per idea
-      views: idea.views, // Include views
-    })),
+    ideas,
     totalCount: count,
     nextPage: query.offset + query.limit < count ? query.page + 1 : null, // Pagination logic
   };
@@ -235,23 +215,7 @@ export const getIdeaById = async (id: number) => {
   // Fetch the idea by its ID
   const idea = await prisma.idea.findUnique({
     where: { id },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullname: true,
-          role: true,
-          phone: true,
-          departmentId: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    ...ideaValidator,
   });
 
   if (!idea) {
