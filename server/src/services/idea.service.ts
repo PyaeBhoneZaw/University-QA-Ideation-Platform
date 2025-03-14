@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { ROLES } from '../constants/role.constants';
 import { IdeaNotFoundError } from '../errors/idea.errors';
 import prisma from '../prisma';
@@ -9,6 +10,38 @@ import {
 import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
+
+const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
+  include: {
+    author: {
+      select: {
+        id: true,
+        email: true,
+        fullname: true,
+        role: true,
+        phone: true,
+        departmentId: true,
+      },
+    },
+    categories: {
+      include: {
+        category: true,
+      },
+    },
+    _count: {
+      select: {
+        comments: true,
+      },
+    },
+    votes: {
+      select: {
+        type: true,
+      },
+    },
+  },
+});
+
+type DbIdea = Prisma.IdeaGetPayload<typeof ideaValidator>;
 
 export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   const idea = await prisma.idea.create({
@@ -42,6 +75,12 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           category: true,
         },
       },
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
   if (idea.author.departmentId) {
@@ -61,26 +100,17 @@ export const getIdeas = async (query: GetIdeasSchema) => {
     orderBy: {
       createdTime: 'desc',
     },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullname: true,
-          role: true,
-          phone: true,
-          departmentId: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    ...ideaValidator,
   });
+
   const countPromise = prisma.idea.count();
-  const [ideas, count] = await Promise.all([ideasPromise, countPromise]);
+  const [ideasWithVotes, count] = await Promise.all([
+    ideasPromise,
+    countPromise,
+  ]);
+
+  const ideas = ideasWithVotes.map(mapIdea);
+
   return {
     ideas,
     totalCount: count,
@@ -160,6 +190,12 @@ export const updateIdea = async (
           category: true,
         },
       },
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
   return updatedIdea;
@@ -168,28 +204,12 @@ export const updateIdea = async (
 export const getIdeaById = async (id: number) => {
   const idea = await prisma.idea.findUnique({
     where: { id },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullname: true,
-          role: true,
-          phone: true,
-          departmentId: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    ...ideaValidator,
   });
   if (!idea) {
     throw new IdeaNotFoundError(id);
   }
-  return idea;
+  return mapIdea(idea);
 };
 
 type SendCreatedEmailArg = {
@@ -247,4 +267,17 @@ async function sendCreatedEmail({
       'There was an error while sending email to QA Coordinator',
     );
   }
+}
+
+function mapIdea(payload: DbIdea) {
+  const upvotes = payload.votes.filter((vote) => vote.type === 'UP').length;
+  const downvotes = payload.votes.filter((vote) => vote.type === 'DOWN').length;
+
+  const { votes, _count: _, ...ideaWithoutVotes } = payload;
+  return {
+    ...ideaWithoutVotes,
+    upCount: upvotes,
+    downCount: downvotes,
+    commentCount: payload._count.comments,
+  };
 }
