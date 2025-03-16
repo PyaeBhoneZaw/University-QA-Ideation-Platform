@@ -5,7 +5,7 @@ type CategoryState = {
   // Single category obj
   category: Category | null;
   categoryLoading: boolean;
-  setCategory: (updatedIdea: Partial<Category>) => void;
+  setCategory: (updatedCat: Partial<Category>) => void;
   setCategoryLoading: (loading: boolean) => void;
   clearCategory: () => void;
 

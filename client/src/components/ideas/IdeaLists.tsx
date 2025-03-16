@@ -26,11 +26,7 @@ const IdeaLists = () => {
       {!ideaListLoading && idealist && idealist.length > 0 ? (
         <>
           {slicedIdeas.map((idea) => (
-            <IdeaCard
-              key={idea.id}
-              idea={idea}
-              currentUserId={Number(user?.id || 0)}
-            />
+            <IdeaCard key={idea.id} idea={idea} currentUserId={user?.id} />
           ))}
           <Stack spacing={4} alignItems="center" sx={{ mt: 3 }}>
             <Pagination

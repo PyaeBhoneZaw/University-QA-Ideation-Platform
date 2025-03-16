@@ -37,3 +37,50 @@ export const viewNumberFormatter = (num: number): string => {
   }
   return num.toString();
 };
+
+export const formatFileName = (url: string): string => {
+  // Extract filename from URL
+  const maxLength: number = 30;
+  const fileNameWithExt = url.split("/").pop() || "";
+  const lastDotIndex = fileNameWithExt.lastIndexOf(".");
+
+  if (lastDotIndex === -1) return fileNameWithExt; // No extension found
+
+  const fileName = fileNameWithExt.substring(0, lastDotIndex);
+  const fileExt = fileNameWithExt.substring(lastDotIndex);
+
+  // Trim filename if necessary
+  const trimmedFileName =
+    fileName.length > maxLength
+      ? fileName.substring(0, maxLength) + "..."
+      : fileName;
+
+  return trimmedFileName + fileExt;
+};
+
+export const formatElapsedTime = (isoTimestamp: string): string => {
+  const commentTime = new Date(isoTimestamp);
+  const now = new Date();
+
+  const diffInMs = now.getTime() - commentTime.getTime();
+  const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+  if (diffInHours < 1) {
+    return "Just now";
+  } else if (diffInHours < 24) {
+    return `${diffInHours}hr${diffInHours !== 1 ? "s" : ""}`;
+  } else if (diffInDays < 2) {
+    return "1d";
+  } else if (diffInDays < 7) {
+    return `${diffInDays}d`;
+  } else if (diffInDays < 14) {
+    return "a week ago";
+  } else {
+    return commentTime.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
+};

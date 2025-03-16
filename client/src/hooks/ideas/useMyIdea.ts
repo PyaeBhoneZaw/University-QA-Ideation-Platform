@@ -10,7 +10,7 @@ import { DisplayIdea } from "../../types/idea";
 import { useIdeas } from "./useIdeas";
 
 export const useMyIdea = () => {
-  const { idea, setIdea, clearIdea, idealist, setIdeasList } = useIdeaStore();
+  const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
   const { user } = useAuthStore();
 
   const [myIdeas, setMyIdeas] = React.useState<DisplayIdea[]>([]);

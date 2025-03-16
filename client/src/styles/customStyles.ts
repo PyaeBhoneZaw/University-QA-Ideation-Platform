@@ -1,13 +1,10 @@
 import {
   Box,
-  Button,
   Card,
   CardActionArea,
   cardActionAreaClasses,
-  Chip,
   Dialog,
   IconButton,
-  Link,
   List,
   ListItemButton,
   OutlinedInput,
@@ -21,19 +18,19 @@ interface ActionIconBtnProps {
   isEdit?: boolean;
 }
 
-export const Container = styled(Box)(({ theme }) => ({
+export const Container = styled(Box)({
   padding: "2.5rem",
-}));
+});
 
-export const NavItem = styled(ListItemButton)(({ theme }) => ({
+export const NavItem = styled(ListItemButton)({
   textAlign: "center",
-}));
+});
 
-export const NavList = styled(List)(({ theme }) => ({
+export const NavList = styled(List)({
   "& .MuiListItemText-primary": {
     fontSize: "14px",
   },
-}));
+});
 
 export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
   display: "flex",
@@ -96,16 +93,16 @@ export const LoginContainer = styled(Box)<{ backgroundImage: string }>(
   })
 );
 
-export const Overlay = styled(Box)(({ theme }) => ({
+export const Overlay = styled(Box)({
   position: "absolute",
   top: 0,
   left: 0,
   width: "100%",
   height: "100%",
   backgroundColor: "rgba(0, 0, 0, 0.5)",
-}));
+});
 
-export const LoadingOverlay = styled(Box)(({ theme }) => ({
+export const LoadingOverlay = styled(Box)({
   position: "fixed",
   top: 0,
   left: 0,
@@ -116,18 +113,18 @@ export const LoadingOverlay = styled(Box)(({ theme }) => ({
   justifyContent: "center",
   alignItems: "center",
   zIndex: 1500,
-}));
+});
 
-export const CustomTextField = styled(TextField)(({ theme }) => ({
+export const CustomTextField = styled(TextField)({
   "& .MuiOutlinedInput-root": {
     borderRadius: 10,
   },
   "& .MuiInputBase-root": {},
-}));
+});
 
-export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
+export const PasswordField = styled(OutlinedInput)({
   borderRadius: 10,
-}));
+});
 
 export const TermCard = styled(Card)(({ theme }) => ({
   backgroundColor: theme.palette?.success.main,
@@ -185,16 +182,16 @@ export const CategoryChip = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(1),
   alignItems: "center",
 }));
-export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
+export const CustomCategoryDialog = styled(Dialog)({
   "& .MuiDialog-paper": {
     width: "400px",
     borderRadius: 10,
   },
-}));
+});
 
-export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
+export const CustomConfirmDialog = styled(Dialog)({
   "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
-}));
+});
 
 export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
   ({ theme, isEdit }) => ({
@@ -215,7 +212,7 @@ export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
   })
 );
 
-export const CustomCardActionArea = styled(CardActionArea)(({ theme }) => ({
+export const CustomCardActionArea = styled(CardActionArea)({
   [`&:hover .${cardActionAreaClasses.focusHighlight}`]: {
     opacity: "0 !important",
   },
@@ -223,4 +220,4 @@ export const CustomCardActionArea = styled(CardActionArea)(({ theme }) => ({
     {
       opacity: "0 !important",
     },
-}));
+});

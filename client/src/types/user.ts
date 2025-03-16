@@ -1,7 +1,7 @@
 export type UserRole = "ADMIN" | "STAFF" | "QA_MANAGER" | "QA_COOR";
 
 export interface User {
-  id: string;
+  id: number | undefined;
   fullname: string;
   email: string;
   phone: string;
@@ -24,6 +24,5 @@ export interface Members {
   fullname: string;
   email: string;
   phone: string;
-  isDeleted: boolean;
   departmentId: number | null;
 }

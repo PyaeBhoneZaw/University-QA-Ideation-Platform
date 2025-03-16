@@ -7,7 +7,6 @@ type IdeaState = {
   ideaLoading: boolean;
   setIdea: (updatedIdea: Partial<Idea>) => void;
   setIdeaLoading: (loading: boolean) => void;
-  updateIdea: (updatedIdea: Partial<Idea>) => void;
   clearIdea: () => void;
   //preivew idea list
   idealist: DisplayIdea[];
@@ -15,7 +14,14 @@ type IdeaState = {
   setIdeasList: (ideas: DisplayIdea[]) => void;
   setIdeaListLoading: (loading: boolean) => void;
   updateIdeaInList: (id: number, updatedIdea: Partial<DisplayIdea>) => void;
+
   clearIdeas: () => void;
+  //Idea interaction
+  ideaOnFeed: DisplayIdea | null;
+  ideaOnFeedLoading: boolean;
+  setIdeaOnFeedLoading: (loading: boolean) => void;
+  setIdeaOnFeed: (updatedIdea: Partial<DisplayIdea>) => void;
+  clearIdeaOnFeed: () => void;
 };
 
 export const useIdeaStore = create<IdeaState>((set) => ({
@@ -35,10 +41,6 @@ export const useIdeaStore = create<IdeaState>((set) => ({
   ideaLoading: false,
   setIdeaLoading: (loading) => set({ ideaListLoading: loading }),
   setIdea: (updatedIdea) =>
-    set((state) => ({
-      idea: { ...state.idea, ...updatedIdea },
-    })),
-  updateIdea: (updatedIdea) =>
     set((state) => ({
       idea: { ...state.idea, ...updatedIdea },
     })),
@@ -69,5 +71,24 @@ export const useIdeaStore = create<IdeaState>((set) => ({
         idea.id === id ? { ...idea, ...updatedIdea } : idea
       ),
     })),
+
   clearIdeas: () => set({ idealist: [] }),
+
+  //Posted ideas On Newsfeed
+  ideaOnFeed: null,
+  ideaOnFeedLoading: false,
+  setIdeaOnFeedLoading: (loading: boolean) =>
+    set({ ideaOnFeedLoading: loading }),
+
+  setIdeaOnFeed: (updatedIdea: Partial<DisplayIdea>) =>
+    set((state) => ({
+      ideaOnFeed: state.ideaOnFeed
+        ? { ...state.ideaOnFeed, ...updatedIdea }
+        : (updatedIdea as DisplayIdea),
+    })),
+
+  clearIdeaOnFeed: () =>
+    set({
+      ideaOnFeed: null,
+    }),
 }));

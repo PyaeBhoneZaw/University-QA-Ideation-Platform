@@ -25,27 +25,19 @@ import {
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
 import { ChatBubbleOutlineSharp } from "@mui/icons-material";
-import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
+import { useIdeas } from "../../hooks/ideas/useIdeas";
 
 interface IdeaCardProps {
   idea: DisplayIdea;
-  currentUserId: number;
+  currentUserId: number | undefined;
 }
 
 const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
-
-  // Set default values for UI check
-  idea.upvoted = idea.upvoted || false;
-  idea.downvoted = idea.downvoted || false;
-  idea.comments = idea.comments || 0;
-  idea.views = idea.views || 0;
-  idea.upvote = idea.upvote || 0;
-  idea.downvote = idea.downvote || 0;
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
@@ -73,6 +65,17 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const navigate = useNavigate();
 
+  const { upVoteIdeaInList, downVoteIdeaInList } = useIdeas();
+  const { idealist } = useIdeaStore();
+  const [index, setIndex] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (idea && idea.id) {
+      const updatedIndex = idealist.findIndex((i) => i.id === idea.id);
+      setIndex(updatedIndex);
+    }
+  }, [idealist]);
+
   return (
     <React.Fragment>
       <IdeaCustomCard>
@@ -85,7 +88,9 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 variant="subtitle2"
                 color={theme.palette.text.primary}
               >
-                {idea.isAnonymous ? "Anonymous" : `${idea.author.fullname}`}
+                {index != null && idealist[index].isAnonymous
+                  ? "Anonymous"
+                  : `${index != null && idealist[index].author.fullname}`}
               </Typography>
 
               <Typography variant="caption" color={theme.palette.primary.dark}>
@@ -116,10 +121,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               horizontal: "right",
             }}
           >
-            {currentUserId !== idea.authorId && (
+            {index !== null && currentUserId !== idealist[index]?.authorId && (
               <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
             )}
-            {currentUserId === idea.authorId && (
+            {index !== null && currentUserId === idealist[index]?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
             )}
           </Menu>
@@ -132,40 +137,58 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             variant="h6"
             sx={{ marginY: 1, fontWeight: "bold" }}
             color={theme.palette.text.primary}
+            component="div"
+            onClick={() => {
+              navigate(`/ideas/${idea?.id}`);
+            }}
           >
-            {idea.title}
+            {index != null && idealist[index].title}
           </Typography>
 
           {/* Category tags */}
           <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {idea.categories && idea.categories.length > 0 ? (
+            {index != null &&
+            idealist[index].categories &&
+            index != null &&
+            idealist[index].categories.length > 0 ? (
               <>
-                {idea.categories
-                  .slice(0, showAll ? idea.categories.length : 3)
-                  .map((item, index) => (
-                    <CategoryChip key={index}>
+                {index != null &&
+                  idealist[index].categories
+                    .slice(
+                      0,
+                      showAll
+                        ? index != null
+                          ? idealist[index].categories.length
+                          : 0
+                        : 3
+                    )
+                    .map((item, index) => (
+                      <CategoryChip key={index}>
+                        <Typography
+                          variant="caption"
+                          color={theme.palette.text.secondary}
+                          sx={{ cursor: "pointer" }}
+                        >
+                          {item.category.name}
+                        </Typography>
+                      </CategoryChip>
+                    ))}
+
+                {index != null &&
+                  idealist[index].categories.length > 3 &&
+                  !showAll && (
+                    <CategoryChip
+                      onClick={() => setShowAll(true)}
+                      sx={{ cursor: "pointer" }}
+                    >
                       <Typography
                         variant="caption"
                         color={theme.palette.text.secondary}
                       >
-                        {item.category.name}
+                        ...
                       </Typography>
                     </CategoryChip>
-                  ))}
-
-                {idea.categories.length > 3 && !showAll && (
-                  <CategoryChip
-                    onClick={() => setShowAll(true)}
-                    sx={{ cursor: "pointer" }}
-                  >
-                    <Typography
-                      variant="caption"
-                      color={theme.palette.text.secondary}
-                    >
-                      ...
-                    </Typography>
-                  </CategoryChip>
-                )}
+                  )}
               </>
             ) : (
               <CategoryChip>
@@ -182,28 +205,35 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
           {/* Description */}
           <Typography
             variant="body2"
-            sx={{ marginY: 2 }}
+            sx={{ marginY: 2, cursor: "pointer" }}
             color={theme.palette.text.primary}
+            component="div"
+            onClick={() => {
+              navigate(`/ideas/${idea?.id}`);
+            }}
           >
-            {idea.description
-              .split(" ")
-              .slice(0, isMobile ? 10 : 25)
-              .join(" ")}
-            {idea.description.split(" ").length > (isMobile ? 10 : 25) && (
-              <span
-                style={{
-                  fontStyle: "italic",
-                  color: theme.palette.info.main,
-                  cursor: "pointer",
-                }}
-                onClick={() => {
-                  navigate(`/idea-details/${idea?.id}`);
-                }}
-              >
-                {" "}
-                ... Read More
-              </span>
-            )}
+            {index != null &&
+              idealist[index].description
+                .split(" ")
+                .slice(0, isMobile ? 10 : 25)
+                .join(" ")}
+            {index != null &&
+              idealist[index].description.split(" ").length >
+                (isMobile ? 10 : 25) && (
+                <span
+                  style={{
+                    fontStyle: "italic",
+                    color: theme.palette.info.main,
+                    cursor: "pointer",
+                  }}
+                  onClick={() => {
+                    navigate(`/ideas/${idea?.id}`);
+                  }}
+                >
+                  {" "}
+                  ... Read More
+                </span>
+              )}
           </Typography>
 
           <Divider orientation="horizontal" flexItem />
@@ -218,8 +248,14 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             {/* Left side: icons + numbers */}
             <Box display="flex" alignItems="center" gap={3}>
               {/* Upvote */}
-              <VoteIconBox onClick={() => console.log(`Upvote ${idea.id}`)}>
-                {idea.upvoted ? (
+              <VoteIconBox
+                onClick={() =>
+                  index !== null && upVoteIdeaInList(idealist[index].id)
+                }
+              >
+                {index != null &&
+                idealist[index].userVote !== null &&
+                idealist[index].userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -238,13 +274,19 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   variant="caption"
                   color={theme.palette.text.primary}
                 >
-                  {idea.upvote}
+                  {index != null && idealist[index].upCount}
                 </Typography>
               </VoteIconBox>
 
               {/* Downvote */}
-              <VoteIconBox onClick={() => console.log(`Downvote ${idea.id}`)}>
-                {idea.downvoted ? (
+              <VoteIconBox
+                onClick={() =>
+                  index !== null && downVoteIdeaInList(idealist[index].id)
+                }
+              >
+                {index != null &&
+                idealist[index].userVote !== null &&
+                idealist[index].userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -258,7 +300,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   />
                 )}
                 <Typography variant="caption" color="text.primary">
-                  {idea.downvote}
+                  {index != null && idealist[index].downCount}
                 </Typography>
               </VoteIconBox>
 
@@ -269,7 +311,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   sx={{ marginRight: 1 }}
                 />
                 <Typography variant="caption" color="text.primary">
-                  {idea.comments}
+                  {index != null && idealist[index].commentCount}
                 </Typography>
               </VoteIconBox>
             </Box>
@@ -280,7 +322,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 sx={{ marginRight: 1, color: theme.palette.secondary.light }}
               />
               <Typography variant="caption" color="text.primary">
-                {idea.views}
+                {index != null && idealist[index].views}
               </Typography>
             </Box>
           </Box>

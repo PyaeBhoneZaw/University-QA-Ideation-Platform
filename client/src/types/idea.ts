@@ -1,3 +1,4 @@
+import { Category } from "./category";
 import { Members } from "./user";
 
 export interface Idea {
@@ -19,15 +20,17 @@ export interface DisplayIdea {
   description: string;
   authorId: number;
   isAnonymous: boolean;
-  attachFile?: string;
+  attachedFile?: string;
   createdTime: string;
   updatedTime: string;
   author: Members;
   categories: IdeaAndCategory[];
-  upvote: number;
-  downvote: number;
-  comments: number;
+  userId: number;
+  upCount: number;
+  downCount: number;
+  commentCount: number;
   views: number;
+  userVote: Vote | null;
   upvoted?: boolean; // current user upvoted
   downvoted?: boolean; // current user downvoted
 }
@@ -36,4 +39,9 @@ export interface IdeaAndCategory {
   ideaId: number;
   categoryId: number;
   category: Category;
+}
+
+export interface Vote {
+  userId: number;
+  type: string;
 }
