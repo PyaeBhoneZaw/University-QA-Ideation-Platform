@@ -55,6 +55,9 @@ export const getComments = async (query: GetCommentsSchema) => {
     take: query.limit,
     skip: query.offset,
     where,
+    orderBy: {
+      [query.sort]: query.order,
+    },
     include: {
       author: {
         omit: {

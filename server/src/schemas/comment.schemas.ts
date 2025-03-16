@@ -23,6 +23,8 @@ export const getCommentsSchema = paginationSchema
         .number({ required_error: 'Idea ID is required' })
         .int('Idea ID must be an integer')
         .optional(),
+      sort: z.enum(['time']).default('time'),
+      order: z.enum(['asc', 'desc']).default('desc'),
     }),
   )
   .transform(transformPaginationSchema);
