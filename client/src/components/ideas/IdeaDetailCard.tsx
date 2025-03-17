@@ -12,7 +12,6 @@ import {
   Tooltip,
   Avatar,
   InputBase,
-  InputAdornment,
   CircularProgress,
   Skeleton,
 } from "@mui/material";
@@ -73,6 +72,10 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
     null
   );
   const sendMenuOpen = Boolean(sendMenuAnchorEl);
+
+  //ReadOnly
+  const restrictedRoles = ["QA_MANAGER", "QA_COOR", "ADMIN"];
+  const isReadOnly = user && restrictedRoles.includes(user.role);
 
   const handleAnonymousSubmission = (value: boolean) => {
     setNewComment({
@@ -263,8 +266,8 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
-                onClick={() => upVoteIdea(idea?.id)}
-                disabled={votesLoading}
+                onClick={() => !isReadOnly && upVoteIdea(idea?.id)}
+                disabled={votesLoading || isReadOnly}
               >
                 {ideaOnFeed?.userVote != null &&
                 ideaOnFeed?.userVote?.type === "UP" ? (
@@ -289,8 +292,8 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
 
               {/* Downvote */}
               <VoteIconBox
-                onClick={() => downVoteIdea(idea?.id)}
-                disabled={votesLoading}
+                onClick={() => !isReadOnly && downVoteIdea(idea?.id)}
+                disabled={votesLoading || isReadOnly}
               >
                 {ideaOnFeed?.userVote != null &&
                 ideaOnFeed?.userVote?.type === "DOWN" ? (
@@ -337,74 +340,76 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
         </CardContent>
 
         <Box py={3}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              width: "100%",
-              mt: 2,
-              mb: 2,
-            }}
-          >
-            {/* User avatar */}
-            <Avatar
-              sx={{
-                width: 40,
-                height: 40,
-                mr: 2,
-                cursor: "pointer",
-                bgcolor: theme.palette.grey[400],
-              }}
-              component="div"
-              onClick={(e) => setSendMenuAnchorEl(e.currentTarget)}
-            >
-              {newComment?.anonymous ? (
-                <VisibilityOffOutlined />
-              ) : (
-                user?.fullname.slice(0, 1)
-              )}
-            </Avatar>
-
+          {!isReadOnly && (
             <Box
               sx={{
                 display: "flex",
-                flexGrow: 1,
                 alignItems: "center",
-                borderBottom: "1px solid #ccc",
+                width: "100%",
+                mt: 2,
+                mb: 2,
               }}
             >
-              <InputBase
-                fullWidth
-                placeholder="Add A Comment..."
-                value={newComment?.content}
-                name="content"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  setNewComment({
-                    ...newComment,
-                    content: e.target.value,
-                  });
-                }}
+              {/* User avatar */}
+              <Avatar
                 sx={{
-                  fontSize: "1rem",
-                  py: 1,
+                  width: 40,
+                  height: 40,
+                  mr: 2,
+                  cursor: "pointer",
+                  bgcolor: theme.palette.grey[400],
                 }}
-              />
-
-              {/* Send button */}
-              <IconButton
-                color="secondary"
-                disabled={commentLoading}
-                onClick={() => addNewComment(idea?.id)}
+                component="div"
+                onClick={(e) => setSendMenuAnchorEl(e.currentTarget)}
               >
-                {commentLoading ? (
-                  <CircularProgress color="primary" size={18} />
+                {newComment?.anonymous ? (
+                  <VisibilityOffOutlined />
                 ) : (
-                  <Send fontSize="small" />
+                  user?.fullname.slice(0, 1)
                 )}
-              </IconButton>
+              </Avatar>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  flexGrow: 1,
+                  alignItems: "center",
+                  borderBottom: "1px solid #ccc",
+                }}
+              >
+                <InputBase
+                  fullWidth
+                  placeholder="Add A Comment..."
+                  value={newComment?.content}
+                  name="content"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    setNewComment({
+                      ...newComment,
+                      content: e.target.value,
+                    });
+                  }}
+                  sx={{
+                    fontSize: "1rem",
+                    py: 1,
+                  }}
+                />
+
+                {/* Send button */}
+                <IconButton
+                  color="secondary"
+                  disabled={commentLoading}
+                  onClick={() => addNewComment(idea?.id)}
+                >
+                  {commentLoading ? (
+                    <CircularProgress color="primary" size={18} />
+                  ) : (
+                    <Send fontSize="small" />
+                  )}
+                </IconButton>
+              </Box>
             </Box>
-          </Box>
-          <Divider sx={{ my: 3 }} />{" "}
+          )}
+          {!isReadOnly && <Divider sx={{ my: 3 }} />}
           <Box
             py={1}
             overflow="auto"

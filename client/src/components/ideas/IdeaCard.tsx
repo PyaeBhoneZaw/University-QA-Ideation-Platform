@@ -29,6 +29,7 @@ import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
+import { useAuthStore } from "../../stores/useAuthStore";
 
 interface IdeaCardProps {
   idea: DisplayIdea;
@@ -45,6 +46,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const { setIdea } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+
+  //ReadOnly
+  const { user } = useAuthStore();
+  const restrictedRoles = ["QA_MANAGER", "QA_COOR", "ADMIN"];
+  const isReadOnly = user && restrictedRoles.includes(user.role);
 
   const showDialogEdit = (selectedIdea: any) => {
     setIdea({
@@ -251,9 +257,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
-                disabled={votesLoading}
+                disabled={votesLoading || isReadOnly}
                 onClick={() =>
-                  index !== null && upVoteIdeaInList(idealist[index].id)
+                  !isReadOnly &&
+                  index !== null &&
+                  upVoteIdeaInList(idealist[index].id)
                 }
               >
                 {index != null &&
@@ -283,9 +291,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
               {/* Downvote */}
               <VoteIconBox
-                disabled={votesLoading}
+                disabled={votesLoading || isReadOnly}
                 onClick={() =>
-                  index !== null && downVoteIdeaInList(idealist[index].id)
+                  !isReadOnly &&
+                  index !== null &&
+                  downVoteIdeaInList(idealist[index].id)
                 }
               >
                 {index != null &&

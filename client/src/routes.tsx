@@ -12,7 +12,7 @@ import MyIdeas from "./pages/staff/MyIdeas";
 import Planning from "./components/admin/Planning";
 import RegisterAccount from "./components/admin/RegisterAccount";
 import TermsForm from "./components/terms/TermsForm";
-import IdeaSubmissions from "./pages/IdeaSubmissions";
+import IdeaSubmissions from "./pages/common/IdeaSubmissions";
 import { UserRole } from "./types/user";
 
 // Route definition type

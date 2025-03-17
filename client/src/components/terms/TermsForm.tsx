@@ -287,7 +287,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 
         {/* Text Alignment */}
         {alignments.map((alignment) => (
-          <IconButton// Local loading state for fetch
+          <IconButton // Local loading state for fetch
             key={alignment.value}
             onClick={alignment.command}
             sx={{
@@ -319,7 +319,13 @@ const TermsForm: React.FC = () => {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [isFetching, setIsFetching] = useState(true);
-  const { loading, addLoading, htmlContent, fetchTermsContent, postTermsContent } = useTerm();
+  const {
+    loading,
+    addLoading,
+    htmlContent,
+    fetchTermsContent,
+    postTermsContent,
+  } = useTerm();
 
   // Default text to show when htmlContent is null or empty
   const defaultText = "<p>Start typing your content here...</p>";
@@ -337,7 +343,7 @@ const TermsForm: React.FC = () => {
       FontSize,
     ],
     content: isFetching ? "" : htmlContent || defaultText,
-    editable: !loading, 
+    editable: !loading,
     onUpdate: ({ editor }) => {
       const updatedHtmlContent = editor.getHTML();
       setContent(updatedHtmlContent);
@@ -347,13 +353,13 @@ const TermsForm: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsFetching(true); 
+      setIsFetching(true);
       try {
         await fetchTermsContent();
-      } catch (error:any) {
+      } catch (error: any) {
         showErrorMessage(error);
       } finally {
-        setIsFetching(false); 
+        setIsFetching(false);
       }
     };
 
@@ -383,90 +389,100 @@ const TermsForm: React.FC = () => {
   };
 
   return (
-    <Box
-      sx={{
-        backgroundColor: "action.hover",
-        padding: { xs: 0, md: 4 },
-        borderRadius: 2,
-      }}
-    >
+    <Box>
+      <Typography variant="h5" fontWeight="bold" pb={3}>
+        Terms & Conditions
+      </Typography>
       <Box
         sx={{
-          maxWidth: "fill",
-          margin: "auto",
-          backgroundColor: "background.paper",
-          boxShadow: 1,
+          backgroundColor: "action.hover",
+          padding: { xs: 0, md: 4 },
           borderRadius: 2,
         }}
       >
-        <Toolbar editor={editor} />
         <Box
           sx={{
-            border: "1px solid",
-            borderColor: "divider",
-            padding: 2,
-            borderRadius: 1,
-            minHeight: "400px",
-            backgroundColor: "white",
-            position: "relative",
-            "& .ProseMirror:focus": {
-              outline: "none",
-              border: "none",
-              boxShadow: "none",
-            },
-          }}
-        >
-          {isFetching && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "rgba(255, 255, 255, 0.8)",
-                zIndex: 1,
-              }}
-            >
-              <CircularProgress color="secondary" />
-            </Box>
-          )}
-          <EditorContent editor={editor} className="prosemirror-editor" />
-        </Box>
-        {error && (
-          <Typography color="error" mt={2}>
-            {error}
-          </Typography>
-        )}
-      </Box>
-      <Box
-        sx={{ display: "flex", justifyContent: "center", marginTop: 3, gap: 2 }}
-      >
-        <Button
-          variant="contained"
-          color="secondary"
-          sx={{ borderRadius: 2, px: 4 }}
-          onClick={handleSubmit}
-          disabled={addLoading}
-        >
-          {addLoading ? "Uploading..." : "Upload"}
-        </Button>
-        <Button
-          variant="contained"
-          sx={{
+            maxWidth: "fill",
+            margin: "auto",
+            backgroundColor: "background.paper",
+            boxShadow: 1,
             borderRadius: 2,
-            px: 4,
-            backgroundColor: "#B0AEB8",
-            color: "#FFFFFF",
-            "&:hover": { backgroundColor: "#A5A5A5" },
           }}
-          onClick={handleReset}
         >
-          Reset
-        </Button>
+          <Toolbar editor={editor} />
+          <Box
+            sx={{
+              border: "1px solid",
+              borderColor: "divider",
+              padding: 2,
+              borderRadius: 1,
+              minHeight: "400px",
+              backgroundColor: "white",
+              position: "relative",
+              "& .ProseMirror:focus": {
+                outline: "none",
+                border: "none",
+                boxShadow: "none",
+              },
+            }}
+          >
+            {isFetching && (
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "rgba(255, 255, 255, 0.8)",
+                  zIndex: 1,
+                }}
+              >
+                <CircularProgress color="secondary" />
+              </Box>
+            )}
+            <EditorContent editor={editor} className="prosemirror-editor" />
+          </Box>
+          {error && (
+            <Typography color="error" mt={2}>
+              {error}
+            </Typography>
+          )}
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            marginTop: 3,
+            gap: 2,
+          }}
+        >
+          <Button
+            variant="contained"
+            color="secondary"
+            sx={{ borderRadius: 2, px: 4 }}
+            onClick={handleSubmit}
+            disabled={addLoading}
+          >
+            {addLoading ? "Uploading..." : "Upload"}
+          </Button>
+          <Button
+            variant="contained"
+            sx={{
+              borderRadius: 2,
+              px: 4,
+              backgroundColor: "#B0AEB8",
+              color: "#FFFFFF",
+              "&:hover": { backgroundColor: "#A5A5A5" },
+            }}
+            onClick={handleReset}
+          >
+            Reset
+          </Button>
+        </Box>
       </Box>
     </Box>
   );

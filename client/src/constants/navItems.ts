@@ -2,11 +2,11 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import WorkspacesIcon from "@mui/icons-material/Workspaces";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SchoolIcon from "@mui/icons-material/School";
-import AnnouncementIcon from "@mui/icons-material/Announcement";
+import FeedIcon from "@mui/icons-material/Feed";
 import HomeIcon from "@mui/icons-material/Home";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
-import WidgetsIcon from "@mui/icons-material/Widgets";
-import DescriptionIcon from "@mui/icons-material/Description"; 
+import CategoryIcon from "@mui/icons-material/Category";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -46,17 +46,17 @@ export const managerNavItems: NavItem[] = [
     link: "/",
   },
   {
-    icon: WorkspacesIcon,
-    text: "Departments",
-    link: "/departments",
+    icon: FeedIcon,
+    text: "Ideas",
+    link: "/ideas",
   },
   {
-    icon: WidgetsIcon,
+    icon: CategoryIcon,
     text: "Category",
     link: "/category",
   },
   {
-    icon: DescriptionIcon,
+    icon: FactCheckIcon,
     text: "Terms and Conditions",
     link: "/terms",
   },
@@ -69,9 +69,9 @@ export const coordinatorNavItems: NavItem[] = [
     link: "/",
   },
   {
-    icon: AnnouncementIcon,
-    text: "Announcement",
-    link: "/announcement",
+    icon: FeedIcon,
+    text: "Ideas",
+    link: "/ideas",
   },
   {
     icon: WorkspacesIcon,
