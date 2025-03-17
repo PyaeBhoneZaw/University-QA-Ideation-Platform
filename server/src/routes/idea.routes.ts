@@ -20,6 +20,8 @@ import {
   getMostPopularIdeasHandler,
   getMostViewedIdeasHandler,
   getIdeasByCategoryHandler,
+  downloadIdeaAttachmentHandler,
+  downloadIdeasCsvHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
@@ -29,8 +31,6 @@ import {
   thumbsDownHandler,
   thumbsUpHandler,
 } from '../handlers/vote.handlers';
-
-
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -45,7 +45,6 @@ ideaRoutes.get(
   validate('query', getIdeasSchema),
   getIdeasHandler,
 );
-
 
 ideaRoutes.get('/:id/vote', authenticate, getVotesByIdeaIdHandler);
 
@@ -127,11 +126,19 @@ ideaRoutes.get(
   getMostViewedIdeasHandler,
 );
 
+ideaRoutes.get('/download-csv', authenticate, downloadIdeasCsvHandler);
+
 ideaRoutes.get(
   '/:id',
   authenticate,
   authorize('idea:read'),
   getIdeaByIdHandler,
+);
+
+ideaRoutes.get(
+  '/:id/attachments/download',
+  authenticate,
+  downloadIdeaAttachmentHandler,
 );
 
 ideaRoutes.post(

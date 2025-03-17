@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import { supabase } from '../lib/supabase';
 import {
   CreateIdeaSchema,
@@ -23,6 +24,10 @@ import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
 // Add slugify import
 import slugify from 'slugify';
+import prisma from '../prisma';
+import { Role, ROLES } from '../constants/role.constants';
+import { AppError } from '../utils/errors.utils';
+import { format } from 'fast-csv';
 
 const bucketUrl =
   process.env.SUPABASE_PROJECT_URL + '/storage/v1/object/public/';
@@ -201,3 +206,77 @@ export const getIdeasByCategoryHandler = handler(async (req, res) => {
     result: result || [], // Ensure result is always an array
   });
 });
+
+export const downloadIdeaAttachmentHandler = handler(async (req, res) => {
+  const logger = pinoLogger.child({ context: 'downloadIdeaAttachmentHandler' });
+  assertQaManager(req.user);
+  const { id } = req.params;
+  const zip = new JSZip();
+  const idea = await prisma.idea.findUniqueOrThrow({
+    where: { id: Number(id) },
+  });
+  if (idea.attachedFile) {
+    const path = new URL(idea.attachedFile).pathname.split('/').pop()!;
+    console.log(path);
+    const { data, error } = await supabase.storage
+      .from('idea-docs')
+      .download(path);
+    if (error) {
+      logger.error('Error downloading file from supabase', error);
+      res
+        .status(500)
+        .json({ success: false, message: 'Error downloading file' });
+      return;
+    }
+    zip.file(`${idea.title}-attachments`, await data.arrayBuffer());
+    const zipBuffer = await zip.generateAsync({ type: 'nodebuffer' });
+    res.set('Content-Type', 'application/zip');
+    res.set(
+      'Content-Disposition',
+      `attachment; filename=${idea.title}-attachments.zip`,
+    );
+    res.send(zipBuffer);
+    return;
+  }
+  logger.warn('No attachments found for idea', { ideaId: idea.id });
+  res.status(404).json({ error: 'No attachments found' });
+  return;
+});
+
+export const downloadIdeasCsvHandler = handler(async (req, res) => {
+  assertQaManager(req.user);
+  const ideas = await prisma.idea.findMany({
+    include: {
+      author: {
+        select: {
+          email: true,
+        },
+      },
+    },
+  });
+
+  const csvStream = format({ headers: true });
+  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Disposition', 'attachment; filename="ideas.csv"');
+
+  csvStream.pipe(res);
+  ideas.forEach((idea) => {
+    csvStream.write({
+      id: idea.id,
+      title: idea.title,
+      description: idea.description,
+      authorEmail: idea.author.email,
+      createdAt: idea.createdTime.toISOString(),
+    });
+  });
+  csvStream.end();
+});
+
+function assertQaManager(user: {
+  role: Role;
+}): user is { role: typeof ROLES.QA_MANAGER } {
+  if (user.role !== ROLES.QA_MANAGER) {
+    throw new AppError('Forbidden', 403);
+  }
+  return true;
+}
