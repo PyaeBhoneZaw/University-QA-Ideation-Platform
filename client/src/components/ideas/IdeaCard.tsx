@@ -65,7 +65,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const navigate = useNavigate();
 
-  const { upVoteIdeaInList, downVoteIdeaInList } = useIdeas();
+  const { upVoteIdeaInList, downVoteIdeaInList, voteLoading } = useIdeas();
   const { idealist } = useIdeaStore();
   const [index, setIndex] = React.useState<number | null>(null);
 
@@ -246,9 +246,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             mt={2}
           >
             {/* Left side: icons + numbers */}
-            <Box display="flex" alignItems="center" gap={3}>
+            <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
+                disabled={voteLoading[idea?.id]}
                 onClick={() =>
                   index !== null && upVoteIdeaInList(idealist[index].id)
                 }
@@ -280,6 +281,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
               {/* Downvote */}
               <VoteIconBox
+                disabled={voteLoading[idea?.id]}
                 onClick={() =>
                   index !== null && downVoteIdeaInList(idealist[index].id)
                 }
@@ -305,7 +307,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               </VoteIconBox>
 
               {/* Comments */}
-              <VoteIconBox>
+              <VoteIconBox onClick={() => navigate(`/ideas/${idea?.id}`)}>
                 <ChatBubbleOutlineSharp
                   fontSize="small"
                   sx={{ marginRight: 1 }}

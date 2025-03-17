@@ -7,7 +7,7 @@ import React from "react";
 export const useIdeaInteraction = () => {
   const { ideaOnFeed, setIdeaOnFeed, ideaOnFeedLoading, setIdeaOnFeedLoading } =
     useIdeaStore();
-  const [votesLoading] = React.useState<boolean>(false);
+  const [votesLoading, setVotesLoading] = React.useState<boolean>(false);
 
   const fetchIdeaById = async (ideaId: string) => {
     setIdeaOnFeedLoading(true);
@@ -42,26 +42,32 @@ export const useIdeaInteraction = () => {
   };
 
   const upVoteIdea = async (ideaId: number) => {
-    let initialIsUpVote = ideaOnFeed?.upvoted;
-    let intiialIsDownVote = ideaOnFeed?.downvoted;
+    let initialUserVote = ideaOnFeed?.userVote;
+    setVotesLoading(true);
+    if (!ideaOnFeed) return;
     // Optimistic UI update
-    if (ideaOnFeed?.upvoted) {
+    if (ideaOnFeed.userVote?.type === "UP") {
       setIdeaOnFeed({
-        upvoted: false,
-        downvoted: false,
+        userVote: null,
         upCount: Math.max((ideaOnFeed?.upCount ?? 0) - 1, 0),
       });
-    } else if (ideaOnFeed?.downvoted) {
+    } else if (ideaOnFeed.userVote?.type === "DOWN") {
       setIdeaOnFeed({
-        upvoted: true,
-        downvoted: false,
-        upCount: (ideaOnFeed?.upCount ?? 0) + 1,
+        userVote: {
+          ...ideaOnFeed.userVote,
+          type: "UP",
+          userId: ideaOnFeed?.userId,
+        },
+        upCount: (ideaOnFeed.upCount ?? 0) + 1,
         downCount: Math.max((ideaOnFeed?.downCount ?? 0) - 1, 0),
       });
     } else {
       setIdeaOnFeed({
-        upvoted: true,
-        downvoted: false,
+        userVote: {
+          ...ideaOnFeed.userVote,
+          type: "UP",
+          userId: ideaOnFeed?.userId,
+        },
         upCount: (ideaOnFeed?.upCount ?? 0) + 1,
       });
     }
@@ -76,39 +82,45 @@ export const useIdeaInteraction = () => {
       if (!response?.data?.success) {
         console.error("Upvote failed");
       }
-      getVotesCountByIdeaId(ideaId);
+      //getVotesCountByIdeaId(ideaId);
       console.log("Idea upvoted successfully:", response.data.result);
     } catch (error) {
       console.error("Error upvoting idea:", error);
       showErrorMessage(error);
-      setIdeaOnFeed({
-        upvoted: initialIsUpVote,
-        downvoted: intiialIsDownVote,
-      });
+      setIdeaOnFeed({ userVote: initialUserVote });
+    } finally {
+      setVotesLoading(false);
+      getVotesCountByIdeaId(ideaId);
     }
   };
 
   const downVoteIdea = async (ideaId: number) => {
-    let initialIsUpVote = ideaOnFeed?.upvoted;
-    let intiialIsDownVote = ideaOnFeed?.downvoted;
+    let initialUserVote = ideaOnFeed?.userVote;
+    setVotesLoading(true);
+    if (!ideaOnFeed) return;
     // Optimistic UI update
-    if (ideaOnFeed?.downvoted) {
+    if (ideaOnFeed.userVote?.type === "DOWN") {
       setIdeaOnFeed({
-        upvoted: false,
-        downvoted: false,
+        userVote: null,
         downCount: Math.max((ideaOnFeed?.downCount ?? 0) - 1, 0),
       });
-    } else if (ideaOnFeed?.upvoted) {
+    } else if (ideaOnFeed.userVote?.type === "UP") {
       setIdeaOnFeed({
-        upvoted: false,
-        downvoted: true,
+        userVote: {
+          ...ideaOnFeed.userVote,
+          type: "DOWN",
+          userId: ideaOnFeed?.userId,
+        },
+        downCount: (ideaOnFeed.downCount ?? 0) + 1,
         upCount: Math.max((ideaOnFeed?.upCount ?? 0) - 1, 0),
-        downCount: (ideaOnFeed?.downCount ?? 0) + 1,
       });
     } else {
       setIdeaOnFeed({
-        upvoted: false,
-        downvoted: true,
+        userVote: {
+          ...ideaOnFeed.userVote,
+          type: "DOWN",
+          userId: ideaOnFeed?.userId,
+        },
         downCount: (ideaOnFeed?.downCount ?? 0) + 1,
       });
     }
@@ -121,17 +133,17 @@ export const useIdeaInteraction = () => {
       );
 
       if (!response?.data?.success) {
-        console.error("Downvote failed");
+        console.error("Upvote failed");
       }
-
-      console.log("Idea downvoted successfully:", response.data.result);
-      getVotesCountByIdeaId(ideaId);
+      //getVotesCountByIdeaId(ideaId);
+      console.log("Idea upvoted successfully:", response.data.result);
     } catch (error) {
-      console.error("Error downvoting idea:", error);
+      console.error("Error upvoting idea:", error);
       showErrorMessage(error);
-
-      // Revert state in case of failure
-      setIdeaOnFeed({ upvoted: initialIsUpVote, downvoted: intiialIsDownVote });
+      setIdeaOnFeed({ userVote: initialUserVote });
+    } finally {
+      setVotesLoading(false);
+      getVotesCountByIdeaId(ideaId);
     }
   };
 

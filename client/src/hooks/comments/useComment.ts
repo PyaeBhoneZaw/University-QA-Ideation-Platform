@@ -89,7 +89,7 @@ export const useComment = () => {
       console.error(error);
       showErrorMessage(error);
     } finally {
-      setCommentLoading(false);
+      setEditedCommentLoading(false);
     }
   };
 

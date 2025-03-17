@@ -3,6 +3,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../../utils/apiConfig";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DisplayIdea } from "../../types/idea";
+import React from "react";
 
 export const useIdeas = () => {
   const {
@@ -13,6 +14,10 @@ export const useIdeas = () => {
     ideaLoading,
     updateIdeaInList,
   } = useIdeaStore();
+
+  const [voteLoading, setVoteLoading] = React.useState<{
+    [ideaId: number]: boolean;
+  }>({});
 
   const fetchVotes = async (ideaId: number) => {
     try {
@@ -29,11 +34,13 @@ export const useIdeas = () => {
           upCount: response.data.result.upCount,
           downCount: response.data.result.downCount,
         });
+        return response.data.result;
       }
     } catch (error: any) {
       console.error("❌ Error fetching vote count:", error);
       showErrorMessage(error);
     }
+    return null;
   };
 
   const fetchIdeas = async () => {
@@ -59,72 +66,115 @@ export const useIdeas = () => {
     }
   };
 
-  const voteOnIdea = async (ideaId: number, type: "UP" | "DOWN") => {
-    const index = idealist.findIndex((i) => i.id === ideaId);
-    if (index === -1) return console.warn("⚠️ Idea not found in list");
+  const upVoteIdeaInList = async (ideaId: number) => {
+    const index = idealist.findIndex((idea) => idea.id === ideaId);
+    if (!idealist[index]) return;
 
-    const currentVote = idealist[index]?.userVote?.type;
-    const isUpVote = currentVote === "UP";
-    const isDownVote = currentVote === "DOWN";
+    setVoteLoading((prev) => ({ ...prev, [ideaId]: true }));
 
-    // Prepare the updated vote state
-    let updatedVote = null;
-    let upCount = idealist[index]?.upCount ?? 0;
-    let downCount = idealist[index]?.downCount ?? 0;
+    let initialUserVote = idealist[index]?.userVote;
 
-    if (type === "UP") {
-      if (isUpVote) {
-        upCount = Math.max(upCount - 1, 0);
-      } else {
-        upCount += 1;
-        if (isDownVote) downCount = Math.max(downCount - 1, 0);
-        updatedVote = {
+    // Optimistic UI update
+    if (idealist[index].userVote?.type === "UP") {
+      updateIdeaInList(ideaId, {
+        userVote: null,
+        upCount: Math.max((idealist[index]?.upCount ?? 0) - 1, 0),
+      });
+    } else if (idealist[index].userVote?.type === "DOWN") {
+      updateIdeaInList(ideaId, {
+        userVote: {
+          ...idealist[index].userVote,
           type: "UP",
-          userId: idealist[index]?.userVote?.userId ?? 0,
-        };
-      }
+          userId: idealist[index]?.userId,
+        },
+        upCount: (idealist[index].upCount ?? 0) + 1,
+        downCount: Math.max((idealist[index]?.downCount ?? 0) - 1, 0),
+      });
     } else {
-      if (isDownVote) {
-        downCount = Math.max(downCount - 1, 0);
-      } else {
-        downCount += 1;
-        if (isUpVote) upCount = Math.max(upCount - 1, 0);
-        updatedVote = {
-          type: "DOWN",
-          userId: idealist[index]?.userVote?.userId ?? 0,
-        };
-      }
+      updateIdeaInList(ideaId, {
+        userVote: {
+          ...idealist[index].userVote,
+          type: "UP",
+          userId: idealist[index]?.userId,
+        },
+        upCount: (idealist[index]?.upCount ?? 0) + 1,
+      });
     }
-
-    // Update UI optimistically
-    updateIdeaInList(ideaId, {
-      userVote: updatedVote,
-      upCount,
-      downCount,
-    });
 
     try {
       const response = await axios.post(
-        `${API_BASE_URL}/ideas/${ideaId}/vote/${type.toLowerCase()}`,
+        `${API_BASE_URL}/ideas/${ideaId}/vote/up`,
         {},
-        {
-          withCredentials: true,
-        }
+        { withCredentials: true }
       );
 
       if (!response?.data?.success) {
-        console.error(`❌ ${type} vote failed`);
-      } else {
-        console.log(
-          `✅ Idea ${type.toLowerCase()}voted successfully`,
-          response.data.result
-        );
+        console.error("Upvote failed");
       }
+
+      console.log("Idea upvoted successfully:", response.data.result);
     } catch (error) {
-      console.error(`❌ Error ${type.toLowerCase()}voting idea:`, error);
+      console.error("Error upvoting idea:", error);
       showErrorMessage(error);
+      updateIdeaInList(ideaId, { userVote: initialUserVote });
     } finally {
       fetchVotes(ideaId);
+      setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
+    }
+  };
+
+  const downVoteIdeaInList = async (ideaId: number) => {
+    const index = idealist.findIndex((idea) => idea.id === ideaId);
+    if (!idealist[index]) return;
+    let initialUserVote = idealist[index]?.userVote;
+    setVoteLoading((prev) => ({ ...prev, [ideaId]: true }));
+
+    // Optimistic UI update
+    if (idealist[index].userVote?.type === "DOWN") {
+      upVoteIdeaInList(ideaId, {
+        userVote: null,
+        downCount: Math.max((idealist[index]?.downCount ?? 0) - 1, 0),
+      });
+    } else if (idealist[index].userVote?.type === "UP") {
+      updateIdeaInList(ideaId, {
+        userVote: {
+          ...idealist[index].userVote,
+          type: "DOWN",
+          userId: idealist[index]?.userId,
+        },
+        downCount: (idealist[index].downCount ?? 0) + 1,
+        upCount: Math.max((idealist[index]?.upCount ?? 0) - 1, 0),
+      });
+    } else {
+      updateIdeaInList(ideaId, {
+        userVote: {
+          ...idealist[index].userVote,
+          type: "DOWN",
+          userId: idealist[index]?.userId,
+        },
+        downCount: (idealist[index]?.downCount ?? 0) + 1,
+      });
+    }
+
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/ideas/${ideaId}/vote/down`,
+        {},
+        { withCredentials: true }
+      );
+
+      if (!response?.data?.success) {
+        console.error("Upvote failed");
+      }
+      //getVotesCountByIdeaId(ideaId);
+      console.log("Idea upvoted successfully:", response.data.result);
+    } catch (error) {
+      console.error("Error upvoting idea:", error);
+      showErrorMessage(error);
+      updateIdeaInList(ideaId, { userVote: initialUserVote });
+    } finally {
+      fetchVotes(ideaId);
+      setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
     }
   };
 
@@ -133,7 +183,8 @@ export const useIdeas = () => {
     fetchIdeas,
     ideaListLoading,
     ideaLoading,
-    upVoteIdeaInList: (ideaId: number) => voteOnIdea(ideaId, "UP"),
-    downVoteIdeaInList: (ideaId: number) => voteOnIdea(ideaId, "DOWN"),
+    voteLoading,
+    upVoteIdeaInList,
+    downVoteIdeaInList,
   };
 };

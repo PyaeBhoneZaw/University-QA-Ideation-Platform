@@ -5,7 +5,7 @@ import {
   Divider,
   IconButton,
   InputAdornment,
-  InputBase,
+  Input,
   Menu,
   MenuItem,
   Typography,
@@ -41,7 +41,8 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
   const [commentAnchorEl, setCommentAnchorEl] =
     React.useState<null | HTMLElement>(null);
   const commentSettingOpen = Boolean(commentAnchorEl);
-  const [showAnonymousMenu, setShowAnonymousMenu] = React.useState(null);
+  const [showAnonymousMenu, setShowAnonymousMenu] =
+    React.useState<null | HTMLElement>(null);
   const showMenuOpen = Boolean(showAnonymousMenu);
 
   const handleChangeCommentMode = (selectedComment: CommentDisplay) => {
@@ -71,65 +72,160 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
   };
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between">
-        <Box display="flex" alignItems="flex-start" gap={2}>
-          {/* Avatar */}
-          <Avatar
-            sx={{
-              width: 40,
-              height: 40,
-              bgcolor: comment?.isAnonymous
-                ? theme.palette.grey[400]
-                : theme.palette.primary.dark,
-              color: "#fff",
-            }}
-            component="div"
-            onClick={(e) => setShowAnonymousMenu(e.currentTarget)}
-          >
-            {comment?.isAnonymous ? (
-              <VisibilityOffOutlined />
-            ) : (
-              comment?.author?.fullname?.slice(0, 1)
-            )}
-          </Avatar>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="flex-start"
+      >
+        {/* Display mode */}
+        {!isEditMode && (
+          <Box display="flex" gap={2} width="100%">
+            {/* Avatar */}
+            <Avatar
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: comment?.isAnonymous
+                  ? theme.palette.grey[400]
+                  : theme.palette.primary.dark,
+                color: "#fff",
+              }}
+            >
+              {comment?.isAnonymous ? (
+                <VisibilityOffOutlined />
+              ) : (
+                comment?.author?.fullname?.slice(0, 1)
+              )}
+            </Avatar>
 
-          {/* Comment Details */}
-          <Box>
-            {/* Name & Timestamp */}
-            <Box display="flex" alignItems="center" gap={1}>
-              <Typography variant="body2" fontWeight="bold">
-                {comment?.isAnonymous
-                  ? "Anonymous"
-                  : comment?.author?.fullname?.trim()}
-              </Typography>
-              <Typography variant="caption" color="grey">
-                {comment?.time ? formatElapsedTime(comment?.time) : "Just now"}
+            {/* Comment Details */}
+            <Box>
+              {/* Name & Timestamp */}
+              <Box display="flex" alignItems="center" gap={1}>
+                <Typography variant="body2" fontWeight="bold">
+                  {comment?.isAnonymous
+                    ? "Anonymous"
+                    : comment?.author?.fullname?.trim()}
+                </Typography>
+                <Typography variant="caption" color="grey">
+                  {comment?.time
+                    ? formatElapsedTime(comment?.time)
+                    : "Just now"}
+                </Typography>
+              </Box>
+
+              {/* Comment Text */}
+              <Typography variant="body2" color="text.primary" sx={{ mt: 0.5 }}>
+                {isExpanded && comment?.content
+                  ? comment.content
+                  : comment?.content && comment.content.length > 100
+                  ? comment.content.slice(0, 100) + "..."
+                  : comment?.content}
+
+                {comment?.content?.length &&
+                  comment?.content?.length > 100 &&
+                  !isExpanded && (
+                    <Button
+                      variant="text"
+                      color="info"
+                      onClick={() => setIsExpanded(true)}
+                      sx={{ textTransform: "none", fontWeight: "bold", ml: 1 }}
+                    >
+                      Read More...
+                    </Button>
+                  )}
               </Typography>
             </Box>
-
-            {/* Comment Text */}
-            <Typography variant="body2" color="text.primary" sx={{ mt: 0.5 }}>
-              {isExpanded && comment?.content
-                ? comment.content
-                : comment?.content && comment.content.length > 100
-                ? comment.content.slice(0, 100) + "..."
-                : comment?.content}
-
-              {comment?.content?.length &&
-                comment?.content?.length > 100 &&
-                !isExpanded && (
-                  <Button
-                    variant="text"
-                    color="info"
-                    onClick={() => setIsExpanded(true)}
-                    sx={{ textTransform: "none", fontWeight: "bold", ml: 1 }}
-                  >
-                    Read More...
-                  </Button>
-                )}
-            </Typography>
           </Box>
-        </Box>
+        )}
+
+        {/* Edit mode */}
+        {isEditMode && (
+          <Box display="flex" gap={2} width="100%">
+            {/* Avatar */}
+            <Avatar
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: editedComment?.isAnonymous
+                  ? theme.palette.grey[400]
+                  : theme.palette.primary.dark,
+                color: "#fff",
+              }}
+              component="div"
+              onClick={(e) => setShowAnonymousMenu(e.currentTarget)}
+            >
+              {editedComment?.isAnonymous ? (
+                <VisibilityOffOutlined />
+              ) : (
+                editedComment?.author?.fullname?.slice(0, 1)
+              )}
+            </Avatar>
+
+            {/* Comment Edit Content */}
+            <Box sx={{ width: "100%" }}>
+              {/* Name & Timestamp */}
+              <Box display="flex" alignItems="center" gap={1}>
+                <Typography variant="body2" fontWeight="bold">
+                  {editedComment?.isAnonymous
+                    ? "Anonymous"
+                    : editedComment?.author?.fullname?.trim()}
+                </Typography>
+                <Typography variant="caption" color="grey">
+                  {editedComment?.time
+                    ? formatElapsedTime(editedComment?.time)
+                    : "Just now"}
+                </Typography>
+              </Box>
+
+              {/* Edit Input */}
+              <Box sx={{ mt: 0.5 }}>
+                <Input
+                  name="content"
+                  size="small"
+                  fullWidth
+                  multiline
+                  sx={{
+                    fontSize: 16,
+                    outlineColor: theme.palette.secondary.light,
+                  }}
+                  autoFocus
+                  value={editedComment?.content}
+                  onChange={handleCommentChange}
+                  endAdornment={
+                    <InputAdornment position="end">
+                      <Box display="flex" gap={1}>
+                        {!editedComment?.content && (
+                          <Button
+                            variant="text"
+                            color="info"
+                            onClick={() => setIsEditMode(false)}
+                            sx={{ textTransform: "none" }}
+                          >
+                            Cancel
+                          </Button>
+                        )}
+                        <Button
+                          variant="text"
+                          color="info"
+                          onClick={handleUpdateComment}
+                          disabled={
+                            !editedComment?.content || editedCommentLoading
+                          }
+                          sx={{ textTransform: "none" }}
+                        >
+                          {editedCommentLoading ? "Saving..." : "Save"}
+                        </Button>
+                      </Box>
+                    </InputAdornment>
+                  }
+                />
+              </Box>
+            </Box>
+          </Box>
+        )}
+
+        {/* Comment actions menu button */}
         {!isEditMode && user?.id === comment.authorId && (
           <IconButton
             onClick={(event) => setCommentAnchorEl(event.currentTarget)}
@@ -139,43 +235,9 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
         )}
       </Box>
 
-      {isEditMode && (
-        <Box mt={2}>
-          <InputBase
-            name="content"
-            size="small"
-            fullWidth
-            sx={{ fontSize: 16, outlineColor: theme.palette.secondary.light }}
-            autoFocus
-            value={editedComment?.content}
-            onChange={handleCommentChange}
-            endAdornment={
-              <InputAdornment position="end">
-                {editedComment?.content ? (
-                  <Button
-                    variant="text"
-                    color="info"
-                    onClick={handleUpdateComment}
-                    disabled={editedCommentLoading}
-                  >
-                    {editedCommentLoading ? "Saving..." : "Save"}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="text"
-                    color="info"
-                    onClick={() => setIsEditMode(false)}
-                  >
-                    Cancel
-                  </Button>
-                )}
-              </InputAdornment>
-            }
-          />
-        </Box>
-      )}
-
       <Divider sx={{ my: 1.5 }} />
+
+      {/* Comment settings menu */}
       <Menu
         anchorEl={commentAnchorEl}
         open={commentSettingOpen}
@@ -204,17 +266,18 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
           Delete
         </MenuItem>
       </Menu>
-      {/* Show Delete Dialog */}
+
+      {/* Delete confirmation dialog */}
       <ConfirmationDialog
         open={showDeleteDialog}
-        title="Delete Category"
+        title="Delete Comment"
         message="Are you sure you want to delete this comment?"
         loading={editedCommentLoading}
         onConfirm={handleConfirmDelete}
         onCancel={handleCancelDelete}
       />
 
-      {/* Anonymous comment option */}
+      {/* Anonymous comment option menu */}
       <Menu
         anchorEl={showAnonymousMenu}
         open={showMenuOpen}
@@ -231,6 +294,7 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
         <MenuItem
           onClick={() =>
             setEditedComment({
+              ...editedComment,
               isAnonymous: false,
             })
           }
@@ -241,6 +305,7 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
         <MenuItem
           onClick={() =>
             setEditedComment({
+              ...editedComment,
               isAnonymous: true,
             })
           }

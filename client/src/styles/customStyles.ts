@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Card,
   CardActionArea,
   cardActionAreaClasses,
@@ -166,10 +167,10 @@ export const IdeaCustomCard = styled(Card)(({ theme }) => ({
   backgroundColor: theme.palette.background.paper,
 }));
 
-export const VoteIconBox = styled(Box)(({ theme }) => ({
+export const VoteIconBox = styled(Button)(({ theme }) => ({
   display: "flex",
   alignItems: "center",
-  gap: theme.spacing(0.5),
+  gap: theme.spacing(0.2),
   cursor: "pointer",
 }));
 

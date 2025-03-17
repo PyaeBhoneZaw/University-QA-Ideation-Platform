@@ -58,14 +58,14 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   const { user } = useAuthStore();
   const { commentList, commentListLoading } = useCommentStore();
   const { interactions } = useIdeaInteraction();
-  const { upVoteIdea, downVoteIdea } = interactions;
+  const { upVoteIdea, downVoteIdea, votesLoading } = interactions;
   const { addNewComment, newComment, setNewComment, commentLoading } =
     useComment();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
-  const { setIdea } = useIdeaStore();
+  const { setIdea, ideaOnFeed, setIdeaOnFeed } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
 
@@ -109,7 +109,10 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
     });
   }, [commentListLoading, idea]);
 
-  React.useEffect(() => {}, []);
+  React.useEffect(() => {
+    setIdeaOnFeed(idea);
+    console.log("Idea On Feed:", idea);
+  }, []);
 
   return (
     <React.Fragment>
@@ -123,7 +126,9 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 variant="subtitle2"
                 color={theme.palette.text.primary}
               >
-                {idea.isAnonymous ? "Anonymous" : `${idea.author.fullname}`}
+                {ideaOnFeed?.isAnonymous
+                  ? "Anonymous"
+                  : `${ideaOnFeed?.author.fullname}`}
               </Typography>
 
               <Typography variant="caption" color={theme.palette.primary.dark}>
@@ -154,10 +159,10 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               horizontal: "right",
             }}
           >
-            {currentUserId !== idea.authorId && (
+            {currentUserId !== ideaOnFeed?.authorId && (
               <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
             )}
-            {currentUserId === idea.authorId && (
+            {currentUserId === ideaOnFeed?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
             )}
           </Menu>
@@ -171,15 +176,15 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             sx={{ marginY: 1, fontWeight: "bold" }}
             color={theme.palette.text.primary}
           >
-            {idea.title}
+            {ideaOnFeed?.title}
           </Typography>
 
           {/* Category tags */}
           <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {idea.categories && idea.categories.length > 0 ? (
+            {ideaOnFeed?.categories && ideaOnFeed?.categories.length > 0 ? (
               <>
-                {idea.categories
-                  .slice(0, showAll ? idea.categories.length : 3)
+                {ideaOnFeed?.categories
+                  .slice(0, showAll ? ideaOnFeed?.categories.length : 3)
                   .map((item, index) => (
                     <CategoryChip key={index}>
                       <Typography
@@ -191,7 +196,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                     </CategoryChip>
                   ))}
 
-                {idea.categories.length > 3 && !showAll && (
+                {ideaOnFeed?.categories.length > 3 && !showAll && (
                   <CategoryChip
                     onClick={() => setShowAll(true)}
                     sx={{ cursor: "pointer" }}
@@ -223,7 +228,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             sx={{ marginY: 2 }}
             color={theme.palette.text.primary}
           >
-            {idea.description}
+            {ideaOnFeed?.description}
           </Typography>
           {/* File attachment */}
           {idea?.attachedFile && (
@@ -255,10 +260,14 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             mt={2}
           >
             {/* Left side: icons + numbers */}
-            <Box display="flex" alignItems="center" gap={3}>
+            <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
-              <VoteIconBox onClick={() => upVoteIdea(idea?.id)}>
-                {idea.upvoted ? (
+              <VoteIconBox
+                onClick={() => upVoteIdea(idea?.id)}
+                disabled={votesLoading}
+              >
+                {ideaOnFeed?.userVote != null &&
+                ideaOnFeed?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -274,13 +283,17 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                   />
                 )}
                 <Typography variant="caption" color="info">
-                  {idea.upCount}
+                  {ideaOnFeed?.upCount}
                 </Typography>
               </VoteIconBox>
 
               {/* Downvote */}
-              <VoteIconBox onClick={() => downVoteIdea(idea?.id)}>
-                {idea.downvoted ? (
+              <VoteIconBox
+                onClick={() => downVoteIdea(idea?.id)}
+                disabled={votesLoading}
+              >
+                {ideaOnFeed?.userVote != null &&
+                ideaOnFeed?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -294,7 +307,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                   />
                 )}
                 <Typography variant="caption" color="text.primary">
-                  {idea.downCount}
+                  {ideaOnFeed?.downCount}
                 </Typography>
               </VoteIconBox>
 
@@ -302,10 +315,11 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               <VoteIconBox>
                 <ChatBubbleOutlineSharp
                   fontSize="small"
+                  color="secondary"
                   sx={{ marginRight: 1 }}
                 />
                 <Typography variant="caption" color="text.primary">
-                  {idea.commentCount}
+                  {ideaOnFeed?.commentCount}
                 </Typography>
               </VoteIconBox>
             </Box>
@@ -316,7 +330,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 sx={{ marginRight: 1, color: theme.palette.secondary.light }}
               />
               <Typography variant="caption" color="text.primary">
-                {idea.views}
+                {ideaOnFeed?.views}
               </Typography>
             </Box>
           </Box>
