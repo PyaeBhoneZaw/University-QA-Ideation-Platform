@@ -13,7 +13,7 @@ import { useIdeas } from "../../hooks/ideas/useIdeas";
 import PreivewIdeasSkeleton from "../../components/utils/PreivewIdeasSkeleton";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useCategory } from "../../hooks/categories/useCategory";
-import IdeaSubmitBtn from "../../components/ideas/ideaSubmitBtn";
+import IdeaSubmitBtn from "../../components/ideas/IdeaSubmitBtn";
 import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
 
 const MyIdeas = () => {

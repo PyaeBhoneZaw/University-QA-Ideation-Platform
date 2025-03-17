@@ -30,6 +30,7 @@ const CategoryPage = () => {
   const {
     categories,
     categoriesLoading,
+    categoryLoading,
     category,
     setCategory,
     clearCategory,
@@ -61,7 +62,7 @@ const CategoryPage = () => {
     clearCategory();
     setDialogMode("add");
     setDialogOpen(true);
-  };;
+  };
 
   const handleEditClick = (category: Category) => {
     setCategory(category);
@@ -252,6 +253,7 @@ const CategoryPage = () => {
 
         <ConfirmationDialog
           open={deleteDialogOpen}
+          loading={categoryLoading}
           title="Delete Category"
           message="Are you sure you want to delete this category?"
           onConfirm={handleConfirmDelete}

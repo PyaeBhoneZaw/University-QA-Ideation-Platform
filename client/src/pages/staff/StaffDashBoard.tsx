@@ -15,7 +15,7 @@ import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { useCategory } from "../../hooks/categories/useCategory";
 import { useIdeaStore } from "../../stores/useIdeaStore";
-import IdeaSubmitBtn from "../../components/ideas/ideaSubmitBtn";
+import IdeaSubmitBtn from "../../components/ideas/IdeaSubmitBtn";
 
 const StaffDashBoard = () => {
   const [showDialog, setShowDialog] = React.useState<boolean>(false);

@@ -2,7 +2,7 @@ import axios from "axios";
 import { useCategoryStore } from "../../stores/useCategoriesStore";
 import { API_BASE_URL } from "../../utils/apiConfig";
 import { showErrorMessage, showSuccessMessage } from "../../utils/toastUtils";
-import { Category } from "../../types/idea";
+import { Category } from "../../types/category";
 
 export const useCategory = () => {
   const {
@@ -75,7 +75,13 @@ export const useCategory = () => {
       );
 
       if (response.data.success) {
-        setCategories(updatedData);
+        setCategories(
+          categories.map((category) =>
+            category.id === categoryId
+              ? { ...category, ...updatedData }
+              : category
+          )
+        );
         fetchCategories();
         if (onSuccess) onSuccess();
       }

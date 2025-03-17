@@ -1,10 +1,6 @@
 import axios from "axios";
 import React, { useState } from "react";
-import {
-  showErrorMessage,
-  showInfoMessage,
-  showSuccessMessage,
-} from "../../utils/toastUtils";
+import { showErrorMessage, showSuccessMessage } from "../../utils/toastUtils";
 import { API_BASE_URL } from "../../utils/apiConfig";
 
 const useTerm = () => {

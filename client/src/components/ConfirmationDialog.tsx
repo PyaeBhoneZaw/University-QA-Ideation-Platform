@@ -6,7 +6,6 @@ import {
   Button,
 } from "@mui/material";
 import { CustomConfirmDialog } from "../styles/customStyles";
-import { useCategoryStore } from "../stores/useCategoriesStore";
 
 interface ConfirmationDialogProps {
   open: boolean;

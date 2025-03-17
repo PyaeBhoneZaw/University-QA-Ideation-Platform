@@ -8,10 +8,11 @@ import {
   Button,
   Box,
 } from "@mui/material";
-import Grid2 from '@mui/material/Grid2';
-import theme from "../theme/theme";
+import Grid2 from "@mui/material/Grid2";
+
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
+import theme from "../../theme/theme";
 
 interface ClosureDatesDialogProps {
   open: boolean;
@@ -34,7 +35,7 @@ export const ClosureDatesDialog = ({
     console.log("Final Closure Date:", finalClosureDate);
     console.log("Description:", description);
     onClose();
-  }
+  };
 
   return (
     <ThemeProvider theme={theme}>
@@ -45,14 +46,31 @@ export const ClosureDatesDialog = ({
         fullWidth
         slotProps={{
           paper: {
-            sx: { borderRadius: 3, padding: 2, backgroundColor: theme.palette?.background?.default },
+            sx: {
+              borderRadius: 3,
+              padding: 2,
+              backgroundColor: theme.palette?.background?.default,
+            },
           },
         }}
       >
-        <DialogTitle sx={{ fontWeight: "bold", fontSize: "1.5rem", color: theme.palette?.text?.secondary }}>Closure Dates Setup</DialogTitle>
+        <DialogTitle
+          sx={{
+            fontWeight: "bold",
+            fontSize: "1.5rem",
+            color: theme.palette?.text?.secondary,
+          }}
+        >
+          Closure Dates Setup
+        </DialogTitle>
         <DialogContent>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Typography variant="subtitle1" color={theme.palette?.text?.secondary} >Academic Year Title</Typography>
+            <Typography
+              variant="subtitle1"
+              color={theme.palette?.text?.secondary}
+            >
+              Academic Year Title
+            </Typography>
             <TextField
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
@@ -64,10 +82,20 @@ export const ClosureDatesDialog = ({
             />
             <Grid2 container spacing={2}>
               <Grid2 size={6} component="div">
-                <Typography variant="subtitle1" color={theme.palette?.text?.secondary} >Closure Dates</Typography>
+                <Typography
+                  variant="subtitle1"
+                  color={theme.palette?.text?.secondary}
+                >
+                  Closure Dates
+                </Typography>
               </Grid2>
               <Grid2 size={6} component="div">
-                <Typography variant="subtitle1" color={theme.palette?.text?.secondary} >Final Closure Dates</Typography>
+                <Typography
+                  variant="subtitle1"
+                  color={theme.palette?.text?.secondary}
+                >
+                  Final Closure Dates
+                </Typography>
               </Grid2>
             </Grid2>
 
@@ -97,7 +125,12 @@ export const ClosureDatesDialog = ({
                 />
               </Grid2>
             </Grid2>
-            <Typography variant="subtitle1" color={theme.palette?.text?.secondary}>Description</Typography>
+            <Typography
+              variant="subtitle1"
+              color={theme.palette?.text?.secondary}
+            >
+              Description
+            </Typography>
             <TextField
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -112,10 +145,19 @@ export const ClosureDatesDialog = ({
           </Box>
         </DialogContent>
         <DialogActions sx={{ justifyContent: "center", gap: 9 }}>
-          <Button onClick={handleSave} variant="contained" sx={{ borderRadius: 4, backgroundColor: "#333", width: '100px' }}>
+          <Button
+            onClick={handleSave}
+            variant="contained"
+            sx={{ borderRadius: 4, backgroundColor: "#333", width: "100px" }}
+          >
             Save
           </Button>
-          <Button onClick={onClose} variant="contained" color="error" sx={{ borderRadius: 4, width: '100px' }}>
+          <Button
+            onClick={onClose}
+            variant="contained"
+            color="error"
+            sx={{ borderRadius: 4, width: "100px" }}
+          >
             Cancel
           </Button>
         </DialogActions>

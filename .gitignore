@@ -11,3 +11,5 @@ migrations
 .vscode
 
 !.env.example
+# Local Netlify folder
+.netlify
