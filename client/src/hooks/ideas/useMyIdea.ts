@@ -9,7 +9,6 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { DisplayIdea } from "../../types/idea";
 import { useIdeas } from "./useIdeas";
 
-// Create an axios instance with default configuration
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 60000, // 60 second timeout
@@ -20,8 +19,8 @@ const api = axios.create({
   },
 });
 
-// Retry logic for axios requests
-const axiosRetry = async (apiCall, retries = 3) => {
+// Retry logic
+const axiosRetry = async (apiCall: any, retries = 3) => {
   let lastError;
 
   for (let i = 0; i < retries; i++) {
@@ -171,7 +170,7 @@ export const useMyIdea = () => {
     }
   };
 
-  //Upload Document in Idea Submission
+  //Upload Document
   const uploadFile = async (file: File): Promise<string> => {
     if (file.size > 15 * 1024 * 1024) {
       toast.error(
