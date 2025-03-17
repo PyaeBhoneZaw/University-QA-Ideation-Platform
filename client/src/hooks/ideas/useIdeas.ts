@@ -19,30 +19,6 @@ export const useIdeas = () => {
     [ideaId: number]: boolean;
   }>({});
 
-  const fetchVotes = async (ideaId: number) => {
-    try {
-      const response = await axios.get(
-        `${API_BASE_URL}/ideas/${ideaId}/vote/count`,
-        {
-          withCredentials: true,
-        }
-      );
-
-      if (response?.data?.success) {
-        console.log("✅ Vote count retrieved:", response.data.result);
-        updateIdeaInList(ideaId, {
-          upCount: response.data.result.upCount,
-          downCount: response.data.result.downCount,
-        });
-        return response.data.result;
-      }
-    } catch (error: any) {
-      console.error("❌ Error fetching vote count:", error);
-      showErrorMessage(error);
-    }
-    return null;
-  };
-
   const fetchIdeas = async () => {
     setIdeaListLoading(true);
 
@@ -118,7 +94,7 @@ export const useIdeas = () => {
       showErrorMessage(error);
       updateIdeaInList(ideaId, { userVote: initialUserVote });
     } finally {
-      fetchVotes(ideaId);
+      //fetchVotes(ideaId);
       setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
     }
   };
@@ -131,7 +107,7 @@ export const useIdeas = () => {
 
     // Optimistic UI update
     if (idealist[index].userVote?.type === "DOWN") {
-      upVoteIdeaInList(ideaId, {
+      updateIdeaInList(ideaId, {
         userVote: null,
         downCount: Math.max((idealist[index]?.downCount ?? 0) - 1, 0),
       });
@@ -166,14 +142,14 @@ export const useIdeas = () => {
       if (!response?.data?.success) {
         console.error("Upvote failed");
       }
-      //getVotesCountByIdeaId(ideaId);
+
       console.log("Idea upvoted successfully:", response.data.result);
     } catch (error) {
       console.error("Error upvoting idea:", error);
       showErrorMessage(error);
       updateIdeaInList(ideaId, { userVote: initialUserVote });
     } finally {
-      fetchVotes(ideaId);
+      //fetchVotes(ideaId);
       setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
     }
   };

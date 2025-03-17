@@ -42,6 +42,6 @@ export interface IdeaAndCategory {
 }
 
 export interface Vote {
-  userId: number;
+  userId: number | undefined;
   type: string;
 }

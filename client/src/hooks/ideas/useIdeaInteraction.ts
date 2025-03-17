@@ -82,7 +82,7 @@ export const useIdeaInteraction = () => {
       if (!response?.data?.success) {
         console.error("Upvote failed");
       }
-      //getVotesCountByIdeaId(ideaId);
+
       console.log("Idea upvoted successfully:", response.data.result);
     } catch (error) {
       console.error("Error upvoting idea:", error);
@@ -90,38 +90,39 @@ export const useIdeaInteraction = () => {
       setIdeaOnFeed({ userVote: initialUserVote });
     } finally {
       setVotesLoading(false);
-      getVotesCountByIdeaId(ideaId);
+      // getVotesCountByIdeaId(ideaId);
     }
   };
 
   const downVoteIdea = async (ideaId: number) => {
-    let initialUserVote = ideaOnFeed?.userVote;
     setVotesLoading(true);
-    if (!ideaOnFeed) return;
+    let initialUserVote = ideaOnFeed?.userVote;
     // Optimistic UI update
+    if (!ideaOnFeed) return;
+
     if (ideaOnFeed.userVote?.type === "DOWN") {
       setIdeaOnFeed({
         userVote: null,
-        downCount: Math.max((ideaOnFeed?.downCount ?? 0) - 1, 0),
+        downCount: Math.max((ideaOnFeed.downCount ?? 0) - 1, 0),
       });
     } else if (ideaOnFeed.userVote?.type === "UP") {
       setIdeaOnFeed({
         userVote: {
           ...ideaOnFeed.userVote,
+          userId: ideaOnFeed.userId,
           type: "DOWN",
-          userId: ideaOnFeed?.userId,
         },
+        upCount: Math.max((ideaOnFeed.upCount ?? 0) - 1, 0),
         downCount: (ideaOnFeed.downCount ?? 0) + 1,
-        upCount: Math.max((ideaOnFeed?.upCount ?? 0) - 1, 0),
       });
     } else {
       setIdeaOnFeed({
         userVote: {
           ...ideaOnFeed.userVote,
+          userId: ideaOnFeed.userId,
           type: "DOWN",
-          userId: ideaOnFeed?.userId,
         },
-        downCount: (ideaOnFeed?.downCount ?? 0) + 1,
+        downCount: (ideaOnFeed.downCount ?? 0) + 1,
       });
     }
 
@@ -133,17 +134,18 @@ export const useIdeaInteraction = () => {
       );
 
       if (!response?.data?.success) {
-        console.error("Upvote failed");
+        console.error("Downvote failed");
       }
-      //getVotesCountByIdeaId(ideaId);
-      console.log("Idea upvoted successfully:", response.data.result);
+
+      console.log("Idea downvoted successfully:", response.data.result);
     } catch (error) {
-      console.error("Error upvoting idea:", error);
-      showErrorMessage(error);
       setIdeaOnFeed({ userVote: initialUserVote });
+      console.error("Error downvoting idea:", error);
+      showErrorMessage(error);
     } finally {
+      // getVotesCountByIdeaId(ideaId);
       setVotesLoading(false);
-      getVotesCountByIdeaId(ideaId);
+      // Revert state in case of failure
     }
   };
 

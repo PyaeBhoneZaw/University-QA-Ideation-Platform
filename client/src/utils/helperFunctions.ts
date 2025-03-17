@@ -57,17 +57,19 @@ export const formatFileName = (url: string): string => {
 
   return trimmedFileName + fileExt;
 };
-
 export const formatElapsedTime = (isoTimestamp: string): string => {
   const commentTime = new Date(isoTimestamp);
   const now = new Date();
 
   const diffInMs = now.getTime() - commentTime.getTime();
-  const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+  const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
 
-  if (diffInHours < 1) {
+  if (diffInMinutes < 1) {
     return "Just now";
+  } else if (diffInMinutes < 60) {
+    return `${diffInMinutes}min${diffInMinutes !== 1 ? "s" : ""}`;
   } else if (diffInHours < 24) {
     return `${diffInHours}hr${diffInHours !== 1 ? "s" : ""}`;
   } else if (diffInDays < 2) {

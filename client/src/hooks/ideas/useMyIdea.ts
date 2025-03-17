@@ -9,6 +9,37 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { DisplayIdea } from "../../types/idea";
 import { useIdeas } from "./useIdeas";
 
+// Create an axios instance with default configuration
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 60000, // 60 second timeout
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
+
+// Retry logic for axios requests
+const axiosRetry = async (apiCall, retries = 3) => {
+  let lastError;
+
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await apiCall();
+    } catch (error) {
+      console.log(`Attempt ${i + 1} failed, retrying...`, error);
+      lastError = error;
+      // Wait a bit before retrying (exponential backoff)
+      await new Promise((resolve) =>
+        setTimeout(resolve, 1000 * Math.pow(2, i))
+      );
+    }
+  }
+
+  throw lastError;
+};
+
 export const useMyIdea = () => {
   const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
   const { user } = useAuthStore();
@@ -47,31 +78,28 @@ export const useMyIdea = () => {
     };
 
     try {
-      // Use fetch instead of Axios
-      const response = await fetch(`${API_BASE_URL}/ideas`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        credentials: "include", // Equivalent to withCredentials: true in Axios
-        body: JSON.stringify(payload),
-      });
+      console.log(`Submit idea request started: ${new Date().toISOString()}`);
 
-      const data = await response.json();
-      console.log(data);
+      const response = await axiosRetry(() => api.post("/ideas", payload));
 
-      if (response.ok && data?.success) {
+      console.log(`Submit idea request completed: ${new Date().toISOString()}`);
+      console.log(response.data);
+
+      if (response.data?.success) {
         showSuccessMessage("Your idea is submitted");
         onSuccess();
         clearIdea();
         fetchIdeas();
       } else {
-        throw new Error(data?.message || "Failed to submit idea.");
+        throw new Error(response.data?.message || "Failed to submit idea.");
       }
     } catch (error: any) {
-      console.error("Fetch error:", error);
-      showErrorMessage(error.message);
+      console.error("Axios error:", error);
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to submit idea";
+      showErrorMessage(errorMessage);
     } finally {
       setIdea({ submitLoading: false });
     }
@@ -116,31 +144,28 @@ export const useMyIdea = () => {
     console.log(payload);
 
     try {
-      // Use fetch instead of Axios
-      const response = await fetch(`${API_BASE_URL}/ideas/${idea.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        credentials: "include", // Equivalent to withCredentials: true in Axios
-        body: JSON.stringify(payload),
-      });
+      console.log(`Edit idea request started: ${new Date().toISOString()}`);
 
-      const data = await response.json();
-      console.log(data);
+      const response = await axiosRetry(() =>
+        api.put(`/ideas/${idea.id}`, payload)
+      );
 
-      if (response.ok && data?.success) {
+      console.log(`Edit idea request completed: ${new Date().toISOString()}`);
+      console.log(response.data);
+
+      if (response.data?.success) {
         showSuccessMessage("Idea edited!");
         onSuccess();
         clearIdea();
         fetchIdeas();
       } else {
-        throw new Error(data?.message || "Failed to edit idea.");
+        throw new Error(response.data?.message || "Failed to edit idea.");
       }
     } catch (error: any) {
-      console.error("Fetch error:", error);
-      showErrorMessage(error.message);
+      console.error("Axios error:", error);
+      const errorMessage =
+        error.response?.data?.message || error.message || "Failed to edit idea";
+      showErrorMessage(errorMessage);
     } finally {
       setIdea({ submitLoading: false });
     }
@@ -154,29 +179,40 @@ export const useMyIdea = () => {
       );
       return "";
     }
+
     try {
+      console.log(`File upload started: ${new Date().toISOString()}`);
+
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/ideas/upload`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          withCredentials: true,
-        }
+      // Use custom axios instance with different content type for file upload
+      const uploadInstance = axios.create({
+        baseURL: API_BASE_URL,
+        timeout: 120000, // 120 second timeout for file uploads
+        withCredentials: true,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      const response = await axiosRetry(() =>
+        uploadInstance.post("/ideas/upload", formData)
       );
 
-      console.log(response);
+      console.log(`File upload completed: ${new Date().toISOString()}`);
+      console.log(response.data);
 
       if (response?.data?.success && response?.data?.result.url) {
         return response?.data?.result.url;
       }
     } catch (error: any) {
-      console.error(error);
-      showErrorMessage(error);
+      console.error("File upload error:", error);
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to upload file";
+      showErrorMessage(errorMessage);
       return "";
     }
     return "";

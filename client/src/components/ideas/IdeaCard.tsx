@@ -76,6 +76,8 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
     }
   }, [idealist]);
 
+  const votesLoading = Boolean(voteLoading[idea.id]);
+
   return (
     <React.Fragment>
       <IdeaCustomCard>
@@ -249,7 +251,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
-                disabled={voteLoading[idea?.id]}
+                disabled={votesLoading}
                 onClick={() =>
                   index !== null && upVoteIdeaInList(idealist[index].id)
                 }
@@ -281,7 +283,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
               {/* Downvote */}
               <VoteIconBox
-                disabled={voteLoading[idea?.id]}
+                disabled={votesLoading}
                 onClick={() =>
                   index !== null && downVoteIdeaInList(idealist[index].id)
                 }
@@ -311,6 +313,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 <ChatBubbleOutlineSharp
                   fontSize="small"
                   sx={{ marginRight: 1 }}
+                  color="secondary"
                 />
                 <Typography variant="caption" color="text.primary">
                   {index != null && idealist[index].commentCount}

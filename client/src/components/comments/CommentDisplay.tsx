@@ -85,9 +85,7 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
               sx={{
                 width: 40,
                 height: 40,
-                bgcolor: comment?.isAnonymous
-                  ? theme.palette.grey[400]
-                  : theme.palette.primary.dark,
+                bgcolor: theme.palette.grey[400],
                 color: "#fff",
               }}
             >
@@ -147,9 +145,7 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
               sx={{
                 width: 40,
                 height: 40,
-                bgcolor: editedComment?.isAnonymous
-                  ? theme.palette.grey[400]
-                  : theme.palette.primary.dark,
+                bgcolor: theme.palette.grey[400],
                 color: "#fff",
               }}
               component="div"
@@ -169,7 +165,7 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
                 <Typography variant="body2" fontWeight="bold">
                   {editedComment?.isAnonymous
                     ? "Anonymous"
-                    : editedComment?.author?.fullname?.trim()}
+                    : user?.fullname?.trim()}
                 </Typography>
                 <Typography variant="caption" color="grey">
                   {editedComment?.time

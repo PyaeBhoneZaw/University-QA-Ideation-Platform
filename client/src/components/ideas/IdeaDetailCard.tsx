@@ -353,6 +353,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 height: 40,
                 mr: 2,
                 cursor: "pointer",
+                bgcolor: theme.palette.grey[400],
               }}
               component="div"
               onClick={(e) => setSendMenuAnchorEl(e.currentTarget)}
