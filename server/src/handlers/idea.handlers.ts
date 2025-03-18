@@ -314,6 +314,7 @@ export const downloadIdeasHandler = handler(async (req, res) => {
   for (const idea of ideas) {
     if (idea.attachedFile) {
       const path = new URL(idea.attachedFile).pathname.split('/').pop()!;
+      const ext = path.split('.').pop();
       try {
         const { data, error } = await supabase.storage
           .from('idea-docs')
@@ -322,7 +323,7 @@ export const downloadIdeasHandler = handler(async (req, res) => {
           logger.error('Error downloading file from supabase', { error, path });
           continue;
         }
-        zip.file(`${idea.title}-attachment`, await data.arrayBuffer());
+        zip.file(`${idea.title}-attachment.${ext}`, await data.arrayBuffer());
       } catch (err) {
         logger.error('Unexpected error downloading attachment', { err, path });
       }
