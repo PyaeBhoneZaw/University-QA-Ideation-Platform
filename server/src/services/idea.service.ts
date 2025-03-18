@@ -10,6 +10,7 @@ import {
 import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
+import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
 
 const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
   include: {
@@ -102,6 +103,7 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
 };
 
 export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
+  const academicYear = await assertAndReturnAcademicYear();
   let orderBy: Prisma.IdeaOrderByWithRelationInput = {};
   if (query.orderStrategy === 'mostComments') {
     orderBy = {
@@ -131,7 +133,12 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
     };
   }
 
-  const where: Prisma.IdeaWhereInput = {};
+  const where: Prisma.IdeaWhereInput = {
+    createdTime: {
+      gte: academicYear.startDate,
+      lte: academicYear.finalDate,
+    },
+  };
 
   if (query.isAnonymous) {
     where.isAnonymous = true;
@@ -161,8 +168,9 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
 
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
-    take: query.limit,
-    skip: query.offset,
+    // commented out for client-side pagination
+    // take: query.limit,
+    // skip: query.offset,
     orderBy,
     where,
     ...ideaValidator,

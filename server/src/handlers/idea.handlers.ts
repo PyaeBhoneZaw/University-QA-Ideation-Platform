@@ -272,6 +272,62 @@ export const downloadIdeasCsvHandler = handler(async (req, res) => {
   csvStream.end();
 });
 
+export const downloadIdeasHandler = handler(async (req, res) => {
+  const logger = pinoLogger.child({ context: 'downloadIdeasHandler' });
+  const ideas = await prisma.idea.findMany({
+    include: {
+      author: {
+        select: {
+          email: true,
+        },
+      },
+    },
+  });
+
+  const zip = new JSZip();
+  const csvStream = format({ headers: true });
+  const csvData: string[] = [];
+
+  // Write CSV data to a string array
+  csvStream.on('data', (chunk) => csvData.push(chunk.toString()));
+  ideas.forEach((idea) => {
+    csvStream.write({
+      id: idea.id,
+      title: idea.title,
+      description: idea.description,
+      authorEmail: idea.author.email,
+      createdAt: idea.createdTime.toISOString(),
+    });
+  });
+  csvStream.end();
+
+  zip.file('ideas.csv', csvData.join(''));
+
+  for (const idea of ideas) {
+    if (idea.attachedFile) {
+      const path = new URL(idea.attachedFile).pathname.split('/').pop()!;
+      try {
+        const { data, error } = await supabase.storage
+          .from('idea-docs')
+          .download(path);
+        if (error) {
+          logger.error('Error downloading file from supabase', { error, path });
+          continue;
+        }
+        zip.file(`${idea.title}-attachment`, await data.arrayBuffer());
+      } catch (err) {
+        logger.error('Unexpected error downloading attachment', { err, path });
+      }
+    }
+  }
+
+  // Generate the zip and send it as a response
+  const zipBuffer = await zip.generateAsync({ type: 'nodebuffer' });
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', 'attachment; filename="ideas.zip"');
+  res.send(zipBuffer);
+});
+
 function assertQaManager(user: {
   role: Role;
 }): user is { role: typeof ROLES.QA_MANAGER } {

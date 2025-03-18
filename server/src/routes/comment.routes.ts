@@ -14,6 +14,7 @@ import {
   getCommentByIdHandler,
   getCommentsHandler,
 } from '../handlers/comment.handlers';
+import { checkClosureDate } from '../middlewares/check-closure-date.middleware';
 
 const commentRoutes = Router();
 
@@ -21,6 +22,10 @@ commentRoutes.post(
   '/',
   authenticate,
   authorize('comment:create'),
+  checkClosureDate({
+    dateType: 'closureDate',
+    error: 'The operations are closed for this academic year',
+  }),
   validate('body', createCommentSchema),
   createCommentHandler,
 );
@@ -44,6 +49,10 @@ commentRoutes.put(
   '/:id',
   authenticate,
   authorize('comment:update'),
+  checkClosureDate({
+    dateType: 'closureDate',
+    error: 'The operations are closed for this academic year',
+  }),
   validate('body', editCommentSchema),
   editCommentHandler,
 );
