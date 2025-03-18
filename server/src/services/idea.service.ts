@@ -102,13 +102,69 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
 };
 
 export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
+  let orderBy: Prisma.IdeaOrderByWithRelationInput = {};
+  if (query.orderStrategy === 'mostComments') {
+    orderBy = {
+      comments: {
+        _count: 'desc',
+      },
+    };
+  }
+
+  if (query.orderStrategy === 'mostRecent') {
+    orderBy = {
+      createdTime: 'desc',
+    };
+  }
+
+  if (query.orderStrategy === 'popular') {
+    orderBy = {
+      votes: {
+        _count: 'desc',
+      },
+    };
+  }
+
+  if (query.orderStrategy === 'mostViewed') {
+    orderBy = {
+      views: 'desc',
+    };
+  }
+
+  const where: Prisma.IdeaWhereInput = {};
+
+  if (query.isAnonymous) {
+    where.isAnonymous = true;
+  }
+
+  if (query.noComments) {
+    where.comments = {
+      none: {},
+    };
+  }
+
+  if (query.categoryIds) {
+    where.categories = {
+      some: {
+        categoryId: {
+          in: query.categoryIds,
+        },
+      },
+    };
+  }
+
+  if (query.departmentId) {
+    where.author = {
+      departmentId: query.departmentId,
+    };
+  }
+
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     take: query.limit,
     skip: query.offset,
-    orderBy: {
-      createdTime: 'desc', // Sorting ideas by creation time in descending order
-    },
+    orderBy,
+    where,
     ...ideaValidator,
   });
 

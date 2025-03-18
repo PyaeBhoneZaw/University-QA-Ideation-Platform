@@ -14,16 +14,33 @@ export const createIdeaSchema = z.object({
   attachedFile: z.string().optional(),
 });
 
-
 export type CreateIdeaSchema = z.infer<typeof createIdeaSchema>;
 
-export const getIdeasSchema = paginationSchema.transform(
-  transformPaginationSchema,
-);
+export const getIdeasSchema = paginationSchema
+  .merge(
+    z.object({
+      isAnonymous: z.preprocess(
+        (value) => value === 'true',
+        z.boolean().optional(),
+      ),
+      noComments: z.preprocess(
+        (value) => value === 'true',
+        z.boolean().optional(),
+      ),
+      categoryIds: z.preprocess(
+        (value) => JSON.parse(value as any).map(Number),
+        z.array(z.number()).optional(),
+      ),
+      orderStrategy: z
+        .enum(['mostComments', 'mostRecent', 'popular', 'mostViewed'])
+        .optional(),
+      departmentId: z.number().optional(),
+    }),
+  )
+  .transform(transformPaginationSchema);
 
 export type GetIdeasSchema = z.infer<typeof getIdeasSchema>;
 
 export const updateIdeaSchema = createIdeaSchema;
 
-export type UpdateIdeaSchema = z.infer<typeof updateIdeaSchema>; 
-
+export type UpdateIdeaSchema = z.infer<typeof updateIdeaSchema>;

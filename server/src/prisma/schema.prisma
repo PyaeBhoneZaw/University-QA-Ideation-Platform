@@ -60,7 +60,6 @@ model TermsAndConditions {
   @@map("terms_and_conditions")
 }
 
-
 model Category {
   id        Int            @id @default(autoincrement())
   name      String
@@ -80,7 +79,7 @@ model Idea {
   attachedFile String?        @map("attached_file")
   createdTime  DateTime       @default(now()) @map("Created_Time")
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
-  views        Int            @default(0)  // New field for counting views
+  views        Int            @default(0) // New field for counting views
   categories   IdeaCategory[]
   comments     Comment[]
   votes        Vote[]
@@ -100,15 +99,13 @@ model IdeaCategory {
 
 model AcademicYear {
   id           Int      @id @default(autoincrement()) @map("Id")
-  academicYear  String   @unique @map("ACYear")
+  academicYear String   @unique @map("ACYear")
   startDate    DateTime @map("Start_Date") @db.Timestamp(6)
   closureDate  DateTime @map("Closure_Date") @db.Timestamp(6)
   finalDate    DateTime @map("Final_Date") @db.Timestamp(6)
 
-  @@map("acadmic_years") 
+  @@map("acadmic_years")
 }
-
-
 
 model Comment {
   id          Int     @id @default(autoincrement())
@@ -127,7 +124,6 @@ enum VoteType {
   UP
   DOWN
 }
-
 
 model Vote {
   id     Int      @id @default(autoincrement())
