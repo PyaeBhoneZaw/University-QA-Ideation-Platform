@@ -28,6 +28,7 @@ import prisma from '../prisma';
 import { Role, ROLES } from '../constants/role.constants';
 import { AppError } from '../utils/errors.utils';
 import { format } from 'fast-csv';
+import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
 
 const bucketUrl =
   process.env.SUPABASE_PROJECT_URL + '/storage/v1/object/public/';
@@ -273,6 +274,7 @@ export const downloadIdeasCsvHandler = handler(async (req, res) => {
 });
 
 export const downloadIdeasHandler = handler(async (req, res) => {
+  const { startDate, finalDate } = await assertAndReturnAcademicYear();
   const logger = pinoLogger.child({ context: 'downloadIdeasHandler' });
   const ideas = await prisma.idea.findMany({
     include: {
@@ -280,6 +282,12 @@ export const downloadIdeasHandler = handler(async (req, res) => {
         select: {
           email: true,
         },
+      },
+    },
+    where: {
+      createdTime: {
+        gte: startDate,
+        lte: finalDate,
       },
     },
   });
