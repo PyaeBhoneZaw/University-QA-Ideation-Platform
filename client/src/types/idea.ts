@@ -1,4 +1,5 @@
 import { Members } from "./user";
+import { Category } from "./category";
 
 export interface Idea {
   id: number | null;
@@ -24,16 +25,20 @@ export interface DisplayIdea {
   updatedTime: string;
   author: Members;
   categories: IdeaAndCategory[];
-  upvote: number;
-  downvote: number;
-  comments: number;
+  upCount: number;
+  downCount: number;
+  commentCount: number;
   views: number;
-  upvoted?: boolean; // current user upvoted
-  downvoted?: boolean; // current user downvoted
+  userVote: userVote;
 }
 
 export interface IdeaAndCategory {
   ideaId: number;
   categoryId: number;
   category: Category;
+}
+
+interface userVote {
+  userId: number;
+  type: string;
 }

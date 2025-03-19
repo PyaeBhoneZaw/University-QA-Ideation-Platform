@@ -25,7 +25,6 @@ import {
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
 import { ChatBubbleOutlineSharp } from "@mui/icons-material";
-import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
@@ -38,14 +37,6 @@ interface IdeaCardProps {
 const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
-
-  // Set default values for UI check
-  idea.upvoted = idea.upvoted || false;
-  idea.downvoted = idea.downvoted || false;
-  idea.comments = idea.comments || 0;
-  idea.views = idea.views || 0;
-  idea.upvote = idea.upvote || 0;
-  idea.downvote = idea.downvote || 0;
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
@@ -219,7 +210,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             <Box display="flex" alignItems="center" gap={3}>
               {/* Upvote */}
               <VoteIconBox onClick={() => console.log(`Upvote ${idea.id}`)}>
-                {idea.upvoted ? (
+                {idea.userVote?.type === 'UP' ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -238,13 +229,13 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   variant="caption"
                   color={theme.palette.text.primary}
                 >
-                  {idea.upvote}
+                  {idea.upCount}
                 </Typography>
               </VoteIconBox>
 
               {/* Downvote */}
               <VoteIconBox onClick={() => console.log(`Downvote ${idea.id}`)}>
-                {idea.downvoted ? (
+                {idea.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -258,7 +249,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   />
                 )}
                 <Typography variant="caption" color="text.primary">
-                  {idea.downvote}
+                  {idea.downCount}
                 </Typography>
               </VoteIconBox>
 
@@ -269,7 +260,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   sx={{ marginRight: 1 }}
                 />
                 <Typography variant="caption" color="text.primary">
-                  {idea.comments}
+                  {idea.commentCount}
                 </Typography>
               </VoteIconBox>
             </Box>
