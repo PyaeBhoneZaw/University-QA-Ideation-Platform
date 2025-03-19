@@ -34,6 +34,7 @@ export const getIdeasSchema = paginationSchema
       ),
       orderStrategy: z
         .enum(['mostComments', 'mostRecent', 'popular', 'mostViewed'])
+        .default('mostRecent')
         .optional(),
       departmentId: z.number().optional(),
     }),
