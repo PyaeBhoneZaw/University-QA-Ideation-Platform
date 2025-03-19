@@ -42,16 +42,7 @@ export const createIdeaHandler = handler(async (req, res) => {
 });
 
 export const getIdeasHandler = handler(async (req, res) => {
-  const query = getIdeasSchema.parse({
-    page: req.query.page ? parseInt(req.query.page as string) : 1,
-    limit: req.query.limit ? parseInt(req.query.limit as string) : 20,
-    isAnonymous:
-      req.query.isAnonymous ? req.query.isAnonymous === 'true' : undefined,
-    noComments:
-      req.query.noComments ? req.query.noComments === 'true' : undefined,
-  });
-
-  const result = await getIdeas(query, req.user.id);
+  const result = await getIdeas(req.query as any, req.user.id);
   res.json({
     success: true,
     result,

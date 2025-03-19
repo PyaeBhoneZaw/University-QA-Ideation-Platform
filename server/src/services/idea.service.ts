@@ -104,27 +104,23 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
 
 export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
   const academicYear = await assertAndReturnAcademicYear();
-  let orderBy: Prisma.IdeaOrderByWithRelationInput = {};
+  let orderBy: any = [];
   if (query.orderStrategy === 'mostComments') {
-    orderBy = {
+    orderBy.push({
       comments: {
         _count: 'desc',
       },
-    };
-  }
-
-  if (query.orderStrategy === 'popular') {
-    orderBy = {
+    });
+  } else if (query.orderStrategy === 'popular') {
+    orderBy.push({
       votes: {
         _count: 'desc',
       },
-    };
-  }
-
-  if (query.orderStrategy === 'mostViewed') {
-    orderBy = {
+    });
+  } else if (query.orderStrategy === 'mostViewed') {
+    orderBy.push({
       views: 'desc',
-    };
+    });
   }
 
   const where: Prisma.IdeaWhereInput = {
@@ -159,15 +155,15 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
       departmentId: query.departmentId,
     };
   }
+  orderBy.push({
+    createdTime: 'desc',
+  });
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     // commented out for client-side pagination
     // take: query.limit,
     // skip: query.offset,
-    orderBy: {
-      ...orderBy,
-      createdTime: 'desc',
-    },
+    orderBy,
     where,
     ...ideaValidator,
   });
