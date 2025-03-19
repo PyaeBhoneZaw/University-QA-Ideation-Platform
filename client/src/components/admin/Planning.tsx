@@ -1,124 +1,217 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
 import {
   Box,
+  Typography,
   Button,
   Card,
   CardContent,
-  Divider,
-  TextField,
-  Typography,
+  CardActions,
+  Grid,
+  Chip,
+  useMediaQuery,
+  Container,
+  Skeleton,
 } from "@mui/material";
-import dayjs from "dayjs";
-import React from "react";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { CustomDatePicker } from "../../styles/customStyles";
+import { ThemeProvider } from "@mui/material/styles";
+import theme from "../../theme/theme";
+import { Add as AddIcon, Edit as EditIcon } from "@mui/icons-material";
+import ClosureDatesDialog from "../utils/ClosureDatesDialog";
+import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
+import { AcademicTerm, AcademicTermRequest } from "../../types/academic-term";
 
-const Planning = () => {
-  const [terms, setTerms] = React.useState([
-    { id: 1, name: "Term 1", start: "2025 May", end: "2025 Sept" },
-    { id: 2, name: "Term 2", start: "2025 Oct", end: "2026 Feb" },
-  ]);
+const Planning: React.FC = () => {
+  const { terms, loading, refreshAcademicYears, createAcademicYear, updateAcademicYear } = useAcademicYears();
+  const [openDialog, setOpenDialog] = useState<boolean>(false);
+  const [editingTerm, setEditingTerm] = useState<AcademicTerm | null>(null);
+  const isSmallScreen = useMediaQuery("sm");
 
-  const [closureDate, setClosureDate] = React.useState(null);
-  const [finalClosureDate, setFinalClosureDate] = React.useState(null);
-
-  function handleEdit(id: number): void {
-    throw new Error("Function not implemented.");
-  }
-
-  React.useEffect(() => {
-    console.log("Planning Component Mounted!");
+  useEffect(() => {
+    refreshAcademicYears();
   }, []);
 
-  return (
-    <Box
-      display="flex"
-      flexWrap="wrap"
-      gap={2}
-      alignItems="center"
-      flexDirection={{ xs: "column-reverse", md: "row" }}
-    >
-      <Box id="term-setup" flex={{ xs: "1 1 100%", md: "3 1 0" }} width="100%">
-        <Card>
-          <CardContent sx={{ padding: 0 }}>
-            <Box
-              bgcolor="secondary.dark"
-              color="text.secondary"
-              p={1}
-              boxShadow={2}
-            >
-              <Typography variant="h5" fontWeight="bold" p={1}>
-                Closure Date Set Up
-              </Typography>
-            </Box>
-            <Divider />
-            <Box component="form" mt={2} p={2}>
-              <label htmlFor="term">Academic Year (Term) *</label>
-              <TextField
-                id="term"
-                fullWidth
-                variant="outlined"
-                size="small"
-                margin="normal"
-                placeholder="2025-2026(Spring)"
-                color="secondary"
-              />
-              <Box
-                display={{ xs: "block", md: "flex" }}
-                gap={2}
-                alignItems="center"
-              >
-                {/* Use MUI Date Time Picker InBound/Outbound */}
+  const handleOpenDialog = (term: AcademicTerm | null = null): void => {
+    setEditingTerm(term);
+    setOpenDialog(true);
+  };
 
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <Box
-                    display="flex"
-                    flexDirection={{
-                      xs: "column",
-                      md: "row",
-                    }}
-                    gap={2}
-                    mt={2}
-                    width="100%"
-                  >
-                    <Box display="flex" flexDirection="column" width="100%">
-                      <label htmlFor="closureDate">Closure Date *</label>
-                      <CustomDatePicker value={closureDate} />
-                    </Box>
-                    <Box display="flex" flexDirection="column" width="100%">
-                      <label htmlFor="final-closure-date">
-                        Final Closure Date *
-                      </label>
-                      <CustomDatePicker value={finalClosureDate} />
-                    </Box>
-                  </Box>
-                </LocalizationProvider>
-              </Box>
-            </Box>
-          </CardContent>
-        </Card>
-      </Box>
-      <Divider
-        orientation="vertical"
-        flexItem
-        sx={{ display: { xs: "none", md: "block" } }}
-      />
-      <Box
-        id="terms-display"
-        flex={{ xs: "1 1 100%", md: "2 1 0" }}
-        width="100%"
-      >
-        <Card sx={{ p: 2 }}>
-          <CardContent>
-            <Typography variant="body1" mb={2}>
-              Academic Year Terms
+  const handleCloseDialog = (): void => {
+    setOpenDialog(false);
+    setEditingTerm(null);
+  };
+
+  const handleSaveTerm = async (termData: AcademicTermRequest): Promise<void> => {
+    if (editingTerm && termData.id) {
+      await updateAcademicYear(termData.id, { closureDate: termData.closureDate });
+    } else {
+      await createAcademicYear(termData);
+    }
+  };
+  const formatDate = (date: Date): string => {
+    return new Date(date).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const getDaysRemaining = (date: Date): number => {
+    const today = new Date();
+    const targetDate = new Date(date);
+    const diffTime = targetDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : 0;
+  };
+
+  return (
+    <ThemeProvider theme={theme}>
+      <Container maxWidth="lg">
+        <Box sx={{ py: 4 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 4,
+            }}
+          >
+            <Typography variant="h4" color="text.primary" fontWeight="bold">
+              Academic Planning
             </Typography>
-            <Divider />
-          </CardContent>
-        </Card>
-      </Box>
-    </Box>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => handleOpenDialog()}
+              sx={{ borderRadius: 4, backgroundColor: "#333", color: "#FFF" }}
+            >
+              New Term
+            </Button>
+          </Box>
+
+          {loading ? (
+            <Grid container spacing={3}>
+              {Array.from({ length: 6 }).map((_, index) => (
+                <Grid item xs={12} sm={6} md={4} key={index}>
+                  <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 3 }} />
+                </Grid>
+              ))}
+            </Grid>
+          ) : (
+            <Grid container spacing={3}>
+              {terms.map((term) => (
+                <Grid item xs={12} sm={6} md={4} key={term.id}>
+                  <Card
+                    sx={{
+                      borderRadius: 3,
+                      boxShadow: 3,
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    <CardContent sx={{ flexGrow: 1 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          mb: 4,
+                        }}
+                      >
+                        <Typography
+                          variant="h6"
+                          fontWeight="bold"
+                          color="text.primary"
+                        >
+                          {term.academicYear}
+                        </Typography>
+                        {getDaysRemaining(term.finalDate) > 0 && (
+                          <Chip
+                            label="Active"
+                            color="primary"
+                            size="small"
+                            sx={{ borderRadius: 2 }}
+                          />
+                        )}
+                      </Box>
+
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
+                          <Typography variant="body2" color="text.primary" fontWeight="medium">
+                            Start Date :
+                          </Typography>
+                          <Typography variant="body2" color="text.primary">
+                            {formatDate(term.startDate)}
+                          </Typography>
+                        </Box>
+
+                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
+                          <Typography variant="body2" color="text.primary" fontWeight="medium">
+                            Closure Date :
+                          </Typography>
+                          <Typography variant="body2" color="text.primary">
+                            {formatDate(term.closureDate)}
+                          </Typography>
+                        </Box>
+
+                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
+                          <Typography variant="body2" color="text.primary" fontWeight="medium">
+                            Final Closure Date :
+                          </Typography>
+                          <Typography variant="body2" color="text.primary">
+                            {formatDate(term.finalDate)}
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      {/* term ended or show remaining days */}
+                      <Box
+                        sx={{
+                          mt: 2,
+                          p: 1,
+                          bgcolor: "rgba(0,0,0,0.04)",
+                          borderRadius: 2,
+                        }}
+                      >
+                        <Typography variant="body2" color="text.primary">
+                          {getDaysRemaining(term.finalDate) > 0
+                            ? `Term ends in ${getDaysRemaining(term.finalDate)} days`
+                            : "Term has ended"}
+                        </Typography>
+                      </Box>
+
+                    </CardContent>
+
+                    {getDaysRemaining(term.closureDate) > 0 && (
+                      <CardActions sx={{ justifyContent: "flex-end", p: 2 }}>
+                        <Button
+                          variant="contained" 
+                          size="small"
+                          sx={{backgroundColor: "secondary" , color:"primary" , borderRadius: 4,}}
+                          startIcon={<EditIcon />}
+                          onClick={() => handleOpenDialog(term)}
+                        >
+                          {isSmallScreen ? "Edit" : "Edit Closure Date"}
+                        </Button>
+                      </CardActions>
+                    )}
+
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </Box>
+
+        <ClosureDatesDialog
+          open={openDialog}
+          onClose={handleCloseDialog}
+          onSave={handleSaveTerm}
+          term={editingTerm || undefined}
+        />
+      </Container>
+    </ThemeProvider>
   );
 };
 
