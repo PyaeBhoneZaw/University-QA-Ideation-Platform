@@ -165,8 +165,8 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
     // take: query.limit,
     // skip: query.offset,
     orderBy: {
-      createdTime: 'desc',
       ...orderBy,
+      createdTime: 'desc',
     },
     where,
     ...ideaValidator,
