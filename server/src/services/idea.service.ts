@@ -113,12 +113,6 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
     };
   }
 
-  if (query.orderStrategy === 'mostRecent') {
-    orderBy = {
-      createdTime: 'desc',
-    };
-  }
-
   if (query.orderStrategy === 'popular') {
     orderBy = {
       votes: {
@@ -165,13 +159,15 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
       departmentId: query.departmentId,
     };
   }
-
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     // commented out for client-side pagination
     // take: query.limit,
     // skip: query.offset,
-    orderBy,
+    orderBy: {
+      createdTime: 'desc',
+      ...orderBy,
+    },
     where,
     ...ideaValidator,
   });
