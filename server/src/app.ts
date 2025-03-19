@@ -13,14 +13,12 @@ import departmentRoutes from './routes/department.routes';
 import categoryRoutes from './routes/category.routes';
 import ideaRoutes from './routes/idea.routes';
 import termsAndConditionsRoutes from './routes/terms-and-conditions.routes';
+import commentRoutes from './routes/comment.routes';
+import academicYearRoutes from './routes/academic-year.routes';
 
 export function buildApp() {
   const app = express();
 
-  app.use(express.json());
-  app.use(cookieParser());
-  app.use(extractAuthInfo);
-  app.use(httpLogger);
   app.use(
     cors({
       origin: [
@@ -34,6 +32,10 @@ export function buildApp() {
       credentials: true,
     }),
   );
+  app.use(express.json());
+  app.use(cookieParser());
+  app.use(extractAuthInfo);
+  app.use(httpLogger);
 
   app.get('/health', (_, res) => {
     res.status(200).send('OK');
@@ -45,6 +47,8 @@ export function buildApp() {
   app.use('/categories', categoryRoutes);
   app.use('/ideas', ideaRoutes);
   app.use('/terms-and-conditions', termsAndConditionsRoutes);
+  app.use('/comment', commentRoutes);
+  app.use('/academic-years', academicYearRoutes);
 
   app.use('*', errorHandler);
   return app;

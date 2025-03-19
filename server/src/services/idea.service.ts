@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { ROLES } from '../constants/role.constants';
 import { IdeaNotFoundError } from '../errors/idea.errors';
 import prisma from '../prisma';
@@ -10,6 +11,39 @@ import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
 
+const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
+  include: {
+    author: {
+      select: {
+        id: true,
+        email: true,
+        fullname: true,
+        role: true,
+        phone: true,
+        departmentId: true,
+      },
+    },
+    categories: {
+      include: {
+        category: true,
+      },
+    },
+    _count: {
+      select: {
+        comments: true,
+      },
+    },
+    votes: {
+      select: {
+        type: true,
+        userId: true,
+      },
+    },
+  },
+});
+
+type DbIdea = Prisma.IdeaGetPayload<typeof ideaValidator>;
+
 export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   const idea = await prisma.idea.create({
     data: {
@@ -18,6 +52,10 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       isAnonymous: data.isAnonymous,
       authorId: authorId,
       attachedFile: data.attachedFile,
+      views: 0, // Default views count as 0 when creating a new idea
+      comments: {
+        create: [], // Start with no comments for the new idea
+      },
       categories: {
         create: data.categoryIds.map((categoryId) => ({
           category: {
@@ -42,8 +80,16 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           category: true,
         },
       },
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
+
+  // If the idea has an associated department, send a notification email
   if (idea.author.departmentId) {
     await sendCreatedEmail({
       author: idea.author,
@@ -51,40 +97,33 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
       departmentId: idea.author.departmentId,
     });
   }
+
   return idea;
 };
 
-export const getIdeas = async (query: GetIdeasSchema) => {
+export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
+  // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     take: query.limit,
     skip: query.offset,
     orderBy: {
-      createdTime: 'desc',
+      createdTime: 'desc', // Sorting ideas by creation time in descending order
     },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullname: true,
-          role: true,
-          phone: true,
-          departmentId: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
+    ...ideaValidator,
   });
+
   const countPromise = prisma.idea.count();
-  const [ideas, count] = await Promise.all([ideasPromise, countPromise]);
+  const [ideasWithVotes, count] = await Promise.all([
+    ideasPromise,
+    countPromise,
+  ]);
+
+  const ideas = ideasWithVotes.map((i) => mapIdea({ ...i, userId }));
+
   return {
     ideas,
     totalCount: count,
-    nextPage: query.offset + query.limit < count ? query.page + 1 : null,
+    nextPage: query.offset + query.limit < count ? query.page + 1 : null, // Pagination logic
   };
 };
 
@@ -135,11 +174,12 @@ export const updateIdea = async (
       description: data.description,
       isAnonymous: data.isAnonymous,
       attachedFile: data.attachedFile,
+      views: idea.views, // Maintain the current views count (views are not typically updated in an idea update)
       categories: {
-        deleteMany: {},
+        deleteMany: {}, // Remove previous categories
         create: data.categoryIds.map((categoryId) => ({
           category: {
-            connect: { id: categoryId },
+            connect: { id: categoryId }, // Reassign the categories based on the new data
           },
         })),
       },
@@ -160,14 +200,47 @@ export const updateIdea = async (
           category: true,
         },
       },
+      _count: {
+        select: {
+          comments: true,
+          votes: true,
+        },
+      },
     },
   });
+
   return updatedIdea;
 };
 
-export const getIdeaById = async (id: number) => {
+export const getIdeaById = async (id: number, userId: number) => {
+  // Fetch the idea by its ID
   const idea = await prisma.idea.findUnique({
     where: { id },
+    ...ideaValidator,
+  });
+
+  if (!idea) {
+    throw new IdeaNotFoundError(id);
+  }
+
+  // Increment the view count by 1
+  await prisma.idea.update({
+    where: { id },
+    data: {
+      views: idea.views + 1, // Increase the current view count by 1
+    },
+  });
+
+  // Return the updated idea
+  return mapIdea({ ...idea, userId });
+};
+
+// 1. Get Ideas posted anonymously
+export const getAnonymousIdeas = async () => {
+  return await prisma.idea.findMany({
+    where: {
+      isAnonymous: true,
+    },
     include: {
       author: {
         select: {
@@ -184,12 +257,205 @@ export const getIdeaById = async (id: number) => {
           category: true,
         },
       },
+      comments: true,
     },
   });
-  if (!idea) {
-    throw new IdeaNotFoundError(id);
-  }
-  return idea;
+};
+
+// 2. Get Ideas with no comments
+export const getIdeasWithNoComments = async () => {
+  return await prisma.idea.findMany({
+    where: {
+      comments: {
+        none: {}, // Prisma way to check if the related comments are empty
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+    },
+  });
+};
+
+// 3. Get Ideas with the most comments
+export const getIdeasWithMostComments = async () => {
+  return await prisma.idea.findMany({
+    orderBy: {
+      comments: {
+        _count: 'desc', // Sort by comment count
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+    },
+  });
+};
+
+// 4. Get Ideas by Department ID
+export const getIdeasByDepartment = async (departmentId: number) => {
+  return await prisma.idea.findMany({
+    where: {
+      author: {
+        departmentId: departmentId, // Filter by departmentId
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+    },
+  });
+};
+
+// 5. Get Most Popular Ideas (Based on votes)
+export const getMostPopularIdeas = async () => {
+  // Fetch all ideas with their votes
+  const ideas = await prisma.idea.findMany({
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+      votes: true, // Include votes
+    },
+  });
+
+  // Calculate total votes for each idea
+  const ideasWithVotes = ideas.map((idea) => {
+    const totalVotes = idea.votes.length;
+    return {
+      ...idea,
+      totalVotes,
+    };
+  });
+
+  // Sort ideas by total votes (descending order)
+  const sortedIdeas = ideasWithVotes.sort(
+    (a, b) => b.totalVotes - a.totalVotes,
+  );
+
+  return sortedIdeas;
+};
+
+// 6. Get Most Viewed Ideas
+export const getMostViewedIdeas = async () => {
+  return await prisma.idea.findMany({
+    orderBy: {
+      views: 'desc', // Sort by views
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+    },
+  });
+};
+
+export const getIdeasByCategory = async (categoryId: number) => {
+  // Fetch ideas for the specified category
+  const ideas = await prisma.idea.findMany({
+    where: {
+      categories: {
+        some: {
+          categoryId: categoryId, // Filter by categoryId
+        },
+      },
+    },
+    include: {
+      author: {
+        select: {
+          id: true,
+          email: true,
+          fullname: true,
+          role: true,
+          phone: true,
+          departmentId: true,
+        },
+      },
+      categories: {
+        include: {
+          category: true,
+        },
+      },
+      comments: true,
+      votes: true,
+    },
+  });
+
+  // Add totalVotes to each idea (safe even if votes is undefined)
+  const ideasWithVotes = ideas.map((idea) => ({
+    ...idea,
+    totalVotes: idea.votes?.length || 0,
+  }));
+
+  return ideasWithVotes; // Return the array (even if empty)
 };
 
 type SendCreatedEmailArg = {
@@ -247,4 +513,20 @@ async function sendCreatedEmail({
       'There was an error while sending email to QA Coordinator',
     );
   }
+}
+
+function mapIdea(payload: DbIdea & { userId?: number }) {
+  const upvotes = payload.votes.filter((vote) => vote.type === 'UP').length;
+  const downvotes = payload.votes.filter((vote) => vote.type === 'DOWN').length;
+
+  const { votes, _count: _, ...ideaWithoutVotes } = payload;
+  const userVote =
+    payload.votes.find((vote) => vote.userId === payload.userId) || null;
+  return {
+    ...ideaWithoutVotes,
+    upCount: upvotes,
+    downCount: downvotes,
+    commentCount: payload._count.comments,
+    userVote: userVote,
+  };
 }

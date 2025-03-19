@@ -3,6 +3,7 @@ import {
   CreateIdeaSchema,
   GetIdeasSchema,
   UpdateIdeaSchema,
+  getIdeasSchema,
 } from '../schemas/idea.schemas';
 import {
   createIdea,
@@ -10,6 +11,13 @@ import {
   deleteIdea,
   updateIdea,
   getIdeaById,
+  getAnonymousIdeas,
+  getIdeasWithNoComments,
+  getIdeasWithMostComments,
+  getIdeasByDepartment,
+  getMostPopularIdeas,
+  getMostViewedIdeas,
+  getIdeasByCategory,
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
@@ -28,7 +36,16 @@ export const createIdeaHandler = handler(async (req, res) => {
 });
 
 export const getIdeasHandler = handler(async (req, res) => {
-  const result = await getIdeas(req.query as GetIdeasSchema);
+  const query = getIdeasSchema.parse({
+    page: req.query.page ? parseInt(req.query.page as string) : 1,
+    limit: req.query.limit ? parseInt(req.query.limit as string) : 20,
+    isAnonymous:
+      req.query.isAnonymous ? req.query.isAnonymous === 'true' : undefined,
+    noComments:
+      req.query.noComments ? req.query.noComments === 'true' : undefined,
+  });
+
+  const result = await getIdeas(query, req.user.id);
   res.json({
     success: true,
     result,
@@ -59,7 +76,63 @@ export const updateIdeaHandler = handler(async (req, res) => {
 
 export const getIdeaByIdHandler = handler(async (req, res) => {
   const { id } = req.params;
-  const result = await getIdeaById(Number(id));
+  const result = await getIdeaById(Number(id), req.user.id);
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get anonymous ideas
+export const getAnonymousIdeasHandler = handler(async (req, res) => {
+  const result = await getAnonymousIdeas();
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get ideas with no comments
+export const getIdeasWithNoCommentsHandler = handler(async (req, res) => {
+  const result = await getIdeasWithNoComments();
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get ideas with the most comments
+export const getIdeasWithMostCommentsHandler = handler(async (req, res) => {
+  const result = await getIdeasWithMostComments();
+  console.log('Ideas with no comments:', result);
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get ideas by department
+export const getIdeasByDepartmentHandler = handler(async (req, res) => {
+  const { departmentId } = req.query;
+  const result = await getIdeasByDepartment(Number(departmentId));
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get most popular ideas
+export const getMostPopularIdeasHandler = handler(async (req, res) => {
+  const result = await getMostPopularIdeas();
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+// Handler to get most viewed ideas
+export const getMostViewedIdeasHandler = handler(async (req, res) => {
+  const result = await getMostViewedIdeas();
   res.json({
     success: true,
     result,
@@ -116,4 +189,15 @@ export const uploadFileHandler = handler(async (req, res) => {
       message: (error as Error).message,
     });
   }
+});
+
+//get idea by category
+export const getIdeasByCategoryHandler = handler(async (req, res) => {
+  const { categoryId } = req.params;
+  const result = await getIdeasByCategory(Number(categoryId));
+
+  res.json({
+    success: true,
+    result: result || [], // Ensure result is always an array
+  });
 });

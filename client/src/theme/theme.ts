@@ -4,9 +4,11 @@ const theme: ThemeOptions = createTheme({
   palette: {
     primary: {
       main: "#FFD59A",
+      light: "#FFF2D7",
     },
     secondary: {
       main: "#49454F",
+      light: "#C4C4C4",
     },
     background: {
       default: "#FFF",

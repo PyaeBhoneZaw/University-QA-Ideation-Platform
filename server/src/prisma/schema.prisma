@@ -38,7 +38,10 @@ model User {
   department                Department?          @relation(fields: [departmentId], references: [id])
   createdTermsAndConditions TermsAndConditions[] @relation("createdByUser")
   updatedTermsAndConditions TermsAndConditions[] @relation("updatedByUser")
+  views                     Int                  @default(0)
   ideas                     Idea[]
+  comments                  Comment[]
+  votes                     Vote[]
 
   @@map("users")
 }
@@ -56,6 +59,7 @@ model TermsAndConditions {
 
   @@map("terms_and_conditions")
 }
+
 
 model Category {
   id        Int            @id @default(autoincrement())
@@ -76,7 +80,10 @@ model Idea {
   attachedFile String?        @map("attached_file")
   createdTime  DateTime       @default(now()) @map("Created_Time")
   updatedTime  DateTime       @updatedAt @map("Updated_Time")
+  views        Int            @default(0)  // New field for counting views
   categories   IdeaCategory[]
+  comments     Comment[]
+  votes        Vote[]
 
   @@map("ideas")
 }
@@ -89,4 +96,46 @@ model IdeaCategory {
 
   @@id([ideaId, categoryId])
   @@map("idea_categories")
+}
+
+model AcademicYear {
+  id           Int      @id @default(autoincrement()) @map("Id")
+  academicYear  String   @unique @map("ACYear")
+  startDate    DateTime @map("Start_Date") @db.Timestamp(6)
+  closureDate  DateTime @map("Closure_Date") @db.Timestamp(6)
+  finalDate    DateTime @map("Final_Date") @db.Timestamp(6)
+
+  @@map("acadmic_years") 
+}
+
+
+
+model Comment {
+  id          Int     @id @default(autoincrement())
+  ideaId      Int     @map("idea_id")
+  authorId    Int     @map("author_id")
+  content     String
+  isAnonymous Boolean @default(false) @map("is_anonymous")
+
+  idea   Idea @relation(fields: [ideaId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+
+  time DateTime @default(now())
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+
+model Vote {
+  id     Int      @id @default(autoincrement())
+  ideaId Int      @map("idea_id")
+  userId Int      @map("user_id")
+  type   VoteType
+  time   DateTime @default(now())
+
+  idea Idea @relation(fields: [ideaId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 }

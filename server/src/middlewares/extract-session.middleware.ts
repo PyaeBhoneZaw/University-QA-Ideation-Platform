@@ -11,9 +11,7 @@ export async function extractAuthInfo(
 ) {
   const sessionId = req.cookies.session;
   if (sessionId) {
-    logger.info({ sessionId });
     const session = await findSessionByToken(sessionId);
-    logger.info({ session });
     if (session) {
       req.user = session.user;
       req.session = session;
