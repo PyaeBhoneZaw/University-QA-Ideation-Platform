@@ -29,7 +29,7 @@ export const getIdeasSchema = paginationSchema
       ),
       categoryIds: z.preprocess(
         (value) =>
-          typeof value === 'string' ? JSON.parse(value).map(Number) : [],
+          typeof value === 'string' ? JSON.parse(value).map(Number) : undefined,
         z.array(z.number()).optional(),
       ),
       orderStrategy: z
