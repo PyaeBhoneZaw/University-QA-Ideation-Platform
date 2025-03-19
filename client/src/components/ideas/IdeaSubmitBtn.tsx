@@ -1,4 +1,4 @@
-import { Box, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 interface IdeaSubtmiBtnProps {
   setShowDialog(value: boolean): void;
@@ -6,7 +6,6 @@ interface IdeaSubtmiBtnProps {
 
 const IdeaSubmitBtn = ({ setShowDialog }: IdeaSubtmiBtnProps) => {
   return (
-    <Box display="flex" justifyContent="flex-end" width="100%" mt={3}>
       <Button
         variant="contained"
         color="secondary"
@@ -15,7 +14,6 @@ const IdeaSubmitBtn = ({ setShowDialog }: IdeaSubtmiBtnProps) => {
       >
         Post an idea
       </Button>
-    </Box>
   );
 };
 
