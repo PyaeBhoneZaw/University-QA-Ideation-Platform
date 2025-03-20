@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Idea Notification</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20;
+        }
+        .email-container {
+            background-color: #FFD59A;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid black;
+        }
+        .email-container h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .comment-box {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            border: 1px solid black;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .categories {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        .category {
+            background-color: #4A6FA5;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 40px;
+            background-color: #49454F;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 480px) {
+            .email-container {
+                width: 95%;
+                padding: 10px;
+            }
+            .comment-box {
+                text-align: center;
+                padding: 12px;
+            }
+            .avatar {
+                width: 50px;
+                height: 50px;
+                margin: 0 auto 10px auto;
+            }
+            .comment-content {
+                text-align: center;
+                font-size: 14px;
+            }
+            .button {
+                width: 100%;
+                padding: 14px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <h2 style="font-size: 35px;">Someone Just Posted A New Idea!</h2>
+
+        <div class="comment-box">
+            <img src="{{avatarUrl}}" class="avatar" alt="User Avatar">
+            <div class="comment-content">
+                <strong style="font-family: 'Roboto', sans-serif; font-size: 16px;">{{userName}}</strong>
+                <p><strong>{{ideaTitle}}</strong></p>
+                <div class="categories">
+                    {{#each categories}}
+                        <span class="category">{{this}}</span>
+                    {{/each}}
+                </div>
+                <p style="color: #49454F; font-size: 12px;">"{{shortDescription}} <i>Read More...</i>"</p>
+            </div>
+        </div>
+
+        <a href="{{viewUrl}}" class="button">View</a>
+    </div>
+</body>
+</html>

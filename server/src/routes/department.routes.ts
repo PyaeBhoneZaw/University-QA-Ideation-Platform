@@ -10,6 +10,7 @@ import {
   getDepartmentsHandler,
   deleteDepartmentHandler,
   updateDepartmentHandler,
+  getDepartmentByIdHandler,
 } from '../handlers/department.handlers';
 
 const departmentRoutes = Router();
@@ -20,6 +21,13 @@ departmentRoutes.get(
   authorize('department:read'),
   validate('query', getDepartmentsSchema),
   getDepartmentsHandler,
+);
+
+departmentRoutes.get(
+  '/:id',
+  authenticate,
+  authorize('department:read'),
+  getDepartmentByIdHandler,
 );
 
 departmentRoutes.delete(

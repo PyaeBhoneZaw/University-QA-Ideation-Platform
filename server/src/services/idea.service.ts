@@ -11,6 +11,8 @@ import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
 import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
+import exphbs from 'express-handlebars';
+import { generateTemplateString } from '../lib/hbs';
 
 const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
   include: {
@@ -94,7 +96,11 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
   if (idea.author.departmentId) {
     await sendCreatedEmail({
       author: idea.author,
-      idea,
+      idea: {
+        ...idea,
+        categories: idea.categories.map((c) => c.category.name),
+        description: idea.description ?? '',
+      },
       departmentId: idea.author.departmentId,
     });
   }
@@ -104,33 +110,23 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
 
 export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
   const academicYear = await assertAndReturnAcademicYear();
-  let orderBy: Prisma.IdeaOrderByWithRelationInput = {};
+  let orderBy: any = [];
   if (query.orderStrategy === 'mostComments') {
-    orderBy = {
+    orderBy.push({
       comments: {
         _count: 'desc',
       },
-    };
-  }
-
-  if (query.orderStrategy === 'mostRecent') {
-    orderBy = {
-      createdTime: 'desc',
-    };
-  }
-
-  if (query.orderStrategy === 'popular') {
-    orderBy = {
+    });
+  } else if (query.orderStrategy === 'popular') {
+    orderBy.push({
       votes: {
         _count: 'desc',
       },
-    };
-  }
-
-  if (query.orderStrategy === 'mostViewed') {
-    orderBy = {
+    });
+  } else if (query.orderStrategy === 'mostViewed') {
+    orderBy.push({
       views: 'desc',
-    };
+    });
   }
 
   const where: Prisma.IdeaWhereInput = {
@@ -165,7 +161,9 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
       departmentId: query.departmentId,
     };
   }
-
+  orderBy.push({
+    createdTime: 'desc',
+  });
   // Corrected Prisma query to support pagination, ordering, and including views and comments
   const ideasPromise = prisma.idea.findMany({
     // commented out for client-side pagination
@@ -530,6 +528,8 @@ type SendCreatedEmailArg = {
   idea: {
     id: number;
     title: string;
+    categories: string[];
+    description: string;
   };
   departmentId: number;
 };
@@ -555,21 +555,21 @@ async function sendCreatedEmail({
       },
     });
     if (!qaCoordinator) return;
+    const html = await generateTemplateString('new-idea-email.hbs', {
+      userName: author.fullname,
+      ideaTitle: idea.title,
+      avatarUrl: 'https://i.ibb.co/sJj0VK9H/7309681.jpg',
+      categories: idea.categories,
+      shortDescription: idea.description.slice(0, 100),
+      viewUrl: `https://bond-ewsd7.netlify.app/idea-details/${idea.id}`,
+    });
 
     logger.info(`Sending email to QA Coordinator ${qaCoordinator.email}`);
     await emailService.sendEmail({
       subject: `New Idea Created by ${author.fullname}`,
       to: qaCoordinator.email,
-      html: `
-    <html>
-      <body>
-        <p>Dear QA Coordinator,</p>
-        <p>${author.fullname} has created a new idea with the title "${idea.title}".</p>
-        <p>Please review the idea and take necessary actions.</p>
-        <p>Thank you!</p>
-      </body>
-    </html>
-    `,
+      from: 'no-reply@ewsd.com',
+      html,
     });
   } catch (error) {
     logger.error(
