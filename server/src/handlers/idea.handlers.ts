@@ -18,7 +18,7 @@ import {
   getIdeasByDepartment,
   getMostPopularIdeas,
   getMostViewedIdeas,
-  getIdeasByCategories,
+  getIdeasByCategory,
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
@@ -198,15 +198,9 @@ export const uploadFileHandler = handler(async (req, res) => {
 });
 
 //get idea by category
-export const getIdeasByCategoriesHandler = handler(async (req, res) => {
-  const { categoryIds } = req.query;
-
-  // Ensure categoryIds is an array of numbers
-  const categoryIdsArray = Array.isArray(categoryIds)
-    ? categoryIds.map(Number)
-    : [Number(categoryIds)];
-
-  const result = await getIdeasByCategories(categoryIdsArray);
+export const getIdeasByCategoryHandler = handler(async (req, res) => {
+  const { categoryId } = req.params;
+  const result = await getIdeasByCategory(Number(categoryId));
 
   res.json({
     success: true,

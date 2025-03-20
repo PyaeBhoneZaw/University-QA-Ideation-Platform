@@ -19,10 +19,10 @@ import {
   getIdeasByDepartmentHandler,
   getMostPopularIdeasHandler,
   getMostViewedIdeasHandler,
+  getIdeasByCategoryHandler,
   downloadIdeaAttachmentHandler,
   downloadIdeasCsvHandler,
   downloadIdeasHandler,
-  getIdeasByCategoriesHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
@@ -179,10 +179,10 @@ ideaRoutes.post(
 
 // get ideas by category
 ideaRoutes.get(
-  '/by-categories',
+  '/by-category/:categoryId',
   authenticate,
   authorize('idea:read'),
-  getIdeasByCategoriesHandler,
+  getIdeasByCategoryHandler,
 );
 
 export default ideaRoutes;

@@ -482,15 +482,13 @@ export const getMostViewedIdeas = async () => {
   });
 };
 
-export const getIdeasByCategories = async (categoryIds: number[]) => {
-  // Fetch ideas that belong to any of the specified categories
+export const getIdeasByCategory = async (categoryId: number) => {
+  // Fetch ideas for the specified category
   const ideas = await prisma.idea.findMany({
     where: {
       categories: {
         some: {
-          categoryId: {
-            in: categoryIds, // Use OR logic to filter by multiple categories
-          },
+          categoryId: categoryId, // Filter by categoryId
         },
       },
     },
