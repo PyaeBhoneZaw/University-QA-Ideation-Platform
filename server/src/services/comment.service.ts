@@ -9,7 +9,7 @@ import {
 import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
 import { EmailOptions, emailService } from './email.service';
-import exphbs from 'express-handlebars';
+import * as exphbs from 'express-handlebars';
 import path from 'path';
 import fs from 'fs';
 
@@ -218,6 +218,7 @@ async function sendEmailToIdeaAuthorWhenCommented({
           (category) => category.category.name,
         ),
         shortDescription: comment.content,
+        viewUrl: 'https://bond-ewsd7.netlify.app',
       });
 
       const emailOptions: EmailOptions = {
@@ -229,6 +230,7 @@ async function sendEmailToIdeaAuthorWhenCommented({
       await emailService.sendEmail(emailOptions);
     }
   } catch (error) {
+    console.log(error);
     logger.error({ error }, 'Failed to send email to idea author');
   }
 }
