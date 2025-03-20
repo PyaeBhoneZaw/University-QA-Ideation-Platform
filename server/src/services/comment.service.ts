@@ -9,10 +9,18 @@ import {
 import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
 import { EmailOptions, emailService } from './email.service';
-import * as exphbs from 'express-handlebars';
-import path from 'path';
-import fs from 'fs';
 import { generateTemplateString } from '../lib/hbs';
+
+type DbComment = Prisma.CommentGetPayload<{
+  include: {
+    idea: { include: { author: { omit: { password: true } } } };
+    author: {
+      omit: {
+        password: true;
+      };
+    };
+  };
+}>;
 
 const logger = pinoLogger.child({ context: 'comment-service' });
 
@@ -20,15 +28,6 @@ export const createComment = async (
   data: CreateCommentSchema,
   userId: number,
 ) => {
-  const ideaExists = await prisma.idea.findFirst({
-    where: {
-      id: data.ideaId,
-    },
-  });
-  if (!ideaExists) {
-    throw new IdeaNotFoundError(data.ideaId);
-  }
-
   const comment = await prisma.comment.create({
     data: {
       content: data.content,
@@ -37,7 +36,15 @@ export const createComment = async (
       isAnonymous: data.anonymous,
     },
     include: {
-      idea: true,
+      idea: {
+        include: {
+          author: {
+            omit: {
+              password: true,
+            },
+          },
+        },
+      },
       author: {
         omit: {
           password: true,
@@ -46,7 +53,7 @@ export const createComment = async (
     },
   });
   logger.info({ comment }, 'Comment created');
-  sendEmailToIdeaAuthorWhenCommented({ commentId: comment.id });
+  await sendEmailToIdeaAuthorWhenCommented({ comment });
   return mapComment(comment);
 };
 
@@ -159,45 +166,16 @@ function mapComment(
 }
 
 type SendEmailToIdeaAuthorWhenCommentedArg = {
-  commentId: number;
+  comment: DbComment;
 };
 
 async function sendEmailToIdeaAuthorWhenCommented({
-  commentId,
+  comment,
 }: SendEmailToIdeaAuthorWhenCommentedArg) {
   const logger = pinoLogger.child({
     context: 'send-email-to-idea-author-when-commented',
   });
   try {
-    const comment = await prisma.comment.findUnique({
-      where: {
-        id: commentId,
-      },
-      include: {
-        idea: {
-          include: {
-            author: {
-              select: {
-                fullname: true,
-                email: true,
-              },
-            },
-            categories: {
-              select: {
-                category: true,
-              },
-            },
-          },
-        },
-        author: {
-          select: {
-            id: true,
-            email: true,
-            fullname: true,
-          },
-        },
-      },
-    });
     if (comment) {
       const html = await generateTemplateString('new-comment-email.hbs', {
         commenterAvatarUrl: 'https://i.ibb.co/sJj0VK9H/7309681.jpg',
