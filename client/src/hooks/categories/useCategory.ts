@@ -76,6 +76,7 @@ export const useCategory = () => {
 
       if (response.data.success) {
         setCategories(updatedData);
+        showSuccessMessage(`Category updated: ${response.data.result.name}`);
         fetchCategories();
         if (onSuccess) onSuccess();
       }

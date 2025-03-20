@@ -21,6 +21,10 @@ interface ActionIconBtnProps {
   isEdit?: boolean;
 }
 
+interface CustomCreateBtnProps {
+  onClick: () => void;
+}
+
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
 }));
@@ -192,6 +196,13 @@ export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
   },
 }));
 
+export const CustomDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialog-paper": {
+    width: "400px",
+    borderRadius: 10,
+  },
+}));
+
 export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
 }));
@@ -224,3 +235,18 @@ export const CustomCardActionArea = styled(CardActionArea)(({ theme }) => ({
       opacity: "0 !important",
     },
 }));
+
+export const CustomCreateBtn = styled(Button)<CustomCreateBtnProps>(
+  ({ theme }) => ({
+    borderRadius: "20px",
+    padding: "8px 16px",
+    backgroundColor: theme.palette.secondary.main,
+    color: theme.palette.text.secondary,
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "&:hover": {
+      backgroundColor: theme.palette.secondary.dark,
+    },
+  })
+);
