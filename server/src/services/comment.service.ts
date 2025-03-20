@@ -12,6 +12,7 @@ import { EmailOptions, emailService } from './email.service';
 import * as exphbs from 'express-handlebars';
 import path from 'path';
 import fs from 'fs';
+import { generateTemplateString } from '../lib/hbs';
 
 const logger = pinoLogger.child({ context: 'comment-service' });
 
@@ -198,35 +199,20 @@ async function sendEmailToIdeaAuthorWhenCommented({
       },
     });
     if (comment) {
-      const templatePath = path.join(
-        __dirname,
-        '../../templates',
-        'new-comment-email.hbs',
-      );
-
-      const templateContent = fs.readFileSync(templatePath, 'utf8');
-      const hbs = exphbs.create();
-      const template = hbs.handlebars.compile(templateContent, {
-        strict: true,
-      });
-
-      const output = template({
-        userName: comment.idea.author.fullname,
-        avatarUrl: '',
-        ideaTitle: comment.idea.title,
-        categories: comment.idea.categories.map(
-          (category) => category.category.name,
-        ),
-        shortDescription: comment.content,
-        viewUrl: 'https://bond-ewsd7.netlify.app',
+      const html = await generateTemplateString('new-comment-email.hbs', {
+        commenterAvatarUrl: 'https://i.ibb.co/sJj0VK9H/7309681.jpg',
+        commenterName: comment.author.fullname,
+        commentShortContent: comment.content.slice(0, 100),
+        viewCommentUrl: `http://localhost:3000/ideas/${comment.ideaId}`,
       });
 
       const emailOptions: EmailOptions = {
         to: comment.idea.author.email,
         subject: 'New comment on your idea',
         from: 'no-reply@ewsd.com',
-        html: output,
+        html,
       };
+
       await emailService.sendEmail(emailOptions);
     }
   } catch (error) {
