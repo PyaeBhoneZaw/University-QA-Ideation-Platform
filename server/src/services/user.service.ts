@@ -76,3 +76,61 @@ export const createUser = async (data: CreateUserSchema) => {
   const { password: _1, ...rest } = user;
   return rest;
 };
+
+export const editUser = async (id: number, data: CreateUserSchema) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: {
+      id,
+    },
+    data: {
+      department: { connect: { id: data.departmentId } },
+      email: data.email,
+      fullname: data.fullname,
+      phone: data.phone,
+      role: data.role,
+    },
+  });
+
+  const { password: _1, ...rest } = updatedUser;
+  return rest;
+};
+
+export const deleteUser = async (id: number) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  await prisma.user.delete({
+    where: {
+      id,
+    },
+  });
+};
+
+export const getUserById = async (id: number) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id,
+    },
+    omit: {
+      password: true,
+    },
+  });
+  return user;
+};

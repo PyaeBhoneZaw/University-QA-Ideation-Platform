@@ -42,6 +42,12 @@ export const getDepartments = async (query: GetDepartmentsSchema) => {
   };
 };
 
+export const getDepartmentById = async (id: number) => {
+  return prisma.department.findUnique({
+    where: { id },
+  });
+};
+
 export const deleteDepartment = async (id: number) => {
   const department = await prisma.department.findUnique({
     where: { id },

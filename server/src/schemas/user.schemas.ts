@@ -21,6 +21,12 @@ export const createUserSchema = z.object({
 
 export type CreateUserSchema = z.infer<typeof createUserSchema>;
 
+export const editUserSchema = createUserSchema.omit({
+  password: true,
+});
+
+export type EditUserSchema = z.infer<typeof editUserSchema>;
+
 export const getUsersSchema = paginationSchema.transform(
   transformPaginationSchema,
 );
