@@ -213,10 +213,10 @@ export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
       ? theme.palette.success.main
       : theme.palette.error.main,
     color: "white",
-    borderRadius: "15px",
-    padding: "8px 10px",
+    borderRadius: "10px",
+    padding: "6px",
     [theme.breakpoints.down("sm")]: {
-      padding: "6px",
+      padding: "4px",
     },
     "&:hover": {
       backgroundColor: isEdit
