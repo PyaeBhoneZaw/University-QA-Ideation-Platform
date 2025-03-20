@@ -181,7 +181,7 @@ async function sendEmailToIdeaAuthorWhenCommented({
         commenterAvatarUrl: 'https://i.ibb.co/sJj0VK9H/7309681.jpg',
         commenterName: comment.author.fullname,
         commentShortContent: comment.content.slice(0, 100),
-        viewCommentUrl: `http://localhost:3000/ideas/${comment.ideaId}`,
+        viewCommentUrl: `https://bond-ewsd7.netlify.app/idea-details/${comment.ideaId}`,
       });
 
       const emailOptions: EmailOptions = {

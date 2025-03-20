@@ -561,7 +561,7 @@ async function sendCreatedEmail({
       avatarUrl: 'https://i.ibb.co/sJj0VK9H/7309681.jpg',
       categories: idea.categories,
       shortDescription: idea.description.slice(0, 100),
-      viewUrl: 'https://bond-ewsd7.netlify.app',
+      viewUrl: `https://bond-ewsd7.netlify.app/idea-details/${idea.id}`,
     });
 
     logger.info(`Sending email to QA Coordinator ${qaCoordinator.email}`);
