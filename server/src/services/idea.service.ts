@@ -11,6 +11,7 @@ import { AppError } from '../utils/errors.utils';
 import { pinoLogger } from '../utils/logger';
 import { emailService } from './email.service';
 import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
+import exphbs from 'express-handlebars';
 
 const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
   include: {
@@ -547,6 +548,15 @@ async function sendCreatedEmail({
       },
     });
     if (!qaCoordinator) return;
+    const hbs = exphbs.create();
+    const template = hbs.handlebars.compile('', {
+      strict: true,
+    });
+
+    const output = template({
+      author,
+      idea,
+    });
 
     logger.info(`Sending email to QA Coordinator ${qaCoordinator.email}`);
     await emailService.sendEmail({

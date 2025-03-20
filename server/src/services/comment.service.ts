@@ -9,6 +9,9 @@ import {
 import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
 import { EmailOptions, emailService } from './email.service';
+import exphbs from 'express-handlebars';
+import path from 'path';
+import fs from 'fs';
 
 const logger = pinoLogger.child({ context: 'comment-service' });
 
@@ -178,6 +181,11 @@ async function sendEmailToIdeaAuthorWhenCommented({
                 email: true,
               },
             },
+            categories: {
+              select: {
+                category: true,
+              },
+            },
           },
         },
         author: {
@@ -190,11 +198,33 @@ async function sendEmailToIdeaAuthorWhenCommented({
       },
     });
     if (comment) {
+      const templatePath = path.join(
+        __dirname,
+        '../../templates',
+        'new-comment-email.hbs',
+      );
+
+      const templateContent = fs.readFileSync(templatePath, 'utf8');
+      const hbs = exphbs.create();
+      const template = hbs.handlebars.compile(templateContent, {
+        strict: true,
+      });
+
+      const output = template({
+        userName: comment.idea.author.fullname,
+        avatarUrl: '',
+        ideaTitle: comment.idea.title,
+        categories: comment.idea.categories.map(
+          (category) => category.category.name,
+        ),
+        shortDescription: comment.content,
+      });
+
       const emailOptions: EmailOptions = {
         to: comment.idea.author.email,
         subject: 'New comment on your idea',
         from: 'no-reply@ewsd.com',
-        text: `Hi ${comment.idea.author.fullname},\n\n${comment.author.fullname} commented on your idea "${comment.idea.title}".\n\nComment: ${comment.content}\n\nThanks,\nEWSD Team`,
+        html: output,
       };
       await emailService.sendEmail(emailOptions);
     }
