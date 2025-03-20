@@ -7,6 +7,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import WidgetsIcon from "@mui/icons-material/Widgets";
 import DescriptionIcon from "@mui/icons-material/Description"; 
+import ApartmentIcon from '@mui/icons-material/Apartment';
 import { SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
@@ -23,10 +24,14 @@ export const adminNavItems: NavItem[] = [
   },
   {
     icon: WorkspacesIcon,
-    text: "Team",
+    text: "Staffs",
     link: "/team",
   },
-
+  {
+    icon: ApartmentIcon,
+    text: "Departments",
+    link: "/departments",
+  },
   {
     icon: SchoolIcon,
     text: "Planning",
@@ -45,11 +50,7 @@ export const managerNavItems: NavItem[] = [
     text: "Dashboard",
     link: "/",
   },
-  {
-    icon: WorkspacesIcon,
-    text: "Departments",
-    link: "/departments",
-  },
+
   {
     icon: WidgetsIcon,
     text: "Category",

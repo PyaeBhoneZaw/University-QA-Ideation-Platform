@@ -63,6 +63,16 @@ const CategoryPage = () => {
     setDeleteDialogOpen(true);
   };
 
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    clearCategory();
+  };
+
+  const handleSave = async () => {
+    clearCategory();
+    fetchCategories();
+  };
+
   const handleCancelDelete = () => {
     setDeleteDialogOpen(false);
     clearCategory();
