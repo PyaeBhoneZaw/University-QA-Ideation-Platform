@@ -15,7 +15,7 @@ import TermsForm from "./components/terms/TermsForm";
 import IdeaSubmissions from "./pages/IdeaSubmissions";
 import StaffListPage from "./pages/StaffListPage";
 import { UserRole } from "./types/user";
-import DepartmentPage from "./pages/DepartmentPage";
+//import DepartmentPage from "./pages/DepartmentPage";
 
 // Route definition type
 export interface AppRoute {
@@ -59,21 +59,17 @@ export const getRoutes = (
     element: <Planning />,
     requiredRole: "ADMIN",
   },
-  {
-    path: "/register",
-    element: <RegisterAccount />,
-    requiredRole: "ADMIN",
-  },
+
   {
     path: "/team",
     element: <StaffListPage />,
     requiredRole: "ADMIN",
   },
-  {
-    path: "/departments",
-    element: <DepartmentPage />,
-    requiredRole: "ADMIN",
-  },
+  // {
+  //   path: "/departments",
+  //   element: <DepartmentPage />,
+  //   requiredRole: "ADMIN",
+  // },
   {
     path: "/my-ideas",
     element: <MyIdeas />,

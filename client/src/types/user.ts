@@ -10,17 +10,18 @@ export interface User {
 }
 
 export interface NewStaff {
+  id: string;
   fullname: string;
   password: string;
   email: string;
   phone: string;
-  role: string;
+  role: UserRole;
   departmentId: number;
 }
 
 export interface Members {
   id: number;
-  role: string;
+  role: UserRole;
   fullname: string;
   email: string;
   phone: string;

@@ -250,3 +250,26 @@ export const CustomCreateBtn = styled(Button)<CustomCreateBtnProps>(
     },
   })
 );
+
+export const StatusChip = styled(Chip)(({ theme, status }) => ({
+  borderRadius: 4,
+  padding: "0 4px",
+  height: 24,
+  fontWeight: 500,
+  fontSize: "0.7rem",
+  backgroundColor:
+    status === "ACTIVE"
+      ? "#D1F5D3"
+      : status === "NOT ACTIVE"
+      ? "#F8D7DA"
+      : theme.palette.warning.main, // Fallback
+  color:
+    status === "ACTIVE"
+      ? theme.palette.success.main
+      : status === "NOT ACTIVE"
+      ? theme.palette.error.main
+      : theme.palette.warning.contrastText,
+  "&:hover": {
+    filter: "brightness(0.95)",
+  },
+}));
