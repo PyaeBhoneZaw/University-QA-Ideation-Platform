@@ -32,6 +32,7 @@ export const rules: Record<Role, Permission[]> = {
     'academicYear:create',
     'academicYear:read',
     'academicYear:update',
+    'department:*',
   ],
   STAFF: [
     'idea:create',
