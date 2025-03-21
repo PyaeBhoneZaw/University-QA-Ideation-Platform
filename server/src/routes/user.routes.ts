@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { createUserHandler, getUserHandler } from '../handlers/user.handlers';
+import {
+  createUserHandler,
+  deleteUserHandler,
+  editUserHandler,
+  getUserByIdHandler,
+  getUserHandler,
+} from '../handlers/user.handlers';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { createUserSchema, getUsersSchema } from '../schemas/user.schemas';
@@ -14,12 +20,32 @@ userRoutes.get(
   getUserHandler,
 );
 
+userRoutes.get(
+  '/:id',
+  authenticate,
+  authorize('staff:read'),
+  getUserByIdHandler,
+);
+
 userRoutes.post(
   '/',
   authenticate,
   authorize('staff:create'),
   validate('body', createUserSchema),
   createUserHandler,
+);
+
+userRoutes.put(
+  '/:id',
+  authenticate,
+  authorize('staff:update'),
+  editUserHandler,
+);
+userRoutes.delete(
+  '/:id',
+  authenticate,
+  authorize('staff:delete'),
+  deleteUserHandler,
 );
 
 export default userRoutes;

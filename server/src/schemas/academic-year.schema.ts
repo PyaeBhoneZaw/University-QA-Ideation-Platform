@@ -10,7 +10,10 @@ export const createAcademicYearSchema = z.object({
 
 // Schema for updating the closure date
 export const updateAcademicYearSchema = z.object({
-  closureDate: z.coerce.date(),
+  academicYear: z.string().min(1, 'Academic year is required').optional(),
+  startDate: z.coerce.date().optional(),
+  closureDate: z.coerce.date().optional(),
+  finalDate: z.coerce.date().optional(),
 });
 
 // Schema for validating academic year ID

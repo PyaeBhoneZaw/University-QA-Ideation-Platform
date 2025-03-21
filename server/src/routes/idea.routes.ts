@@ -20,6 +20,9 @@ import {
   getMostPopularIdeasHandler,
   getMostViewedIdeasHandler,
   getIdeasByCategoryHandler,
+  downloadIdeaAttachmentHandler,
+  downloadIdeasCsvHandler,
+  downloadIdeasHandler,
 } from '../handlers/idea.handlers';
 import { authorize } from '../middlewares/authorize.middleware';
 import multer from 'multer';
@@ -29,8 +32,7 @@ import {
   thumbsDownHandler,
   thumbsUpHandler,
 } from '../handlers/vote.handlers';
-
-
+import { checkClosureDate } from '../middlewares/check-closure-date.middleware';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -46,7 +48,6 @@ ideaRoutes.get(
   getIdeasHandler,
 );
 
-
 ideaRoutes.get('/:id/vote', authenticate, getVotesByIdeaIdHandler);
 
 ideaRoutes.get('/:id/vote/count', authenticate, getVoteCountByIdeaIdHandler);
@@ -56,6 +57,10 @@ ideaRoutes.post(
   '/',
   authenticate,
   authorize('idea:create'),
+  checkClosureDate({
+    dateType: 'closureDate',
+    error: 'Idea submission is closed',
+  }),
   validate('body', createIdeaSchema),
   createIdeaHandler,
 );
@@ -66,6 +71,10 @@ ideaRoutes.put(
   '/:id',
   authenticate,
   authorize('idea:update'),
+  checkClosureDate({
+    dateType: 'closureDate',
+    error: 'Idea submission is closed',
+  }),
   validate('body', updateIdeaSchema),
   updateIdeaHandler,
 );
@@ -74,6 +83,10 @@ ideaRoutes.delete(
   '/:id',
   authenticate,
   authorize('idea:delete'),
+  checkClosureDate({
+    dateType: 'closureDate',
+    error: 'Idea submission is closed',
+  }),
   deleteIdeaHandler,
 );
 
@@ -128,10 +141,26 @@ ideaRoutes.get(
 );
 
 ideaRoutes.get(
+  '/download',
+  authenticate,
+  authorize('idea:download'),
+  checkClosureDate({
+    dateType: 'finalDate',
+  }),
+  downloadIdeasHandler,
+);
+
+ideaRoutes.get(
   '/:id',
   authenticate,
   authorize('idea:read'),
   getIdeaByIdHandler,
+);
+
+ideaRoutes.get(
+  '/:id/attachments/download',
+  authenticate,
+  downloadIdeaAttachmentHandler,
 );
 
 ideaRoutes.post(

@@ -8,7 +8,11 @@ export const createAcademicYearHandler = async (req: Request, res: Response) => 
     const academicYear = await academicYearService.createAcademicYear(req.body);
     res.status(201).json({ success: true, result: academicYear });
   } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to create academic year' });
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ success: false, error: error.message });
+    } else {
+      res.status(500).json({ success: false, error: 'Failed to create academic year' });
+    }
   }
 };
 
@@ -40,10 +44,10 @@ export const getAcademicYearByIdHandler = async (req: Request, res: Response) =>
   }
 };
 
-// Update closure date
-export const updateAcademicYearClosureDateHandler = async (req: Request, res: Response) => {
+// Update academic date
+export const updateAcademicYearHandler = async (req: Request, res: Response) => {
   try {
-    const updatedAcademicYear = await academicYearService.updateAcademicYearClosureDate(
+    const updatedAcademicYear = await academicYearService.updateAcademicYear(
       Number(req.params.id),
       req.body,
     );
@@ -55,7 +59,8 @@ export const updateAcademicYearClosureDateHandler = async (req: Request, res: Re
     if (error instanceof AppError) {
       res.status(error.statusCode).json({ success: false, error: error.message });
     } else {
-      res.status(500).json({ success: false, error: 'Failed to update closure date' });
+      console.error('Unexpected error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update academic year' });
     }
   }
 };

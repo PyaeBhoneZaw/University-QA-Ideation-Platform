@@ -3,7 +3,7 @@ import { compare, hash } from 'bcrypt';
 import crypto from 'crypto';
 import type { User } from '@prisma/client';
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | '*';
+export type Action = 'create' | 'read' | 'update' | 'delete' | 'download' | '*';
 export type Resource =
   | 'staff'
   | 'department'
@@ -23,9 +23,16 @@ export const rules: Record<Role, Permission[]> = {
     'category:update',
     'category:delete',
     'idea:read',
+    'idea:download',
   ],
-  ADMIN: ['idea:read', 'category:read', 'staff:*','academicYear:create', 'academicYear:read',
-    'academicYear:update',],
+  ADMIN: [
+    'idea:read',
+    'category:read',
+    'staff:*',
+    'academicYear:create',
+    'academicYear:read',
+    'academicYear:update',
+  ],
   STAFF: [
     'idea:create',
     'idea:read',
@@ -33,9 +40,15 @@ export const rules: Record<Role, Permission[]> = {
     'category:read',
     'vote:*',
     'comment:*',
-    'academicYear:read'
+    'academicYear:read',
   ],
-  QA_COOR: ['staff:read', 'idea:read', 'idea:delete', 'category:read','academicYear:read',],
+  QA_COOR: [
+    'staff:read',
+    'idea:read',
+    'idea:delete',
+    'category:read',
+    'academicYear:read',
+  ],
 };
 
 export function can(
