@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
+  createDepartmentSchema,
   getDepartmentsSchema,
   updateDepartmentSchema,
 } from '../schemas/department.schemas';
@@ -11,6 +12,7 @@ import {
   deleteDepartmentHandler,
   updateDepartmentHandler,
   getDepartmentByIdHandler,
+  createDepartmentHandler,
 } from '../handlers/department.handlers';
 
 const departmentRoutes = Router();
@@ -21,6 +23,14 @@ departmentRoutes.get(
   authorize('department:read'),
   validate('query', getDepartmentsSchema),
   getDepartmentsHandler,
+);
+
+departmentRoutes.post(
+  '/',
+  authenticate,
+  authorize('department:create'),
+  validate('body', createDepartmentSchema),
+  createDepartmentHandler,
 );
 
 departmentRoutes.get(

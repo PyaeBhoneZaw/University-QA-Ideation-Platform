@@ -1,4 +1,5 @@
 import {
+  CreateDepartmentSchema,
   GetDepartmentsSchema,
   UpdateDepartmentSchema,
 } from '../schemas/department.schemas';
@@ -7,6 +8,7 @@ import {
   deleteDepartment,
   updateDepartment,
   getDepartmentById,
+  createDepartment,
 } from '../services/department.service';
 import { handler } from '../utils/handler.utils';
 
@@ -42,6 +44,14 @@ export const updateDepartmentHandler = handler(async (req, res) => {
 export const getDepartmentByIdHandler = handler(async (req, res) => {
   const { id } = req.params;
   const result = await getDepartmentById(Number(id));
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+export const createDepartmentHandler = handler(async (req, res) => {
+  const result = await createDepartment(req.body as CreateDepartmentSchema);
   res.json({
     success: true,
     result,
