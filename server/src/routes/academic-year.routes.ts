@@ -6,7 +6,7 @@ import {
   createAcademicYearHandler,
   getAcademicYearsHandler,
   getAcademicYearByIdHandler,
-  updateAcademicYearClosureDateHandler,
+  updateAcademicYearHandler,
 } from '../handlers/academic-year.handlers';
 import {
   createAcademicYearSchema,
@@ -44,12 +44,16 @@ academicYearRoutes.get(
 
 // Update closure date (Admin only)
 academicYearRoutes.put(
-  '/:id/closure-date',
+  '/:id',
   authenticate,
   authorize('academicYear:update'),
   validate('params', getAcademicYearByIdSchema),
   validate('body', updateAcademicYearSchema),
-  updateAcademicYearClosureDateHandler,
+  updateAcademicYearHandler,
 );
+//Edit Final Date
+
+//Edit Start Date if the Academic is not an active one 
+// -(check active by comparing current date with start date and end date)
 
 export default academicYearRoutes;
