@@ -43,8 +43,6 @@ const DynamicTable = <T extends { id: string }>({
   itemsPerPage,
   isMobile,
 }: DynamicTableProps<T>) => {
-  console.log("Data:", data);
-
   const slicedData = Array.isArray(data)
     ? data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
     : [];

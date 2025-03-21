@@ -6,7 +6,6 @@ import {
   Button,
 } from "@mui/material";
 import { CustomConfirmDialog } from "../styles/customStyles";
-import { useCategoryStore } from "../stores/useCategoriesStore";
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -14,6 +13,7 @@ interface ConfirmationDialogProps {
   message: string;
   onConfirm: () => void;
   onCancel: () => void;
+  loading?: boolean;
 }
 
 const ConfirmationDialog = ({
@@ -22,8 +22,8 @@ const ConfirmationDialog = ({
   message,
   onConfirm,
   onCancel,
+  loading = false
 }: ConfirmationDialogProps) => {
-  const { categoryLoading } = useCategoryStore();
   return (
     <CustomConfirmDialog open={open} onClose={onCancel}>
       <DialogTitle>{title}</DialogTitle>
@@ -33,12 +33,12 @@ const ConfirmationDialog = ({
           Cancel
         </Button>
         <Button
-          disabled={categoryLoading}
+          disabled={loading}
           onClick={onConfirm}
           variant="contained"
           sx={{ backgroundColor: "#dc3545", color: "white" }}
         >
-          {categoryLoading ? "Deleting..." : "Delete"}
+          {loading ? "Deleting..." : "Delete"}
         </Button>
       </DialogActions>
     </CustomConfirmDialog>

@@ -20,6 +20,7 @@ const CategoryPage = () => {
   const {
     categories,
     categoriesLoading,
+    categoryLoading,
     category,
     setCategory,
     clearCategory,
@@ -71,6 +72,7 @@ const CategoryPage = () => {
   const handleSave = async () => {
     clearCategory();
     fetchCategories();
+    setCurrentPage(1);
   };
 
   const handleCancelDelete = () => {
@@ -82,6 +84,7 @@ const CategoryPage = () => {
     if (category) {
       if (category.id !== null) {
         await deleteCategory(category.id, handleCancelDelete);
+        setCurrentPage(1);
       }
     }
   };
@@ -146,7 +149,7 @@ const CategoryPage = () => {
           onEdit={(id, value, onClose) =>
             editCategory(id, { name: value }, onClose)
           }
-          loading={categoriesLoading}
+          loading={categoryLoading}
         />
 
         <ConfirmationDialog
@@ -155,6 +158,7 @@ const CategoryPage = () => {
           message="Are you sure you want to delete this category?"
           onConfirm={handleConfirmDelete}
           onCancel={handleCancelDelete}
+          loading={categoryLoading}
         />
       </Box>
     </Box>

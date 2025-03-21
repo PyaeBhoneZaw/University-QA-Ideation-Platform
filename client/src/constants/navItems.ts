@@ -22,7 +22,11 @@ export const adminNavItems: NavItem[] = [
     text: "Dashboard",
     link: "/",
   },
-
+  {
+    icon: WorkspacesIcon,
+    text: "Staffs",
+    link: "/team",
+  },
   {
     icon: ApartmentIcon,
     text: "Departments",
@@ -32,11 +36,6 @@ export const adminNavItems: NavItem[] = [
     icon: SchoolIcon,
     text: "Planning",
     link: "/planning",
-  },
-  {
-    icon: PersonAddIcon,
-    text: "Registration",
-    link: "/register",
   },
 ];
 
