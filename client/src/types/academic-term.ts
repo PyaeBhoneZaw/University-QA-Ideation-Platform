@@ -1,12 +1,12 @@
 export interface AcademicTerm {
     id: number;
     academicYear: string;
-    startDate: Date;
-    closureDate: Date;
-    finalDate: Date;
+    startDate: string;
+    closureDate: string;
+    finalDate: string;
 }
 
-export interface AcademicTermRequest {
+export interface AcademicTermUpdate {
     id?: number;
     academicYear?: string;
     startDate?: string;
