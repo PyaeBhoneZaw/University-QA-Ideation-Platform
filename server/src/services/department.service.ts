@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+import { ROLES } from '../constants/role.constants';
 import {
   DepartmentNotFoundError,
   DepartmentWithSameNameError,
@@ -7,6 +9,16 @@ import {
   CreateDepartmentSchema,
   GetDepartmentsSchema,
 } from '../schemas/department.schemas';
+
+type DbDepartment = Prisma.DepartmentGetPayload<{
+  include: {
+    user: {
+      omit: {
+        password: true;
+      };
+    };
+  };
+}>;
 
 export const createDepartment = async (data: CreateDepartmentSchema) => {
   const departmentWithSameName = await prisma.department.findFirst({
@@ -29,6 +41,16 @@ export const getDepartments = async (query: GetDepartmentsSchema) => {
   const departmentsPromise = prisma.department.findMany({
     take: query.limit,
     skip: query.offset,
+    include: {
+      user: {
+        where: {
+          role: ROLES.QA_COOR,
+        },
+        omit: {
+          password: true,
+        },
+      },
+    },
   });
   const countPromise = prisma.department.count();
   const [departments, count] = await Promise.all([
@@ -36,16 +58,27 @@ export const getDepartments = async (query: GetDepartmentsSchema) => {
     countPromise,
   ]);
   return {
-    departments,
+    departments: departments.map(mapDepartment),
     totalCount: count,
     nextPage: query.offset + query.limit < count ? query.page + 1 : null,
   };
 };
 
 export const getDepartmentById = async (id: number) => {
-  return prisma.department.findUnique({
+  const result = await prisma.department.findUnique({
     where: { id },
+    include: {
+      user: {
+        where: {
+          role: ROLES.QA_COOR,
+        },
+        omit: {
+          password: true,
+        },
+      },
+    },
   });
+  return result ? mapDepartment(result) : null;
 };
 
 export const deleteDepartment = async (id: number) => {
@@ -79,3 +112,11 @@ export const updateDepartment = async (
   });
   return updatedDepartment;
 };
+
+function mapDepartment(payload: DbDepartment) {
+  const { user, ...rest } = payload;
+  return {
+    ...rest,
+    qaCoordinator: user.find((u) => u.role === ROLES.QA_COOR) || null,
+  };
+}
