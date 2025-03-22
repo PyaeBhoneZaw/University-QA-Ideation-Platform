@@ -1,15 +1,15 @@
 import axios from "axios";
 import React from "react";
-import { Members, NewStaff } from "../types/user";
+import { Members, NewStaff, User } from "../types/user";
 import { API_BASE_URL } from "../utils/apiConfig";
 import toast from "react-hot-toast";
-import { showErrorMessage } from "../utils/toastUtils";
+import { showErrorMessage, showSuccessMessage } from "../utils/toastUtils";
 
 import { useUserStore } from "../stores/useUserStore";
 
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
-  const { user, setUser, setStaffLoading, clearUser } = useUserStore();
+  const { users, user, setUser, setUsers, setStaffLoading, clearUser } = useUserStore();
   const [loading, setLoading] = React.useState<boolean>(false);
   const [phoneNumError, setPhoneNumError] = React.useState(false);
   // Retrieve all team members
@@ -64,6 +64,60 @@ const useAdmin = () => {
     }
   };
 
+  // Update staff
+  const updateStaff = async (staffId: string, updatedData: Partial<User>, onSuccess?: () => void) => {
+    setStaffLoading(true);
+    try {
+      const response = await axios.put(
+        `${API_BASE_URL}/user/${staffId}`,
+        updatedData,
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (response?.data.success) {
+        // setUsers(
+        //   users.map((user) => 
+        //     user.id === staffId ? { ...user, ...updatedData } : user
+        //   )
+        // );
+        setUsers(updatedData as User[]);
+        showSuccessMessage(`Staff updated`);
+        getAllMembers();
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      showErrorMessage(error);
+    } finally {
+      setStaffLoading(false);
+      clearUser();
+    }
+  }
+
+  // Delete staff
+  const deleteStaff = async (staffId: string, onSuccess?: () => void) => {
+    setStaffLoading(true);
+    try {
+      const response = await axios.delete(`${API_BASE_URL}/user/${staffId}`, {
+        withCredentials: true,
+      });
+
+      if (response?.data.success) {
+        setUsers(
+          users.filter((user) => user.id !== staffId)
+        );
+        showSuccessMessage("Staff deleted successfully!");
+        getAllMembers();
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      showErrorMessage(error);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
   const handleUserFieldOnChange = (e: any) => {
     const { name, value } = e.target;
 
@@ -97,6 +151,8 @@ const useAdmin = () => {
     members,
     getAllMembers,
     createNewStaff,
+    updateStaff,
+    deleteStaff,
     handleUserFieldOnChange,
     loading,
     phoneNumError,

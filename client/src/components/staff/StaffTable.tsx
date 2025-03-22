@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -17,6 +17,7 @@ import { User } from "../../types/user";
 import ModeEditOutlineOutlinedIcon from "@mui/icons-material/ModeEditOutlineOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import StaffTableFilter, { FilterState } from "./StaffTableFilter";
+import { useDepartment } from "../../hooks/departments/useDepartment";
 
 interface StaffTableProps {
   loading: boolean;
@@ -39,7 +40,26 @@ const StaffTable: React.FC<StaffTableProps> = ({
 }) => {
   const theme = useTheme();
   const [filteredStaffs, setFilteredStaffs] = React.useState<User[]>(staffs);
-  const departments = ["A", "B", "C"];
+  
+  const { departments, fetchDepartments } = useDepartment();
+  
+  React.useEffect(() => {
+    fetchDepartments();
+  },[]);
+  // const departments = ["A", "B", "C"];
+  
+  const departmentNames = useMemo(() => {
+    return departments.map((dept) => dept.name);
+  }, [departments]);
+
+  const getDepartmentName = useMemo(() => {
+    return (departmentId: number) => {
+      const department = departments.find((dept) => dept.id === departmentId);
+      return department ? department.name : "N/A";
+    };
+  }, [departments]);
+
+  const statusOptions = ["Active", "Inactive"]; 
   const roles = Array.from(
     new Set(staffs.map((staff) => staff.role || "Staff"))
   );
@@ -79,8 +99,9 @@ const StaffTable: React.FC<StaffTableProps> = ({
   return (
     <React.Fragment>
       <StaffTableFilter
-        departments={departments}
+        departments={departmentNames}
         roles={roles}
+        statuses={statusOptions}
         onFilterChange={handleFilterChange}
       />
       <TableContainer
@@ -129,6 +150,16 @@ const StaffTable: React.FC<StaffTableProps> = ({
                 }}
               >
                 Email
+              </TableCell>
+              <TableCell
+                align="center"
+                sx={{
+                  fontWeight: "bold",
+                  width: isMobile ? "25%" : "20%",
+                  borderRight: "1px solid #ddd",
+                }}
+              >
+                Department
               </TableCell>
               <TableCell
                 align="center"
@@ -195,6 +226,13 @@ const StaffTable: React.FC<StaffTableProps> = ({
                       sx={{ borderRight: "1px solid #ddd" }}
                     >
                       {staff.email || "N/A"}
+                    </TableCell>
+
+                    <TableCell
+                      align="center"
+                      sx={{ borderRight: "1px solid #ddd" }}
+                    >
+                     {getDepartmentName(staff.departmentId)}
                     </TableCell>
 
                     <TableCell

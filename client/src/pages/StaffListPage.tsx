@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Typography,
   useMediaQuery,
@@ -12,12 +12,16 @@ import StaffTable from "../components/staff/StaffTable";
 import { CustomCreateBtn } from "../styles/customStyles";
 import useAdmin from "../hooks/useAdmin";
 import StaffDialog from "../components/staff/StaffDialog";
+import { useUserStore } from "../stores/useUserStore";
 
 const StaffListPage = () => {
-  const { loading, members, getAllMembers } = useAdmin();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [editDialogMode, setEditDialogMode] = useState(false);
+  const { loading, members, getAllMembers, deleteStaff } = useAdmin();
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [editDialogMode, setEditDialogMode] = React.useState(false);
+  const [selectedStaff, setSelectedStaff] = React.useState(null);
+  const { user, setUser, clearUser, staffLoading } = useUserStore();
+
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
@@ -31,27 +35,40 @@ const StaffListPage = () => {
 
   const handleAddClick = () => {
     setEditDialogMode(false);
+    setSelectedStaff(null);
     setDialogOpen(true);
   };
 
-  const handleEditClick = () => {
+  const handleEditClick = (staff: any) => {
     setEditDialogMode(true);
+    setSelectedStaff(staff);
     setDialogOpen(true);
   };
 
+  
+  const handleSaveStaff = async () => {
+    await getAllMembers();
+    setDialogOpen(false);
+  };
+  
   const handleDeleteClick = (id: string) => {
+    setUser({id: id});
     setDeleteDialogOpen(true);
   };
 
   const handleCancelDelete = () => {
     setDeleteDialogOpen(false);
+    clearUser();
   };
 
-  const handleSaveStaff = async () => {
-    await getAllMembers();
+  const handleConfirmDelete = async () => {
+    if (user) {
+      if (user.id !== null){
+        await deleteStaff(user.id, handleCancelDelete);
+        setCurrentPage(1);
+      }
+    }
   };
-
-  const handleConfirmDelete = async () => {};
 
   return (
     <React.Fragment>
@@ -101,6 +118,7 @@ const StaffListPage = () => {
             message="Are you sure you want to delete this staff?"
             onConfirm={handleConfirmDelete}
             onCancel={handleCancelDelete}
+            loading={staffLoading}
           />
         </Box>
       </Box>
@@ -109,6 +127,8 @@ const StaffListPage = () => {
         open={dialogOpen}
         onSave={handleSaveStaff}
         mode={editDialogMode ? "edit" : "add"}
+        staffData={editDialogMode ? selectedStaff : undefined}
+        loading={staffLoading}
       />
     </React.Fragment>
   );
