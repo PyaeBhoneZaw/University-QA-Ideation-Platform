@@ -13,6 +13,7 @@ import { CustomCreateBtn } from "../styles/customStyles";
 import useAdmin from "../hooks/useAdmin";
 import StaffDialog from "../components/staff/StaffDialog";
 import { useUserStore } from "../stores/useUserStore";
+import { useDepartment } from "../hooks/departments/useDepartment";
 
 const StaffListPage = () => {
   const { loading, members, getAllMembers, deleteStaff } = useAdmin();
@@ -21,12 +22,14 @@ const StaffListPage = () => {
   const [editDialogMode, setEditDialogMode] = React.useState(false);
   const [selectedStaff, setSelectedStaff] = React.useState(null);
   const { user, setUser, clearUser, staffLoading } = useUserStore();
+  const { departments, fetchDepartments } = useDepartment();
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   React.useEffect(() => {
     getAllMembers();
+    fetchDepartments();
   }, []);
 
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -95,6 +98,7 @@ const StaffListPage = () => {
           <StaffTable
             loading={loading}
             staffs={members}
+            departments={departments}
             currentPage={currentPage}
             itemsPerPage={itemsPerPage}
             isMobile={isMobile}
@@ -129,6 +133,7 @@ const StaffListPage = () => {
         mode={editDialogMode ? "edit" : "add"}
         staffData={editDialogMode ? selectedStaff : undefined}
         loading={staffLoading}
+        departments={departments}
       />
     </React.Fragment>
   );

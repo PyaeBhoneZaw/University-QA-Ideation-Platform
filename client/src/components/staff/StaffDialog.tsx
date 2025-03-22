@@ -30,12 +30,13 @@ interface StaffDialogProps {
   onSave: () => void;
   staffData?: User;
   loading: boolean;
+  departments: { id: number; name: string }[]; // Add departments prop
 }
 
-const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData }: StaffDialogProps) => {
+const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData, departments }: StaffDialogProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
 
-  const { createNewStaff, handleUserFieldOnChange, phoneNumError, updateStaff, deleteStaff } = useAdmin();
+  const { createNewStaff, handleUserFieldOnChange, phoneNumError, updateStaff } = useAdmin();
   const { staffLoading, user, setUser } = useUserStore();
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -50,7 +51,7 @@ const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData }: StaffD
         phone: "",
         password: "",
         role: "",
-        departmentId: "", 
+        departmentId: "",
       });
     }
   }, [open, mode, staffData, setUser]);
@@ -261,10 +262,11 @@ const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData }: StaffD
                   required
                   sx={{ borderRadius: 3 }}
                 >
-                  <MenuItem value={1}>Computer Engineering</MenuItem>
-                  <MenuItem value={2}>Health Science</MenuItem>
-                  <MenuItem value={3}>English Language & Literature</MenuItem>
-                  <MenuItem value={4}>Economics</MenuItem>
+                  {departments.map((department) => (
+                    <MenuItem key={department.id} value={department.id}>
+                      {department.name}
+                    </MenuItem>
+                  ))}
                 </Select>
               </Box>
             </Box>
@@ -281,7 +283,7 @@ const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData }: StaffD
           variant="contained"
           disabled={loading}
         >
-          {loading ? "Saving..." : "Register"}
+          {loading ? "Saving..." : mode === "add" ? "Register" : "Update"}
         </Button>
         <Button
           sx={{
