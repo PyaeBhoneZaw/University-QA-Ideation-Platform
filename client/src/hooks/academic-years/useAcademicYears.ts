@@ -1,20 +1,18 @@
 import axios from "axios";
-import { useState } from "react";
-import { showErrorMessage } from "../../utils/toastUtils";
+import { useState, useCallback } from "react";
 import { API_BASE_URL } from "../../utils/apiConfig";
-import { AcademicTerm, AcademicTermRequest } from "../../types/academic-term";
+import { AcademicTerm , AcademicTermUpdate} from "../../types/academic-term";
 
 const useAcademicYears = () => {
   const [terms, setTerms] = useState<AcademicTerm[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const refreshAcademicYears = async () => {
+  const refreshAcademicYears = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API_BASE_URL}/academic-years`, {
+      const response = await axios.get(`${API_BASE_URL}/academic-years/`, {
         withCredentials: true,
       });
-
       if (response.data.success) {
         const formattedTerms = response.data.result.map((term: any) => ({
           ...term,
@@ -22,59 +20,51 @@ const useAcademicYears = () => {
           closureDate: new Date(term.closureDate),
           finalDate: new Date(term.finalDate),
         }));
-        setTerms(formattedTerms);
+        setTerms((prevTerms) => {
+          const isSameData =
+            JSON.stringify(prevTerms) === JSON.stringify(formattedTerms);
+          return isSameData ? prevTerms : formattedTerms;
+        });
       }
     } catch (error: any) {
-      showErrorMessage(error);
+      console.error("Error fetching academic years:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const createAcademicYear = async (termData: AcademicTermRequest) => {
-    setLoading(true);
+  const createAcademicYear = async (data: Omit<AcademicTermUpdate, 'id'>) => {
     try {
+      setLoading(true);
       const response = await axios.post(
-        `${API_BASE_URL}/academic-years`,
-        termData,
+        `${API_BASE_URL}/academic-years/`,
+        data,
         { withCredentials: true }
       );
-
-      if (response.data.success) {
-        console.log(
-          "New term created:",
-          termData.academicYear,
-          termData.startDate,
-          termData.closureDate,
-          termData.finalDate
-        );
-        await refreshAcademicYears();
-      }
-    } catch (error: any) {
-      showErrorMessage(error);
+      await refreshAcademicYears();
+      return response.data;
+    } catch (error) {
+      console.error("Error creating academic year:", error);
+      throw error;
     } finally {
       setLoading(false);
     }
   };
 
-  const updateAcademicYear = async (
-    id: number,
-    termData: Pick<AcademicTermRequest, "closureDate">
-  ) => {
-    setLoading(true);
+  const updateAcademicYear = async (id: number, data: Partial<AcademicTermUpdate>) => {
+    console.log("Updating academic year with data:", data);
     try {
+      setLoading(true);
       const response = await axios.put(
-        `${API_BASE_URL}/academic-years/${id}/closure-date`,
-        termData,
+        `${API_BASE_URL}/academic-years/${id}`,
+        data,
         { withCredentials: true }
       );
-
-      if (response.data.success) {
-        console.log("Term updated:", id, termData.closureDate);
-        await refreshAcademicYears();
-      }
-    } catch (error: any) {
-      showErrorMessage(error);
+      await refreshAcademicYears();
+      return response.data;
+    } catch (error) {
+      console.error("Error updating academic year:", error);
+      throw error;
     } finally {
       setLoading(false);
     }

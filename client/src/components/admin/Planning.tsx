@@ -1,218 +1,533 @@
-"use client";
+"use client"
 
-import React, { useState, useEffect } from "react";
+import type React from "react"
+import { useState, useEffect, useMemo } from "react"
 import {
   Box,
   Typography,
+  Paper,
+  TextField,
   Button,
-  Card,
-  CardContent,
-  CardActions,
+  IconButton,
   Grid,
-  Chip,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   useMediaQuery,
-  Container,
-  Skeleton,
-} from "@mui/material";
-import { ThemeProvider } from "@mui/material/styles";
-import theme from "../../theme/theme";
-import { Add as AddIcon, Edit as EditIcon } from "@mui/icons-material";
-import ClosureDatesDialog from "../utils/ClosureDatesDialog";
-import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
-import { AcademicTerm, AcademicTermRequest } from "../../types/academic-term";
+  Tooltip,
+  Stack,
+  Alert,
+} from "@mui/material"
+import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers"
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
+import { Edit, Add, CalendarMonth, School, History } from "@mui/icons-material"
+import { useTheme } from "@mui/material/styles"
+import dayjs from "dayjs"
+import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term"
+import useAcademicYears from "../../hooks/academic-years/useAcademicYears"
+
+interface ValidationErrors {
+  academicYear?: string
+  startDate?: string
+  closureDate?: string
+  finalDate?: string
+}
 
 const Planning: React.FC = () => {
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
   const { terms, loading, refreshAcademicYears, createAcademicYear, updateAcademicYear } = useAcademicYears();
-  const [openDialog, setOpenDialog] = useState<boolean>(false);
-  const [editingTerm, setEditingTerm] = useState<AcademicTerm | null>(null);
-  const isSmallScreen = useMediaQuery("sm");
+
+  // State for academic years data
+  const [activeYear, setActiveYear] = useState<AcademicTerm | null>(null)
+  const [historyYears, setHistoryYears] = useState<AcademicTerm[]>([])
+
+  // State for editing
+  const [isEditing, setIsEditing] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
+  const [editedYear, setEditedYear] = useState<AcademicTerm | null>(null)
+
+  // State for validation errors.
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+
+  useEffect(() => {
+    // Calculate currentDate inside the effect to get the current time on each run
+    const currentDate = new Date();
+
+    const active = terms.find((year) => {
+      const startDate = new Date(year.startDate);
+      const finalDate = new Date(year.finalDate);
+      return currentDate >= startDate && currentDate <= finalDate;
+    }) || null;
+
+    setActiveYear(active);
+    const history = terms.filter((year) => year.id !== (active?.id || -1));
+    setHistoryYears(history);
+  }, [terms]);
 
   useEffect(() => {
     refreshAcademicYears();
-  }, []);
+  }, [refreshAcademicYears]);
 
-  const handleOpenDialog = (term: AcademicTerm | null = null): void => {
-    setEditingTerm(term);
-    setOpenDialog(true);
-  };
-
-  const handleCloseDialog = (): void => {
-    setOpenDialog(false);
-    setEditingTerm(null);
-  };
-
-  const handleSaveTerm = async (termData: AcademicTermRequest): Promise<void> => {
-    if (editingTerm && termData.id) {
-      await updateAcademicYear(termData.id, { closureDate: termData.closureDate });
-    } else {
-      await createAcademicYear(termData);
+  // Handle edit button click
+  const handleEdit = () => {
+    if (activeYear) {
+      setEditedYear({ ...activeYear });
+      setIsEditing(true);
+      setValidationErrors({});
     }
   };
-  const formatDate = (date: Date): string => {
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
+
+  // Handle create button click
+  const handleCreate = () => {
+    setEditedYear({
+      id: Math.max(0, ...terms.map((y) => y.id)) + 1,
+      academicYear: "",
+      startDate: new Date().toISOString(),
+      closureDate: new Date().toISOString(),
+      finalDate: new Date().toISOString(),
     });
+    setIsCreating(true);
+    setValidationErrors({});
   };
 
-  const getDaysRemaining = (date: Date): number => {
-    const today = new Date();
-    const targetDate = new Date(date);
-    const diffTime = targetDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays > 0 ? diffDays : 0;
+  // Validate dates before saving
+  const validateDates = (): boolean => {
+    if (!editedYear) return false;
+
+    const errors: ValidationErrors = {};
+    const startDate = new Date(editedYear.startDate);
+    const closureDate = new Date(editedYear.closureDate);
+    const finalDate = new Date(editedYear.finalDate);
+
+    if (!editedYear.academicYear) {
+      errors.academicYear = "Academic Term Title is Required"
+    }
+
+    // Check if start date is before closure date
+    if (startDate >= closureDate) {
+      errors.closureDate = "Closure date must be after start date";
+    }
+
+    // Check if closure date is before final date
+    if (closureDate >= finalDate) {
+      errors.finalDate = "Final date must be after closure date";
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Handle save button click
+  const handleSave = async () => {
+    if (editedYear && validateDates()) {
+      try {
+        let updateData: AcademicTermUpdate = { closureDate: editedYear?.closureDate || "" };
+
+        if (isEditing && activeYear) {
+          // Include only changed fields
+          if (editedYear.academicYear !== activeYear.academicYear) {
+            updateData.academicYear = editedYear.academicYear;
+          }
+          if (editedYear.startDate !== activeYear.startDate) {
+            updateData.startDate = editedYear.startDate;
+          }
+          if (editedYear.closureDate !== activeYear.closureDate) {
+            updateData.closureDate = editedYear.closureDate;
+          }
+          if (editedYear.finalDate !== activeYear.finalDate) {
+            updateData.finalDate = editedYear.finalDate;
+          }
+
+          // Check if there are no changes
+          if (Object.keys(updateData).length === 0) {
+            handleCancel();
+            return;
+          }
+        } else if (isCreating) {
+          // For creation, include all required fields
+          updateData = {
+            academicYear: editedYear.academicYear,
+            startDate: editedYear.startDate,
+            closureDate: editedYear.closureDate,
+            finalDate: editedYear.finalDate,
+          };
+        }
+
+        if (isCreating) {
+          await createAcademicYear(updateData);
+        } else if (isEditing) {
+          await updateAcademicYear(editedYear.id, updateData);
+        }
+
+        await refreshAcademicYears();
+        setIsEditing(false);
+        setIsCreating(false);
+        setEditedYear(null);
+        setValidationErrors({});
+      } catch (error) {
+        console.error("Operation failed:", error);
+      }
+    }
+  };
+
+
+  // Handle cancel button click
+  const handleCancel = () => {
+    setIsEditing(false);
+    setIsCreating(false);
+    setEditedYear(null);
+    setValidationErrors({});
+  };
+
+  // Updated handleInputChange function with proper date adjustments.
+  const handleInputChange = (field: keyof AcademicTerm, value: any) => {
+    if (editedYear) {
+      let updatedValue = value;
+
+      if (value instanceof Date || value?.$d) {
+        const newDate = value instanceof Date ? value : value.$d;
+        updatedValue = newDate.toISOString();
+      }
+
+      const updatedYear = {
+        ...editedYear,
+        [field]: updatedValue,
+      };
+
+      setEditedYear(updatedYear);
+
+      // Clear error for this field if present.
+      if (validationErrors[field as keyof ValidationErrors]) {
+        setValidationErrors({
+          ...validationErrors,
+          [field]: undefined,
+        });
+      }
+    }
+  };
+
+  const currentDate = useMemo(() => new Date(), []);
+  const today = dayjs(currentDate);
+
+  // Check if a date is in the past
+  const isDatePassed = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date < currentDate;
+  };
+
+  // Format date for display
+  const formatDate = (dateStr: string) => {
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      });
+    } catch (e) {
+      return "Invalid date";
+    }
   };
 
   return (
-    <ThemeProvider theme={theme}>
-      <Container maxWidth="lg">
-        <Box sx={{ py: 4 }}>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Box sx={{ maxWidth: 1200, margin: "0 auto", p: 2 }}>
+        <Typography
+          variant="h4"
+          component="h1"
+          gutterBottom
+          sx={{
+            fontWeight: "bold",
+            color: theme.palette.secondary.main,
+            display: "flex",
+            alignItems: "center",
+            mb: 4,
+          }}
+        >
+          <School sx={{ mr: 3 }} /> Academic Term Management
+        </Typography>
+
+        {/* Active Academic Term Section */}
+        <Paper
+          elevation={3}
+          sx={{
+            mb: 4,
+            p: 0,
+            borderRadius: 2,
+            overflow: "hidden",
+            border: `1px solid ${theme.palette.divider}`,
+          }}
+        >
           <Box
             sx={{
+              bgcolor: theme.palette.grey[800],
+              color: "white",
+              py: 1.5,
+              px: 3,
               display: "flex",
-              justifyContent: "space-between",
               alignItems: "center",
-              mb: 4,
+              justifyContent: "space-between",
             }}
           >
-            <Typography variant="h4" color="text.primary" fontWeight="bold">
-              Academic Planning
+            <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+              Active Academic Term
             </Typography>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => handleOpenDialog()}
-              sx={{ borderRadius: 4, backgroundColor: "#333", color: "#FFF" }}
-            >
-              New Term
-            </Button>
+            {activeYear && !isEditing && !isCreating && (
+              <Tooltip title="Edit Academic Term">
+                <IconButton
+                  color="inherit"
+                  onClick={handleEdit}
+                  size="small"
+                  sx={{ bgcolor: "rgba(255,255,255,0.1)", "&:hover": { bgcolor: "rgba(255,255,255,0.2)" } }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
+            )}
           </Box>
 
-          {loading ? (
-            <Grid container spacing={3}>
-              {Array.from({ length: 6 }).map((_, index) => (
-                <Grid item xs={12} sm={6} md={4} key={index}>
-                  <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 3 }} />
-                </Grid>
-              ))}
-            </Grid>
+          {!activeYear && !isCreating ? (
+            <Box sx={{ p: 4, textAlign: "center" }}>
+              <Typography variant="body1" p={3} color="text.primary" gutterBottom>
+                No active academic term found.
+              </Typography>
+              <Button variant="contained" startIcon={<Add />} onClick={handleCreate} sx={{ mt: 2 }}>
+                Create New Tern
+              </Button>
+            </Box>
           ) : (
-            <Grid container spacing={3}>
-              {terms.map((term) => (
-                <Grid item xs={12} sm={6} md={4} key={term.id}>
-                  <Card
-                    sx={{
-                      borderRadius: 3,
-                      boxShadow: 3,
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
+            <Box sx={{ p: 3 }}>
+              {Object.values(validationErrors).some((error) => error) && (
+                <Alert severity="error" sx={{ mb: 3 }}>
+                  Please correct the validation errors before saving.
+                </Alert>
+              )}
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                  Academic Term Title
+                </Typography>
+                <TextField
+                  fullWidth
+                  placeholder="Enter academic term title"
+                  value={isEditing || isCreating ? editedYear?.academicYear : activeYear?.academicYear}
+                  onChange={(e) => handleInputChange("academicYear", e.target.value)}
+                  disabled={!(isEditing || isCreating)}
+                  variant="outlined"
+                  sx={{
+                    bgcolor: "white",
+                    "& .MuiOutlinedInput-root": {
+                      "&.Mui-focused fieldset": {
+                        borderColor: "secondary.main",
+                      },
+                    },
+                  }}
+                  error={!!validationErrors.academicYear}
+                  helperText={validationErrors.academicYear}
+                  required
+                />
+
+              </Box>
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                  Start Date
+                </Typography>
+                <DatePicker
+                  value={dayjs(isEditing || isCreating ? editedYear?.startDate : activeYear?.startDate)}
+                  onChange={(newValue) => newValue && handleInputChange("startDate", newValue)}
+                  disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.startDate || ""))}
+                  format="MM/DD/YYYY"
+                  minDate={today}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      variant: "outlined",
+                      placeholder: "mm / dd / yyyy",
+                      required: true,
+                      sx: {
+                        bgcolor: "white",
+                        "& .MuiOutlinedInput-root": {
+                          "&.Mui-focused fieldset": {
+                            borderColor: "secondary.main",
+                          },
+                        },
+                      },
+                    },
+                  }}
+                />
+
+              </Box>
+
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                    Closure Date
+                  </Typography>
+                  <DatePicker
+                    value={dayjs(isEditing || isCreating ? editedYear?.closureDate : activeYear?.closureDate)}
+                    onChange={(newValue) => newValue && handleInputChange("closureDate", newValue)}
+                    disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.closureDate || ""))}
+                    format="MM/DD/YYYY"
+                    minDate={today}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        variant: "outlined",
+                        placeholder: "mm / dd / yyyy",
+                        sx: {
+                          bgcolor: "white",
+                          "& .MuiOutlinedInput-root": {
+                            "&.Mui-focused fieldset": {
+                              borderColor: "secondary.main",
+                            },
+                          },
+                        },
+                        required: true,
+                        error: !!validationErrors.closureDate,
+                        helperText: validationErrors.closureDate,
+                      },
                     }}
-                  >
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          mb: 4,
-                        }}
-                      >
-                        <Typography
-                          variant="h6"
-                          fontWeight="bold"
-                          color="text.primary"
-                        >
-                          {term.academicYear}
-                        </Typography>
-                        {getDaysRemaining(term.finalDate) > 0 && (
-                          <Chip
-                            label="Active"
-                            color="primary"
-                            size="small"
-                            sx={{ borderRadius: 2 }}
-                          />
-                        )}
-                      </Box>
-
-                      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
-                          <Typography variant="body2" color="text.primary" fontWeight="medium">
-                            Start Date :
-                          </Typography>
-                          <Typography variant="body2" color="text.primary">
-                            {formatDate(term.startDate)}
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
-                          <Typography variant="body2" color="text.primary" fontWeight="medium">
-                            Closure Date :
-                          </Typography>
-                          <Typography variant="body2" color="text.primary">
-                            {formatDate(term.closureDate)}
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ display: "flex", justifyContent: "space-between", paddingBottom: 2 }}>
-                          <Typography variant="body2" color="text.primary" fontWeight="medium">
-                            Final Closure Date :
-                          </Typography>
-                          <Typography variant="body2" color="text.primary">
-                            {formatDate(term.finalDate)}
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      {/* term ended or show remaining days */}
-                      <Box
-                        sx={{
-                          mt: 2,
-                          p: 1,
-                          bgcolor: "rgba(0,0,0,0.04)",
-                          borderRadius: 2,
-                        }}
-                      >
-                        <Typography variant="body2" color="text.primary">
-                          {getDaysRemaining(term.finalDate) > 0
-                            ? `Term ends in ${getDaysRemaining(term.finalDate)} days`
-                            : "Term has ended"}
-                        </Typography>
-                      </Box>
-
-                    </CardContent>
-
-                    {getDaysRemaining(term.closureDate) > 0 && (
-                      <CardActions sx={{ justifyContent: "flex-end", p: 2 }}>
-                        <Button
-                          variant="contained" 
-                          size="small"
-                          sx={{backgroundColor: "secondary" , color:"primary" , borderRadius: 4,}}
-                          startIcon={<EditIcon />}
-                          onClick={() => handleOpenDialog(term)}
-                        >
-                          {isSmallScreen ? "Edit" : "Edit Closure Date"}
-                        </Button>
-                      </CardActions>
-                    )}
-
-                  </Card>
+                  />
                 </Grid>
-              ))}
-            </Grid>
+                <Grid item xs={12} md={6}>
+                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                    Final Closure Date
+                  </Typography>
+                  <DatePicker
+                    value={dayjs(isEditing || isCreating ? editedYear?.finalDate : activeYear?.finalDate)}
+                    onChange={(newValue) => newValue && handleInputChange("finalDate", newValue)}
+                    disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.finalDate || ""))}
+                    format="MM/DD/YYYY"
+                    minDate={today}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        variant: "outlined",
+                        placeholder: "mm / dd / yyyy",
+                        sx: {
+                          bgcolor: "white",
+                          "& .MuiOutlinedInput-root": {
+                            "&.Mui-focused fieldset": {
+                              borderColor: "secondary.main",
+                            },
+                          },
+                        },
+                        required: true,
+                        error: !!validationErrors.finalDate,
+                        helperText: validationErrors.finalDate,
+                      },
+                    }}
+                  />
+                </Grid>
+              </Grid>
+
+              {(isEditing || isCreating) && (
+                <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
+                  <Stack direction="row" spacing={2}>
+                    <Button variant="outlined" color="error" onClick={handleCancel}>
+                      Cancel
+                    </Button>
+                    <Button variant="contained" color="primary" onClick={handleSave}>
+                      {isCreating ? "Create" : "Save Changes"}
+                    </Button>
+                  </Stack>
+                </Box>
+              )}
+            </Box>
           )}
-        </Box>
+        </Paper>
 
-        <ClosureDatesDialog
-          open={openDialog}
-          onClose={handleCloseDialog}
-          onSave={handleSaveTerm}
-          term={editingTerm || undefined}
-        />
-      </Container>
-    </ThemeProvider>
-  );
-};
+        {/* History Section */}
+        <Paper
+          elevation={3}
+          sx={{
+            borderRadius: 2,
+            overflow: "hidden",
+            border: `1px solid ${theme.palette.divider}`,
+          }}
+        >
+          <Box
+            sx={{
+              bgcolor: theme.palette.grey[800],
+              color: "white",
+              py: 1.5,
+              px: 3,
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+              Academic Term History
+            </Typography>
+          </Box>
 
-export default Planning;
+          {historyYears.length === 0 ? (
+            <Box sx={{ p: 4, textAlign: "center" }}>
+              <Typography variant="body1" color="text.primary">
+                No historical academic terms found.
+              </Typography>
+            </Box>
+          ) : (
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>
+                      <Typography variant="subtitle2">Academic Term</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="subtitle2">Start Date</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="subtitle2">Closure Date</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="subtitle2">Final Closure Date</Typography>
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {historyYears.map((year) => (
+                    <TableRow key={year.id} hover>
+                      <TableCell>
+                        <Typography variant="body2" fontWeight="medium">
+                          {year.academicYear}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
+                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                          {formatDate(year.startDate)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
+                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                          {formatDate(year.closureDate)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
+                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                          {formatDate(year.finalDate)}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Paper>
+      </Box>
+    </LocalizationProvider>
+  )
+}
+
+export default Planning
+
