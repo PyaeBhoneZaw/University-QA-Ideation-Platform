@@ -6,7 +6,7 @@ export interface User {
   email: string;
   phone: string;
   role: UserRole;
-  department: string;
+  departmentId: number;
 }
 
 export interface NewStaff {

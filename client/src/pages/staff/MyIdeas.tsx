@@ -62,7 +62,7 @@ const MyIdeas = () => {
         <Typography variant="h6" fontWeight="bold" mb={3}>
           My Submitted Ideas
         </Typography>
-        <Box my={3}>
+        <Box my={3} display="flex" justifyContent="flex-end">
           <IdeaSubmitBtn setShowDialog={setShowDialog} />
         </Box>
         {ideaListLoading && <PreivewIdeasSkeleton />}

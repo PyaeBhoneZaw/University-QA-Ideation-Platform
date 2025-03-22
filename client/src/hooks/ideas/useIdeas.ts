@@ -24,7 +24,12 @@ export const useIdeas = () => {
       isAnonymous?: boolean;
       noComments?: boolean;
       categoryIds?: string;
-      orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
+      orderStrategy?:
+        | "mostComments"
+        | "mostRecent"
+        | "popular"
+        | "mostViewed"
+        | "by-department";
       departmentId?: number;
     }) => {
       setIdeaListLoading(true);
