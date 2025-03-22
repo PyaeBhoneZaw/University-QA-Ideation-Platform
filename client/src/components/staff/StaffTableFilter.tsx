@@ -20,18 +20,21 @@ import ClearIcon from "@mui/icons-material/Clear";
 interface StaffTableFilterProps {
   departments: string[];
   roles: string[];
+  statuses: string[];
   onFilterChange: (filters: FilterState) => void;
 }
 
 export interface FilterState {
   department: string;
   role: string;
+  status: string;
   searchQuery: string;
 }
 
 const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   departments,
   roles,
+  statuses,
   onFilterChange,
 }) => {
   const theme = useTheme();
@@ -40,6 +43,7 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   const [filters, setFilters] = useState<FilterState>({
     department: "",
     role: "",
+    status: "",
     searchQuery: "",
   });
 
@@ -61,6 +65,7 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
     const resetFilters = {
       department: "",
       role: "",
+      status: "",
       searchQuery: "",
     };
     setFilters(resetFilters);
@@ -132,6 +137,34 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
             {roles.map((role) => (
               <MenuItem key={role} value={role}>
                 {role}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+          <InputLabel
+            sx={{ color: theme.palette.grey[400] }}
+            color="secondary"
+            id="status-filter-label"
+          >
+            Status
+          </InputLabel>
+          <Select
+            labelId="status-filter-label"
+            id="status-filter"
+            name="status"
+            value={filters.status}
+            label="Status"
+            onChange={handleSelectChange}
+            color="secondary"
+          >
+            <MenuItem value="">
+              <em>All Statuses</em>
+            </MenuItem>
+            {statuses.map((status) => (
+              <MenuItem key={status} value={status}>
+                {status}
               </MenuItem>
             ))}
           </Select>

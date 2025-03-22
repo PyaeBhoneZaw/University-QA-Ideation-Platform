@@ -21,21 +21,39 @@ import useAdmin from "../../hooks/useAdmin";
 import { CustomTextField, PasswordField } from "../../styles/customStyles";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { useUserStore } from "../../stores/useUserStore";
+import { User } from "../../types/user";
 
 interface StaffDialogProps {
   mode: "add" | "edit";
   open: boolean;
   onClose: () => void;
   onSave: () => void;
+  staffData?: User;
+  loading: boolean;
 }
 
-const StaffDialog = ({ mode, open, onClose, onSave }: StaffDialogProps) => {
+const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData }: StaffDialogProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
 
-  const { createNewStaff, handleUserFieldOnChange, phoneNumError } = useAdmin();
-  const { staffLoading, user } = useUserStore();
+  const { createNewStaff, handleUserFieldOnChange, phoneNumError, updateStaff, deleteStaff } = useAdmin();
+  const { staffLoading, user, setUser } = useUserStore();
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
+  useEffect(() => {
+    if (mode === "edit" && staffData) {
+      setUser(staffData);
+    } else if (mode === "add") {
+      setUser({
+        fullname: "",
+        email: "",
+        phone: "",
+        password: "",
+        role: "",
+        departmentId: "", 
+      });
+    }
+  }, [open, mode, staffData, setUser]);
 
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
@@ -50,7 +68,7 @@ const StaffDialog = ({ mode, open, onClose, onSave }: StaffDialogProps) => {
     if (mode === "add") {
       await createNewStaff(onClose);
     } else if (mode === "edit" && user) {
-      //Edit Staff
+      await updateStaff(user.id, user, onClose);
     }
     onSave();
   };
@@ -238,7 +256,7 @@ const StaffDialog = ({ mode, open, onClose, onSave }: StaffDialogProps) => {
                   name="departmentId"
                   size="small"
                   color="secondary"
-                  value={user.departmentId}
+                  value={user?.departmentId}
                   onChange={handleUserFieldOnChange}
                   required
                   sx={{ borderRadius: 3 }}
@@ -261,9 +279,9 @@ const StaffDialog = ({ mode, open, onClose, onSave }: StaffDialogProps) => {
           }}
           color="secondary"
           variant="contained"
-          disabled={staffLoading}
+          disabled={loading}
         >
-          {staffLoading ? "Saving..." : "Register"}
+          {loading ? "Saving..." : "Register"}
         </Button>
         <Button
           sx={{
