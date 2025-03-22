@@ -1,25 +1,16 @@
 import axios from "axios";
 import React from "react";
-import { Members, NewStaff } from "../types/user";
+import { Members, NewStaff, User } from "../types/user";
 import { API_BASE_URL } from "../utils/apiConfig";
 import toast from "react-hot-toast";
-import { SelectChangeEvent } from "@mui/material";
-import { showErrorMessage } from "../utils/toastUtils";
-import { useAuthStore } from "../stores/useAuthStore";
+import { showErrorMessage, showSuccessMessage } from "../utils/toastUtils";
+
+import { useUserStore } from "../stores/useUserStore";
 
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
-  const [newStaff, setNewStaff] = React.useState<NewStaff>({
-    fullname: "",
-    password: "",
-    email: "",
-    phone: "",
-    role: "STAFF",
-    departmentId: 1,
-  });
-
+  const { users, user, setUser, setUsers, setStaffLoading, clearUser } = useUserStore();
   const [loading, setLoading] = React.useState<boolean>(false);
-  const [addLoading, setAddLoading] = React.useState<boolean>(false);
   const [phoneNumError, setPhoneNumError] = React.useState(false);
   // Retrieve all team members
   const getAllMembers = async () => {
@@ -42,70 +33,128 @@ const useAdmin = () => {
   };
 
   // Create new staff
-  const createNewStaff = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    setAddLoading(true);
+  const createNewStaff = async (onSuccess?: () => void) => {
+    setStaffLoading(true);
     try {
-      const response = await axios.post(`${API_BASE_URL}/user`, newStaff, {
-        //headers: getAuthHeaders(),
+      const payload = {
+        fullname: user.fullname,
+        password: user.password,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        departmentId: user.departmentId,
+      };
+      const response = await axios.post(`${API_BASE_URL}/user`, payload, {
         withCredentials: true,
       });
 
       console.log(response);
 
       if (response?.data.success) {
-        toast.success("New team member added successfully!", {
-          icon: "👏",
-        });
+        toast.success("New team member added successfully!", { icon: "👏" });
 
-        resetAddNewStaff();
+        clearUser();
+
+        if (onSuccess) onSuccess();
       }
     } catch (error: any) {
       showErrorMessage(error);
     } finally {
-      setAddLoading(false);
+      setStaffLoading(false);
     }
   };
 
-  // Reset  form
-  const resetAddNewStaff = () => {
-    setNewStaff({
-      fullname: "",
-      password: "",
-      email: "",
-      phone: "",
-      role: "STAFF",
-      departmentId: 1,
-    });
-  };
+  // Update staff
+  const updateStaff = async (staffId: string, updatedData: Partial<User>, onSuccess?: () => void) => {
+    setStaffLoading(true);
+    try {
+      const response = await axios.put(
+        `${API_BASE_URL}/user/${staffId}`,
+        updatedData,
+        {
+          withCredentials: true,
+        }
+      );
 
-  const handleNewStaffOnChange = (e: any) => {
+      if (response?.data.success) {
+        // setUsers(
+        //   users.map((user) => 
+        //     user.id === staffId ? { ...user, ...updatedData } : user
+        //   )
+        // );
+        setUsers(updatedData as User[]);
+        showSuccessMessage(`Staff updated`);
+        getAllMembers();
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      showErrorMessage(error);
+    } finally {
+      setStaffLoading(false);
+      clearUser();
+    }
+  }
+
+  // Delete staff
+  const deleteStaff = async (staffId: string, onSuccess?: () => void) => {
+    setStaffLoading(true);
+    try {
+      const response = await axios.delete(`${API_BASE_URL}/user/${staffId}`, {
+        withCredentials: true,
+      });
+
+      if (response?.data.success) {
+        setUsers(
+          users.filter((user) => user.id !== staffId)
+        );
+        showSuccessMessage("Staff deleted successfully!");
+        getAllMembers();
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      showErrorMessage(error);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
+  const handleUserFieldOnChange = (e: any) => {
     const { name, value } = e.target;
+
+    // Handle phone validation
     if (name === "phone") {
-      if (/^[0-9]{10,}$/.test(value)) {
+      const phoneValue = Array.isArray(value) ? value[0] : value;
+      if (/^[0-9]{10,}$/.test(phoneValue)) {
         setPhoneNumError(false);
-        setNewStaff({ ...newStaff, phone: value });
       } else {
         setPhoneNumError(true);
       }
     }
-    setNewStaff((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log("NEW STAFF DATA:", newStaff);
+
+    // console.log("CURRENT FIELD:", name);
+    // console.log("CURRENT VALUE:", value);
+
+    const actualValue = Array.isArray(value) ? value[0] : value;
+
+    let updatedUser = {
+      ...user,
+      [name]: actualValue,
+    };
+
+    //console.log("Updated User:", updatedUser);
+    setUser(updatedUser);
+
+    //console.log("NEW USER DATA:", useUserStore.getState().user);
   };
 
   return {
     members,
-    newStaff,
     getAllMembers,
     createNewStaff,
-    resetAddNewStaff,
-    handleNewStaffOnChange,
+    updateStaff,
+    deleteStaff,
+    handleUserFieldOnChange,
     loading,
-    addLoading,
     phoneNumError,
   };
 };

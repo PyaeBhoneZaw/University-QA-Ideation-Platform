@@ -68,9 +68,9 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
   const { setIdea, clearIdea } = useIdeaStore();
   const { categories } = useCategoryStore();
 
-  React.useEffect(() => {
-    console.log("Edited Idea:", idea);
-  }, [idea]);
+  // React.useEffect(() => {
+  //   console.log("Edited Idea:", idea);
+  // }, [idea]);
 
   const handleCloseDialog = () => {
     clearIdea();

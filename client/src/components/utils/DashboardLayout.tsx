@@ -11,11 +11,11 @@ import {
   ListItemIcon,
   ListItemText,
   ListItem,
-  Paper,
   MenuList,
   MenuItem,
   Divider,
   Menu,
+  useTheme,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
@@ -30,7 +30,6 @@ import {
   managerNavItems,
   staffNavItems,
 } from "../../constants/navItems";
-import theme from "../../theme/theme";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { getUserRole } from "../../utils/userRoles";
@@ -48,6 +47,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const showProfileMenu = Boolean(anchorEl);
   const { user } = useAuthStore();
   const { logout } = useAuth();
+  const theme = useTheme();
 
   const handleLogout = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -186,7 +186,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               width: drawerWidth,
               boxSizing: "border-box",
               overflowX: "hidden",
-              backgroundColor: theme.palette?.primary.light,
+              backgroundColor: theme.palette?.primary?.light,
             },
           }}
           open

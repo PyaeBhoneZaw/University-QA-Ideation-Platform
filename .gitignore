@@ -9,3 +9,5 @@ build
 .vscode
 
 !.env.example
+# Local Netlify folder
+.netlify

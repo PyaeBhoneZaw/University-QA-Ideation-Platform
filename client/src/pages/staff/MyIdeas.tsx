@@ -13,7 +13,7 @@ import { useIdeas } from "../../hooks/ideas/useIdeas";
 import PreivewIdeasSkeleton from "../../components/utils/PreivewIdeasSkeleton";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useCategory } from "../../hooks/categories/useCategory";
-import IdeaSubmitBtn from "../../components/ideas/ideaSubmitBtn";
+import IdeaSubmitBtn from "../../components/ideas/IdeaSubmitBtn";
 import IdeaSubmissionDialog from "../../components/ideas/IdeaSubmissionDialog";
 
 const MyIdeas = () => {
@@ -24,6 +24,7 @@ const MyIdeas = () => {
   const { fetchCategories } = useCategory();
 
   React.useEffect(() => {
+    console.log("Is it me?");
     fetchIdeas();
     fetchCategories();
     clearIdea();
@@ -62,7 +63,7 @@ const MyIdeas = () => {
         <Typography variant="h6" fontWeight="bold" mb={3}>
           My Submitted Ideas
         </Typography>
-        <Box my={3}>
+        <Box my={3} display="flex" justifyContent="flex-end">
           <IdeaSubmitBtn setShowDialog={setShowDialog} />
         </Box>
         {ideaListLoading && <PreivewIdeasSkeleton />}

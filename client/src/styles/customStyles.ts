@@ -2,10 +2,11 @@ import {
   Box,
   Button,
   Card,
+  CardActionArea,
+  cardActionAreaClasses,
   Chip,
   Dialog,
   IconButton,
-  Link,
   List,
   ListItemButton,
   OutlinedInput,
@@ -19,19 +20,23 @@ interface ActionIconBtnProps {
   isEdit?: boolean;
 }
 
+interface CustomCreateBtnProps {
+  onClick: () => void;
+}
+
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
 }));
 
-export const NavItem = styled(ListItemButton)(({ theme }) => ({
+export const NavItem = styled(ListItemButton)({
   textAlign: "center",
-}));
+});
 
-export const NavList = styled(List)(({ theme }) => ({
+export const NavList = styled(List)({
   "& .MuiListItemText-primary": {
     fontSize: "14px",
   },
-}));
+});
 
 export const NavItemBtn = styled(ListItemButton)(({ theme }) => ({
   display: "flex",
@@ -94,16 +99,16 @@ export const LoginContainer = styled(Box)<{ backgroundImage: string }>(
   })
 );
 
-export const Overlay = styled(Box)(({ theme }) => ({
+export const Overlay = styled(Box)({
   position: "absolute",
   top: 0,
   left: 0,
   width: "100%",
   height: "100%",
   backgroundColor: "rgba(0, 0, 0, 0.5)",
-}));
+});
 
-export const LoadingOverlay = styled(Box)(({ theme }) => ({
+export const LoadingOverlay = styled(Box)({
   position: "fixed",
   top: 0,
   left: 0,
@@ -114,18 +119,18 @@ export const LoadingOverlay = styled(Box)(({ theme }) => ({
   justifyContent: "center",
   alignItems: "center",
   zIndex: 1500,
-}));
+});
 
-export const CustomTextField = styled(TextField)(({ theme }) => ({
+export const CustomTextField = styled(TextField)({
   "& .MuiOutlinedInput-root": {
     borderRadius: 10,
   },
   "& .MuiInputBase-root": {},
-}));
+});
 
-export const PasswordField = styled(OutlinedInput)(({ theme }) => ({
+export const PasswordField = styled(OutlinedInput)({
   borderRadius: 10,
-}));
+});
 
 export const TermCard = styled(Card)(({ theme }) => ({
   backgroundColor: theme.palette?.success.main,
@@ -167,10 +172,11 @@ export const IdeaCustomCard = styled(Card)(({ theme }) => ({
   backgroundColor: theme.palette.background.paper,
 }));
 
-export const VoteIconBox = styled(Box)(({ theme }) => ({
+export const VoteIconBox = styled(Button)(({ theme }) => ({
   display: "flex",
   alignItems: "center",
-  gap: theme.spacing(0.5),
+  gap: theme.spacing(0.2),
+  cursor: "pointer",
 }));
 
 export const CategoryChip = styled(Box)(({ theme }) => ({
@@ -182,7 +188,14 @@ export const CategoryChip = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(1),
   alignItems: "center",
 }));
-export const CustomCategoryDialog = styled(Dialog)(({ theme }) => ({
+export const CustomCategoryDialog = styled(Dialog)({
+  "& .MuiDialog-paper": {
+    width: "400px",
+    borderRadius: 10,
+  },
+});
+
+export const CustomDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
     width: "400px",
     borderRadius: 10,
@@ -199,10 +212,10 @@ export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
       ? theme.palette.success.main
       : theme.palette.error.main,
     color: "white",
-    borderRadius: "15px",
-    padding: "8px 10px",
+    borderRadius: "10px",
+    padding: "6px",
     [theme.breakpoints.down("sm")]: {
-      padding: "6px",
+      padding: "4px",
     },
     "&:hover": {
       backgroundColor: isEdit
@@ -211,3 +224,51 @@ export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
     },
   })
 );
+
+export const CustomCardActionArea = styled(CardActionArea)(({ theme }) => ({
+  [`&:hover .${cardActionAreaClasses.focusHighlight}`]: {
+    opacity: "0 !important",
+  },
+  [`&.${cardActionAreaClasses.focusVisible} .${cardActionAreaClasses.focusHighlight}`]:
+    {
+      opacity: "0 !important",
+    },
+}));
+
+export const CustomCreateBtn = styled(Button)<CustomCreateBtnProps>(
+  ({ theme }) => ({
+    borderRadius: "20px",
+    padding: "8px 16px",
+    backgroundColor: theme.palette.secondary.main,
+    color: theme.palette.text.secondary,
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    "&:hover": {
+      backgroundColor: theme.palette.secondary.dark,
+    },
+  })
+);
+
+export const StatusChip = styled(Chip)(({ theme, status }) => ({
+  borderRadius: 4,
+  padding: "0 4px",
+  height: 24,
+  fontWeight: 500,
+  fontSize: "0.7rem",
+  backgroundColor:
+    status === "ACTIVE"
+      ? "#D1F5D3"
+      : status === "NOT ACTIVE"
+      ? "#F8D7DA"
+      : theme.palette.warning.main, // Fallback
+  color:
+    status === "ACTIVE"
+      ? theme.palette.success.main
+      : status === "NOT ACTIVE"
+      ? theme.palette.error.main
+      : theme.palette.warning.contrastText,
+  "&:hover": {
+    filter: "brightness(0.95)",
+  },
+}));

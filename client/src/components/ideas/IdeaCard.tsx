@@ -25,27 +25,20 @@ import {
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
 import { ChatBubbleOutlineSharp } from "@mui/icons-material";
-import { useMyIdea } from "../../hooks/ideas/useMyIdea";
 import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
+import { useIdeas } from "../../hooks/ideas/useIdeas";
+import { useAuthStore } from "../../stores/useAuthStore";
 
 interface IdeaCardProps {
   idea: DisplayIdea;
-  currentUserId: number;
+  currentUserId: number | undefined;
 }
 
 const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
-
-  // Set default values for UI check
-  idea.upvoted = idea.upvoted || false;
-  idea.downvoted = idea.downvoted || false;
-  idea.comments = idea.comments || 0;
-  idea.views = idea.views || 0;
-  idea.upvote = idea.upvote || 0;
-  idea.downvote = idea.downvote || 0;
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const moreIconOpen = Boolean(anchorEl);
@@ -53,6 +46,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const { setIdea } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+
+  //ReadOnly
+  const { user } = useAuthStore();
+  const restrictedRoles = ["QA_MANAGER", "QA_COOR", "ADMIN"];
+  const isReadOnly = user && restrictedRoles.includes(user.role);
 
   const showDialogEdit = (selectedIdea: any) => {
     setIdea({
@@ -73,6 +71,12 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const navigate = useNavigate();
 
+  const { upVoteIdeaInList, downVoteIdeaInList, voteLoading } = useIdeas();
+  const { idealist } = useIdeaStore();
+  const currentIdea = idealist.find((i) => i.id === idea.id) || idea;
+
+  const votesLoading = voteLoading[currentIdea?.id] || false;
+
   return (
     <React.Fragment>
       <IdeaCustomCard>
@@ -85,7 +89,9 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 variant="subtitle2"
                 color={theme.palette.text.primary}
               >
-                {idea.isAnonymous ? "Anonymous" : `${idea.author.fullname}`}
+                {currentIdea?.isAnonymous
+                  ? "Anonymous"
+                  : `${currentIdea?.author.fullname}`}
               </Typography>
 
               <Typography variant="caption" color={theme.palette.primary.dark}>
@@ -116,10 +122,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               horizontal: "right",
             }}
           >
-            {currentUserId !== idea.authorId && (
+            {currentUserId !== currentIdea?.authorId && (
               <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
             )}
-            {currentUserId === idea.authorId && (
+            {currentUserId === currentIdea?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
             )}
           </Menu>
@@ -132,28 +138,33 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             variant="h6"
             sx={{ marginY: 1, fontWeight: "bold" }}
             color={theme.palette.text.primary}
+            component="div"
+            onClick={() => {
+              navigate(`/ideas/${idea?.id}`);
+            }}
           >
-            {idea.title}
+            {currentIdea?.title}
           </Typography>
 
           {/* Category tags */}
           <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {idea.categories && idea.categories.length > 0 ? (
+            {currentIdea?.categories && currentIdea?.categories.length > 0 ? (
               <>
-                {idea.categories
-                  .slice(0, showAll ? idea.categories.length : 3)
+                {currentIdea?.categories
+                  .slice(0, showAll ? currentIdea?.categories.length : 3)
                   .map((item, index) => (
                     <CategoryChip key={index}>
                       <Typography
                         variant="caption"
                         color={theme.palette.text.secondary}
+                        sx={{ cursor: "pointer" }}
                       >
                         {item.category.name}
                       </Typography>
                     </CategoryChip>
                   ))}
 
-                {idea.categories.length > 3 && !showAll && (
+                {currentIdea?.categories.length > 3 && !showAll && (
                   <CategoryChip
                     onClick={() => setShowAll(true)}
                     sx={{ cursor: "pointer" }}
@@ -182,14 +193,19 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
           {/* Description */}
           <Typography
             variant="body2"
-            sx={{ marginY: 2 }}
+            sx={{ marginY: 2, cursor: "pointer" }}
             color={theme.palette.text.primary}
+            component="div"
+            onClick={() => {
+              navigate(`/ideas/${idea?.id}`);
+            }}
           >
-            {idea.description
+            {currentIdea?.description
               .split(" ")
               .slice(0, isMobile ? 10 : 25)
               .join(" ")}
-            {idea.description.split(" ").length > (isMobile ? 10 : 25) && (
+            {currentIdea?.description.split(" ").length >
+              (isMobile ? 10 : 25) && (
               <span
                 style={{
                   fontStyle: "italic",
@@ -197,7 +213,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   cursor: "pointer",
                 }}
                 onClick={() => {
-                  navigate(`/idea-details/${idea?.id}`);
+                  navigate(`/ideas/${idea?.id}`);
                 }}
               >
                 {" "}
@@ -216,10 +232,18 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             mt={2}
           >
             {/* Left side: icons + numbers */}
-            <Box display="flex" alignItems="center" gap={3}>
+            <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
-              <VoteIconBox onClick={() => console.log(`Upvote ${idea.id}`)}>
-                {idea.upvoted ? (
+              <VoteIconBox
+                disabled={votesLoading || isReadOnly}
+                onClick={() =>
+                  !isReadOnly &&
+                  !votesLoading &&
+                  upVoteIdeaInList(currentIdea?.id)
+                }
+              >
+                {currentIdea?.userVote !== null &&
+                currentIdea?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -238,13 +262,21 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   variant="caption"
                   color={theme.palette.text.primary}
                 >
-                  {idea.upvote}
+                  {currentIdea?.upCount}
                 </Typography>
               </VoteIconBox>
 
               {/* Downvote */}
-              <VoteIconBox onClick={() => console.log(`Downvote ${idea.id}`)}>
-                {idea.downvoted ? (
+              <VoteIconBox
+                disabled={votesLoading || isReadOnly}
+                onClick={() =>
+                  !isReadOnly &&
+                  !votesLoading &&
+                  downVoteIdeaInList(currentIdea?.id)
+                }
+              >
+                {currentIdea?.userVote !== null &&
+                currentIdea?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -258,18 +290,19 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   />
                 )}
                 <Typography variant="caption" color="text.primary">
-                  {idea.downvote}
+                  {currentIdea?.downCount}
                 </Typography>
               </VoteIconBox>
 
               {/* Comments */}
-              <VoteIconBox>
+              <VoteIconBox onClick={() => navigate(`/ideas/${idea?.id}`)}>
                 <ChatBubbleOutlineSharp
                   fontSize="small"
                   sx={{ marginRight: 1 }}
+                  color="secondary"
                 />
                 <Typography variant="caption" color="text.primary">
-                  {idea.comments}
+                  {currentIdea?.commentCount}
                 </Typography>
               </VoteIconBox>
             </Box>
@@ -280,7 +313,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 sx={{ marginRight: 1, color: theme.palette.secondary.light }}
               />
               <Typography variant="caption" color="text.primary">
-                {idea.views}
+                {currentIdea?.views}
               </Typography>
             </Box>
           </Box>
