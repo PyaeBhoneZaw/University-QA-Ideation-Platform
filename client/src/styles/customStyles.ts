@@ -26,7 +26,7 @@ interface CustomCreateBtnProps {
 
 export const Container = styled(Box)(({ theme }) => ({
   padding: "2.5rem",
-});
+}));
 
 export const NavItem = styled(ListItemButton)({
   textAlign: "center",
@@ -204,7 +204,7 @@ export const CustomDialog = styled(Dialog)(({ theme }) => ({
 
 export const CustomConfirmDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": { width: "400px", borderRadius: 10, padding: "10px" },
-});
+}));
 
 export const ActionIconBtn = styled(IconButton)<ActionIconBtnProps>(
   ({ theme, isEdit }) => ({
