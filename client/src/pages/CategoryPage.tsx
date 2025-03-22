@@ -11,12 +11,11 @@ import ConfirmationDialog from "../components/ConfirmationDialog";
 import { Category } from "../types/category";
 import { useCategoryStore } from "../stores/useCategoriesStore";
 import { useCategory } from "../hooks/categories/useCategory";
-import {  CustomCreateBtn } from "../styles/customStyles";
+import { CustomCreateBtn } from "../styles/customStyles";
 import DynamicTable from "../components/utils/DynamicTable";
 import EntityDialog from "../components/utils/EntityDialog";
 
 const CategoryPage = () => {
-  
   const {
     categories,
     categoriesLoading,
@@ -25,7 +24,8 @@ const CategoryPage = () => {
     setCategory,
     clearCategory,
   } = useCategoryStore();
-  const { fetchCategories, createCategory, editCategory, deleteCategory } = useCategory();
+  const { fetchCategories, createCategory, editCategory, deleteCategory } =
+    useCategory();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"add" | "edit">("add");
@@ -88,7 +88,6 @@ const CategoryPage = () => {
       }
     }
   };
-  
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "start" }}>
@@ -104,14 +103,12 @@ const CategoryPage = () => {
           boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.1)",
         }}
       >
-        <CustomCreateBtn
-          onClick={handleAddClick}
-        >
+        <CustomCreateBtn onClick={handleAddClick}>
           <AddIcon sx={{ fontSize: 20 }} />
-            New Category
+          New Category
         </CustomCreateBtn>
 
-        <DynamicTable 
+        <DynamicTable
           data={categories}
           columns={columns}
           loading={categoriesLoading}
@@ -124,7 +121,6 @@ const CategoryPage = () => {
           showDeleteAction={true}
           showCoor={false}
         />
-        
 
         <Box sx={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
           <Pagination
@@ -161,7 +157,7 @@ const CategoryPage = () => {
           message="Are you sure you want to delete this category?"
           onConfirm={handleConfirmDelete}
           onCancel={handleCancelDelete}
-          loading={categoryLoading}
+          //loading={categoryLoading}
         />
       </Box>
     </Box>
