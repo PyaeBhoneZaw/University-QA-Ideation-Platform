@@ -24,6 +24,7 @@ const MyIdeas = () => {
   const { fetchCategories } = useCategory();
 
   React.useEffect(() => {
+    console.log("Is it me?");
     fetchIdeas();
     fetchCategories();
     clearIdea();

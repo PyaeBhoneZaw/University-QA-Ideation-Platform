@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../../utils/apiConfig";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DisplayIdea } from "../../types/idea";
 import React, { useCallback } from "react";
+import { debounce } from "@mui/material";
 
 export const useIdeas = () => {
   const {
@@ -18,6 +19,9 @@ export const useIdeas = () => {
   const [voteLoading, setVoteLoading] = React.useState<{
     [ideaId: number]: boolean;
   }>({});
+  const isVotingInProgressRef = React.useRef(false);
+
+  const [isFetchingIdeas, setIsFetchingIdeas] = React.useState(false);
 
   const fetchIdeas = useCallback(
     async (filters?: {
@@ -32,11 +36,18 @@ export const useIdeas = () => {
         | "by-department";
       departmentId?: number;
     }) => {
+      if (isFetchingIdeas) {
+        console.log("fetchIdeas already running - skipping");
+        return;
+      }
+
+      console.log("fetchIdeas called"); // Debugging
+      setIsFetchingIdeas(true);
       setIdeaListLoading(true);
 
       try {
         const response = await axios.get(`${API_BASE_URL}/ideas`, {
-          params: filters,
+          params: filters, // Pass filters (can be undefined)
           withCredentials: true,
         });
 
@@ -58,9 +69,10 @@ export const useIdeas = () => {
         setIdeasList([]);
       } finally {
         setIdeaListLoading(false);
+        setIsFetchingIdeas(false);
       }
     },
-    [setIdeasList, setIdeaListLoading]
+    [setIdeasList, setIdeaListLoading, isFetchingIdeas]
   );
 
   const upVoteIdeaInList = async (ideaId: number) => {
@@ -68,37 +80,37 @@ export const useIdeas = () => {
     if (!idealist[index]) return;
 
     setVoteLoading((prev) => ({ ...prev, [ideaId]: true }));
-
+    isVotingInProgressRef.current = true; // Set ref to true
+    console.log("vote in progress", isVotingInProgressRef.current);
     let initialUserVote = idealist[index]?.userVote;
 
     // Optimistic UI update
-    if (idealist[index].userVote?.type === "UP") {
-      updateIdeaInList(ideaId, {
-        userVote: null,
-        upCount: Math.max((idealist[index]?.upCount ?? 0) - 1, 0),
-      });
-    } else if (idealist[index].userVote?.type === "DOWN") {
-      updateIdeaInList(ideaId, {
-        userVote: {
-          ...idealist[index].userVote,
-          type: "UP",
-          userId: idealist[index]?.userId,
-        },
-        upCount: (idealist[index].upCount ?? 0) + 1,
-        downCount: Math.max((idealist[index]?.downCount ?? 0) - 1, 0),
-      });
+    const updatedIdea = { ...idealist[index] };
+    if (updatedIdea.userVote?.type === "UP") {
+      updatedIdea.userVote = null;
+      updatedIdea.upCount = Math.max((updatedIdea.upCount ?? 0) - 1, 0);
+    } else if (updatedIdea.userVote?.type === "DOWN") {
+      updatedIdea.userVote = {
+        ...updatedIdea.userVote,
+        type: "UP",
+        userId: updatedIdea.userId,
+      };
+      updatedIdea.upCount = (updatedIdea.upCount ?? 0) + 1;
+      updatedIdea.downCount = Math.max((updatedIdea.downCount ?? 0) - 1, 0);
     } else {
-      updateIdeaInList(ideaId, {
-        userVote: {
-          ...idealist[index].userVote,
-          type: "UP",
-          userId: idealist[index]?.userId,
-        },
-        upCount: (idealist[index]?.upCount ?? 0) + 1,
-      });
+      updatedIdea.userVote = {
+        ...updatedIdea.userVote,
+        type: "UP",
+        userId: updatedIdea.userId,
+      };
+      updatedIdea.upCount = (updatedIdea.upCount ?? 0) + 1;
     }
 
+    updateIdeaInList(ideaId, updatedIdea);
+
     try {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
       const response = await axios.post(
         `${API_BASE_URL}/ideas/${ideaId}/vote/up`,
         {},
@@ -115,8 +127,9 @@ export const useIdeas = () => {
       showErrorMessage(error);
       updateIdeaInList(ideaId, { userVote: initialUserVote });
     } finally {
-      //fetchVotes(ideaId);
       setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
+      isVotingInProgressRef.current = false;
+      console.log("vote in progress", isVotingInProgressRef.current);
     }
   };
 
@@ -125,35 +138,37 @@ export const useIdeas = () => {
     if (!idealist[index]) return;
     let initialUserVote = idealist[index]?.userVote;
     setVoteLoading((prev) => ({ ...prev, [ideaId]: true }));
-
+    isVotingInProgressRef.current = true; // Set ref to true
+    console.log("vote in progress", isVotingInProgressRef.current);
     // Optimistic UI update
-    if (idealist[index].userVote?.type === "DOWN") {
-      updateIdeaInList(ideaId, {
-        userVote: null,
-        downCount: Math.max((idealist[index]?.downCount ?? 0) - 1, 0),
-      });
-    } else if (idealist[index].userVote?.type === "UP") {
-      updateIdeaInList(ideaId, {
-        userVote: {
-          ...idealist[index].userVote,
-          type: "DOWN",
-          userId: idealist[index]?.userId,
-        },
-        downCount: (idealist[index].downCount ?? 0) + 1,
-        upCount: Math.max((idealist[index]?.upCount ?? 0) - 1, 0),
-      });
+    const updatedIdea = { ...idealist[index] };
+    if (updatedIdea.userVote?.type === "DOWN") {
+      updatedIdea.userVote = null;
+      updatedIdea.downCount = Math.max((updatedIdea.downCount ?? 0) - 1, 0);
+    } else if (updatedIdea.userVote?.type === "UP") {
+      updatedIdea.userVote = {
+        ...updatedIdea.userVote,
+        type: "DOWN",
+        userId: updatedIdea.userId,
+      };
+      updatedIdea.downCount = (updatedIdea.downCount ?? 0) + 1;
+      updatedIdea.upCount = Math.max((updatedIdea.upCount ?? 0) - 1, 0);
     } else {
-      updateIdeaInList(ideaId, {
-        userVote: {
-          ...idealist[index].userVote,
-          type: "DOWN",
-          userId: idealist[index]?.userId,
-        },
-        downCount: (idealist[index]?.downCount ?? 0) + 1,
-      });
+      updatedIdea.userVote = {
+        ...updatedIdea.userVote,
+        type: "DOWN",
+        userId: updatedIdea.userId,
+      };
+      updatedIdea.downCount = (updatedIdea.downCount ?? 0) + 1;
     }
 
+    updateIdeaInList(ideaId, updatedIdea);
+
+    console.log("UI IS UPDATED FIRST, loading started!");
+
     try {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
       const response = await axios.post(
         `${API_BASE_URL}/ideas/${ideaId}/vote/down`,
         {},
@@ -161,23 +176,31 @@ export const useIdeas = () => {
       );
 
       if (!response?.data?.success) {
-        console.error("Upvote failed");
+        console.error("Downvote failed");
       }
 
-      console.log("Idea upvoted successfully:", response.data.result);
+      console.log("Idea downvoted successfully:", response.data.result);
+      console.log("Calling try!");
     } catch (error) {
-      console.error("Error upvoting idea:", error);
+      console.log("Calling catch!");
+      console.error("Error downvoting idea:", error);
       showErrorMessage(error);
       updateIdeaInList(ideaId, { userVote: initialUserVote });
     } finally {
-      //fetchVotes(ideaId);
       setVoteLoading((prev) => ({ ...prev, [ideaId]: false }));
+      console.log("Loading paused");
+      isVotingInProgressRef.current = false;
+      console.log("vote in progress", isVotingInProgressRef.current);
     }
   };
-
+  const debouncedFetchIdeas = useCallback(
+    debounce((filters?: any) => fetchIdeas(filters), 300),
+    [fetchIdeas]
+  );
   return {
     idealist,
     fetchIdeas,
+    debouncedFetchIdeas,
     ideaListLoading,
     ideaLoading,
     voteLoading,

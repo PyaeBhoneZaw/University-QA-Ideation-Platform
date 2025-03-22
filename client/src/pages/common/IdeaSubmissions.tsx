@@ -66,7 +66,7 @@ const IdeaSubmissions = () => {
 
   // Initial fetch for ideas and categories
   React.useEffect(() => {
-    fetchIdeas();
+    //fetchIdeas();
     fetchCategories();
     clearIdea();
   }, []);

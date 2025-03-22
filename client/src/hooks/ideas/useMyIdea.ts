@@ -44,7 +44,7 @@ export const useMyIdea = () => {
   const { user } = useAuthStore();
 
   const [myIdeas, setMyIdeas] = React.useState<DisplayIdea[]>([]);
-  const { fetchIdeas } = useIdeas();
+  const { debouncedFetchIdeas } = useIdeas();
 
   //New Idea submission
   const submitNewIdea = async (
@@ -88,7 +88,7 @@ export const useMyIdea = () => {
         showSuccessMessage("Your idea is submitted");
         onSuccess();
         clearIdea();
-        fetchIdeas();
+        debouncedFetchIdeas();
       } else {
         throw new Error(response.data?.message || "Failed to submit idea.");
       }
@@ -112,7 +112,7 @@ export const useMyIdea = () => {
   ) => {
     e.preventDefault();
 
-    console.log("Edited idea:", editedIdea);
+    //console.log("Edited idea:", editedIdea);
 
     setIdea({ submitLoading: true });
 
@@ -149,19 +149,19 @@ export const useMyIdea = () => {
         api.put(`/ideas/${idea.id}`, payload)
       );
 
-      console.log(`Edit idea request completed: ${new Date().toISOString()}`);
-      console.log(response.data);
+      //console.log(`Edit idea request completed: ${new Date().toISOString()}`);
+      //console.log(response.data);
 
       if (response.data?.success) {
         showSuccessMessage("Idea edited!");
         onSuccess();
         clearIdea();
-        fetchIdeas();
+        debouncedFetchIdeas();
       } else {
         throw new Error(response.data?.message || "Failed to edit idea.");
       }
     } catch (error: any) {
-      console.error("Axios error:", error);
+      //console.error("Axios error:", error);
       const errorMessage =
         error.response?.data?.message || error.message || "Failed to edit idea";
       showErrorMessage(errorMessage);

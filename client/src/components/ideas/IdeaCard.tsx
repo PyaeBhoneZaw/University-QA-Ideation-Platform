@@ -73,16 +73,9 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   const { upVoteIdeaInList, downVoteIdeaInList, voteLoading } = useIdeas();
   const { idealist } = useIdeaStore();
-  const [index, setIndex] = React.useState<number | null>(null);
+  const currentIdea = idealist.find((i) => i.id === idea.id) || idea;
 
-  React.useEffect(() => {
-    if (idea && idea.id) {
-      const updatedIndex = idealist.findIndex((i) => i.id === idea.id);
-      setIndex(updatedIndex);
-    }
-  }, [idealist]);
-
-  const votesLoading = Boolean(voteLoading[idea.id]);
+  const votesLoading = voteLoading[currentIdea?.id] || false;
 
   return (
     <React.Fragment>
@@ -96,9 +89,9 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 variant="subtitle2"
                 color={theme.palette.text.primary}
               >
-                {index != null && idealist[index].isAnonymous
+                {currentIdea?.isAnonymous
                   ? "Anonymous"
-                  : `${index != null && idealist[index].author.fullname}`}
+                  : `${currentIdea?.author.fullname}`}
               </Typography>
 
               <Typography variant="caption" color={theme.palette.primary.dark}>
@@ -129,10 +122,10 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               horizontal: "right",
             }}
           >
-            {index !== null && currentUserId !== idealist[index]?.authorId && (
+            {currentUserId !== currentIdea?.authorId && (
               <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
             )}
-            {index !== null && currentUserId === idealist[index]?.authorId && (
+            {currentUserId === currentIdea?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
             )}
           </Menu>
@@ -150,53 +143,40 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               navigate(`/ideas/${idea?.id}`);
             }}
           >
-            {index != null && idealist[index].title}
+            {currentIdea?.title}
           </Typography>
 
           {/* Category tags */}
           <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {index != null &&
-            idealist[index].categories &&
-            index != null &&
-            idealist[index].categories.length > 0 ? (
+            {currentIdea?.categories && currentIdea?.categories.length > 0 ? (
               <>
-                {index != null &&
-                  idealist[index].categories
-                    .slice(
-                      0,
-                      showAll
-                        ? index != null
-                          ? idealist[index].categories.length
-                          : 0
-                        : 3
-                    )
-                    .map((item, index) => (
-                      <CategoryChip key={index}>
-                        <Typography
-                          variant="caption"
-                          color={theme.palette.text.secondary}
-                          sx={{ cursor: "pointer" }}
-                        >
-                          {item.category.name}
-                        </Typography>
-                      </CategoryChip>
-                    ))}
-
-                {index != null &&
-                  idealist[index].categories.length > 3 &&
-                  !showAll && (
-                    <CategoryChip
-                      onClick={() => setShowAll(true)}
-                      sx={{ cursor: "pointer" }}
-                    >
+                {currentIdea?.categories
+                  .slice(0, showAll ? currentIdea?.categories.length : 3)
+                  .map((item, index) => (
+                    <CategoryChip key={index}>
                       <Typography
                         variant="caption"
                         color={theme.palette.text.secondary}
+                        sx={{ cursor: "pointer" }}
                       >
-                        ...
+                        {item.category.name}
                       </Typography>
                     </CategoryChip>
-                  )}
+                  ))}
+
+                {currentIdea?.categories.length > 3 && !showAll && (
+                  <CategoryChip
+                    onClick={() => setShowAll(true)}
+                    sx={{ cursor: "pointer" }}
+                  >
+                    <Typography
+                      variant="caption"
+                      color={theme.palette.text.secondary}
+                    >
+                      ...
+                    </Typography>
+                  </CategoryChip>
+                )}
               </>
             ) : (
               <CategoryChip>
@@ -220,28 +200,26 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               navigate(`/ideas/${idea?.id}`);
             }}
           >
-            {index != null &&
-              idealist[index].description
-                .split(" ")
-                .slice(0, isMobile ? 10 : 25)
-                .join(" ")}
-            {index != null &&
-              idealist[index].description.split(" ").length >
-                (isMobile ? 10 : 25) && (
-                <span
-                  style={{
-                    fontStyle: "italic",
-                    color: theme.palette.info.main,
-                    cursor: "pointer",
-                  }}
-                  onClick={() => {
-                    navigate(`/ideas/${idea?.id}`);
-                  }}
-                >
-                  {" "}
-                  ... Read More
-                </span>
-              )}
+            {currentIdea?.description
+              .split(" ")
+              .slice(0, isMobile ? 10 : 25)
+              .join(" ")}
+            {currentIdea?.description.split(" ").length >
+              (isMobile ? 10 : 25) && (
+              <span
+                style={{
+                  fontStyle: "italic",
+                  color: theme.palette.info.main,
+                  cursor: "pointer",
+                }}
+                onClick={() => {
+                  navigate(`/ideas/${idea?.id}`);
+                }}
+              >
+                {" "}
+                ... Read More
+              </span>
+            )}
           </Typography>
 
           <Divider orientation="horizontal" flexItem />
@@ -260,13 +238,12 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 disabled={votesLoading || isReadOnly}
                 onClick={() =>
                   !isReadOnly &&
-                  index !== null &&
-                  upVoteIdeaInList(idealist[index].id)
+                  !votesLoading &&
+                  upVoteIdeaInList(currentIdea?.id)
                 }
               >
-                {index != null &&
-                idealist[index].userVote !== null &&
-                idealist[index].userVote?.type === "UP" ? (
+                {currentIdea?.userVote !== null &&
+                currentIdea?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -285,7 +262,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   variant="caption"
                   color={theme.palette.text.primary}
                 >
-                  {index != null && idealist[index].upCount}
+                  {currentIdea?.upCount}
                 </Typography>
               </VoteIconBox>
 
@@ -294,13 +271,12 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 disabled={votesLoading || isReadOnly}
                 onClick={() =>
                   !isReadOnly &&
-                  index !== null &&
-                  downVoteIdeaInList(idealist[index].id)
+                  !votesLoading &&
+                  downVoteIdeaInList(currentIdea?.id)
                 }
               >
-                {index != null &&
-                idealist[index].userVote !== null &&
-                idealist[index].userVote?.type === "DOWN" ? (
+                {currentIdea?.userVote !== null &&
+                currentIdea?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -314,7 +290,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   />
                 )}
                 <Typography variant="caption" color="text.primary">
-                  {index != null && idealist[index].downCount}
+                  {currentIdea?.downCount}
                 </Typography>
               </VoteIconBox>
 
@@ -326,7 +302,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                   color="secondary"
                 />
                 <Typography variant="caption" color="text.primary">
-                  {index != null && idealist[index].commentCount}
+                  {currentIdea?.commentCount}
                 </Typography>
               </VoteIconBox>
             </Box>
@@ -337,7 +313,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 sx={{ marginRight: 1, color: theme.palette.secondary.light }}
               />
               <Typography variant="caption" color="text.primary">
-                {index != null && idealist[index].views}
+                {currentIdea?.views}
               </Typography>
             </Box>
           </Box>

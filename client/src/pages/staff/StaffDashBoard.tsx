@@ -27,7 +27,7 @@ const StaffDashBoard: React.FC = () => {
 
   const { user } = useAuthStore();
   const { clearIdea } = useIdeaStore();
-  const { fetchIdeas } = useIdeas();
+  const { debouncedFetchIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
 
   // Handle applying sort
@@ -64,12 +64,14 @@ const StaffDashBoard: React.FC = () => {
 
   // Fetch ideas whenever filters change
   React.useEffect(() => {
-    fetchIdeas(filters);
+    debouncedFetchIdeas(filters);
+    console.log("From here!");
   }, [filters]);
 
   // Initial fetch for ideas and categories
   React.useEffect(() => {
-    fetchIdeas();
+    console.log("It's me!");
+    debouncedFetchIdeas();
     fetchCategories();
     clearIdea();
   }, []);
