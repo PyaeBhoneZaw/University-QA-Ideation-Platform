@@ -17,11 +17,11 @@ import { User } from "../../types/user";
 import ModeEditOutlineOutlinedIcon from "@mui/icons-material/ModeEditOutlineOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import StaffTableFilter, { FilterState } from "./StaffTableFilter";
-import { useDepartment } from "../../hooks/departments/useDepartment";
 
 interface StaffTableProps {
   loading: boolean;
   staffs: User[];
+  departments: { id: number; name: string }[];
   currentPage: number;
   itemsPerPage: number;
   isMobile: boolean;
@@ -32,6 +32,7 @@ interface StaffTableProps {
 const StaffTable: React.FC<StaffTableProps> = ({
   loading,
   staffs,
+  departments,
   currentPage,
   itemsPerPage,
   isMobile,
@@ -40,13 +41,6 @@ const StaffTable: React.FC<StaffTableProps> = ({
 }) => {
   const theme = useTheme();
   const [filteredStaffs, setFilteredStaffs] = React.useState<User[]>(staffs);
-  
-  const { departments, fetchDepartments } = useDepartment();
-  
-  React.useEffect(() => {
-    fetchDepartments();
-  },[]);
-  // const departments = ["A", "B", "C"];
   
   const departmentNames = useMemo(() => {
     return departments.map((dept) => dept.name);
