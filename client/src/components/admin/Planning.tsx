@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect, useMemo } from "react"
+import type React from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Box,
   Typography,
@@ -20,48 +20,58 @@ import {
   Tooltip,
   Stack,
   Alert,
-} from "@mui/material"
-import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers"
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
-import { Edit, Add, CalendarMonth, School, History } from "@mui/icons-material"
-import { useTheme } from "@mui/material/styles"
-import dayjs from "dayjs"
-import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term"
-import useAcademicYears from "../../hooks/academic-years/useAcademicYears"
+  Divider,
+} from "@mui/material";
+import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { Edit, Add, CalendarMonth, School, History } from "@mui/icons-material";
+import { useTheme } from "@mui/material/styles";
+import dayjs from "dayjs";
+import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
+import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
 
 interface ValidationErrors {
-  academicYear?: string
-  startDate?: string
-  closureDate?: string
-  finalDate?: string
+  academicYear?: string;
+  startDate?: string;
+  closureDate?: string;
+  finalDate?: string;
 }
 
 const Planning: React.FC = () => {
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
-  const { terms, loading, refreshAcademicYears, createAcademicYear, updateAcademicYear } = useAcademicYears();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const {
+    terms,
+    loading,
+    refreshAcademicYears,
+    createAcademicYear,
+    updateAcademicYear,
+  } = useAcademicYears();
 
   // State for academic years data
-  const [activeYear, setActiveYear] = useState<AcademicTerm | null>(null)
-  const [historyYears, setHistoryYears] = useState<AcademicTerm[]>([])
+  const [activeYear, setActiveYear] = useState<AcademicTerm | null>(null);
+  const [historyYears, setHistoryYears] = useState<AcademicTerm[]>([]);
 
   // State for editing
-  const [isEditing, setIsEditing] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
-  const [editedYear, setEditedYear] = useState<AcademicTerm | null>(null)
+  const [isEditing, setIsEditing] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [editedYear, setEditedYear] = useState<AcademicTerm | null>(null);
 
   // State for validation errors.
-  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>(
+    {}
+  );
 
   useEffect(() => {
     // Calculate currentDate inside the effect to get the current time on each run
     const currentDate = new Date();
 
-    const active = terms.find((year) => {
-      const startDate = new Date(year.startDate);
-      const finalDate = new Date(year.finalDate);
-      return currentDate >= startDate && currentDate <= finalDate;
-    }) || null;
+    const active =
+      terms.find((year) => {
+        const startDate = new Date(year.startDate);
+        const finalDate = new Date(year.finalDate);
+        return currentDate >= startDate && currentDate <= finalDate;
+      }) || null;
 
     setActiveYear(active);
     const history = terms.filter((year) => year.id !== (active?.id || -1));
@@ -104,7 +114,7 @@ const Planning: React.FC = () => {
     const finalDate = new Date(editedYear.finalDate);
 
     if (!editedYear.academicYear) {
-      errors.academicYear = "Academic Term Title is Required"
+      errors.academicYear = "Academic Term Title is Required";
     }
 
     // Check if start date is before closure date
@@ -125,7 +135,9 @@ const Planning: React.FC = () => {
   const handleSave = async () => {
     if (editedYear && validateDates()) {
       try {
-        let updateData: AcademicTermUpdate = { closureDate: editedYear?.closureDate || "" };
+        let updateData: AcademicTermUpdate = {
+          closureDate: editedYear?.closureDate || "",
+        };
 
         if (isEditing && activeYear) {
           // Include only changed fields
@@ -173,7 +185,6 @@ const Planning: React.FC = () => {
       }
     }
   };
-
 
   // Handle cancel button click
   const handleCancel = () => {
@@ -235,9 +246,11 @@ const Planning: React.FC = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box sx={{ maxWidth: 1200, margin: "0 auto", p: 2 }}>
+      <Box
+        sx={{ maxWidth: 1200, margin: isMobile ? "0 auto" : "0 4rem", p: 4 }}
+      >
         <Typography
-          variant="h4"
+          variant="h5"
           component="h1"
           gutterBottom
           sx={{
@@ -248,7 +261,7 @@ const Planning: React.FC = () => {
             mb: 4,
           }}
         >
-          <School sx={{ mr: 3 }} /> Academic Term Management
+          <School sx={{ mr: 1 }} /> Academic Term Management
         </Typography>
 
         {/* Active Academic Term Section */}
@@ -264,38 +277,60 @@ const Planning: React.FC = () => {
         >
           <Box
             sx={{
-              bgcolor: theme.palette.grey[800],
-              color: "white",
-              py: 1.5,
+              //bgcolor: theme.palette.grey[800],
+              color: "secondary",
+              py: 2,
               px: 3,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
             }}
           >
-            <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+            <Typography
+              variant="h5"
+              fontWeight="bold"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                fontFamily: theme.typography.fontFamily[1],
+              }}
+            >
               Active Academic Term
             </Typography>
+
             {activeYear && !isEditing && !isCreating && (
               <Tooltip title="Edit Academic Term">
                 <IconButton
                   color="inherit"
                   onClick={handleEdit}
                   size="small"
-                  sx={{ bgcolor: "rgba(255,255,255,0.1)", "&:hover": { bgcolor: "rgba(255,255,255,0.2)" } }}
+                  sx={{
+                    bgcolor: "rgba(255,255,255,0.1)",
+                    "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
+                  }}
                 >
                   <Edit />
                 </IconButton>
               </Tooltip>
             )}
           </Box>
-
+          <Divider sx={{ mx: 3 }} />
           {!activeYear && !isCreating ? (
             <Box sx={{ p: 4, textAlign: "center" }}>
-              <Typography variant="body1" p={3} color="text.primary" gutterBottom>
+              <Typography
+                variant="body1"
+                p={3}
+                color="text.primary"
+                gutterBottom
+              >
                 No active academic term found.
               </Typography>
-              <Button variant="contained" startIcon={<Add />} onClick={handleCreate} sx={{ mt: 2 }}>
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={handleCreate}
+                sx={{ mt: 2 }}
+              >
                 Create New Tern
               </Button>
             </Box>
@@ -312,10 +347,17 @@ const Planning: React.FC = () => {
                   Academic Term Title
                 </Typography>
                 <TextField
+                  size="small"
                   fullWidth
                   placeholder="Enter academic term title"
-                  value={isEditing || isCreating ? editedYear?.academicYear : activeYear?.academicYear}
-                  onChange={(e) => handleInputChange("academicYear", e.target.value)}
+                  value={
+                    isEditing || isCreating
+                      ? editedYear?.academicYear
+                      : activeYear?.academicYear
+                  }
+                  onChange={(e) =>
+                    handleInputChange("academicYear", e.target.value)
+                  }
                   disabled={!(isEditing || isCreating)}
                   variant="outlined"
                   sx={{
@@ -330,7 +372,6 @@ const Planning: React.FC = () => {
                   helperText={validationErrors.academicYear}
                   required
                 />
-
               </Box>
 
               <Box sx={{ mb: 3 }}>
@@ -338,9 +379,18 @@ const Planning: React.FC = () => {
                   Start Date
                 </Typography>
                 <DatePicker
-                  value={dayjs(isEditing || isCreating ? editedYear?.startDate : activeYear?.startDate)}
-                  onChange={(newValue) => newValue && handleInputChange("startDate", newValue)}
-                  disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.startDate || ""))}
+                  value={dayjs(
+                    isEditing || isCreating
+                      ? editedYear?.startDate
+                      : activeYear?.startDate
+                  )}
+                  onChange={(newValue) =>
+                    newValue && handleInputChange("startDate", newValue)
+                  }
+                  disabled={
+                    !(isEditing || isCreating) ||
+                    (isEditing && isDatePassed(activeYear?.startDate || ""))
+                  }
                   format="MM/DD/YYYY"
                   minDate={today}
                   slotProps={{
@@ -349,6 +399,7 @@ const Planning: React.FC = () => {
                       variant: "outlined",
                       placeholder: "mm / dd / yyyy",
                       required: true,
+                      size: "small",
                       sx: {
                         bgcolor: "white",
                         "& .MuiOutlinedInput-root": {
@@ -360,18 +411,29 @@ const Planning: React.FC = () => {
                     },
                   }}
                 />
-
               </Box>
 
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
-                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mb: 1, fontWeight: 500 }}
+                  >
                     Closure Date
                   </Typography>
                   <DatePicker
-                    value={dayjs(isEditing || isCreating ? editedYear?.closureDate : activeYear?.closureDate)}
-                    onChange={(newValue) => newValue && handleInputChange("closureDate", newValue)}
-                    disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.closureDate || ""))}
+                    value={dayjs(
+                      isEditing || isCreating
+                        ? editedYear?.closureDate
+                        : activeYear?.closureDate
+                    )}
+                    onChange={(newValue) =>
+                      newValue && handleInputChange("closureDate", newValue)
+                    }
+                    disabled={
+                      !(isEditing || isCreating) ||
+                      (isEditing && isDatePassed(activeYear?.closureDate || ""))
+                    }
                     format="MM/DD/YYYY"
                     minDate={today}
                     slotProps={{
@@ -379,6 +441,7 @@ const Planning: React.FC = () => {
                         fullWidth: true,
                         variant: "outlined",
                         placeholder: "mm / dd / yyyy",
+                        size: "small",
                         sx: {
                           bgcolor: "white",
                           "& .MuiOutlinedInput-root": {
@@ -395,13 +458,25 @@ const Planning: React.FC = () => {
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mb: 1, fontWeight: 500 }}
+                  >
                     Final Closure Date
                   </Typography>
                   <DatePicker
-                    value={dayjs(isEditing || isCreating ? editedYear?.finalDate : activeYear?.finalDate)}
-                    onChange={(newValue) => newValue && handleInputChange("finalDate", newValue)}
-                    disabled={!(isEditing || isCreating) || (isEditing && isDatePassed(activeYear?.finalDate || ""))}
+                    value={dayjs(
+                      isEditing || isCreating
+                        ? editedYear?.finalDate
+                        : activeYear?.finalDate
+                    )}
+                    onChange={(newValue) =>
+                      newValue && handleInputChange("finalDate", newValue)
+                    }
+                    disabled={
+                      !(isEditing || isCreating) ||
+                      (isEditing && isDatePassed(activeYear?.finalDate || ""))
+                    }
                     format="MM/DD/YYYY"
                     minDate={today}
                     slotProps={{
@@ -409,6 +484,7 @@ const Planning: React.FC = () => {
                         fullWidth: true,
                         variant: "outlined",
                         placeholder: "mm / dd / yyyy",
+                        size: "small",
                         sx: {
                           bgcolor: "white",
                           "& .MuiOutlinedInput-root": {
@@ -427,13 +503,31 @@ const Planning: React.FC = () => {
               </Grid>
 
               {(isEditing || isCreating) && (
-                <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
+                <Box
+                  sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}
+                >
                   <Stack direction="row" spacing={2}>
-                    <Button variant="outlined" color="error" onClick={handleCancel}>
+                    <Button
+                      variant="outlined"
+                      sx={{
+                        background: theme.palette.grey[600],
+                        color: "#fff",
+                      }}
+                      onClick={handleCancel}
+                    >
                       Cancel
                     </Button>
-                    <Button variant="contained" color="primary" onClick={handleSave}>
-                      {isCreating ? "Create" : "Save Changes"}
+                    <Button
+                      disabled={loading}
+                      variant="contained"
+                      color="secondary"
+                      onClick={handleSave}
+                    >
+                      {loading
+                        ? "Saving..."
+                        : isCreating
+                        ? "Create"
+                        : "Save Changes"}
                     </Button>
                   </Stack>
                 </Box>
@@ -461,7 +555,10 @@ const Planning: React.FC = () => {
               alignItems: "center",
             }}
           >
-            <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+            <Typography
+              variant="h6"
+              sx={{ display: "flex", alignItems: "center" }}
+            >
               Academic Term History
             </Typography>
           </Box>
@@ -487,7 +584,9 @@ const Planning: React.FC = () => {
                       <Typography variant="subtitle2">Closure Date</Typography>
                     </TableCell>
                     <TableCell>
-                      <Typography variant="subtitle2">Final Closure Date</Typography>
+                      <Typography variant="subtitle2">
+                        Final Closure Date
+                      </Typography>
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -500,20 +599,38 @@ const Planning: React.FC = () => {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
-                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                        <Typography
+                          variant="body2"
+                          sx={{ display: "flex", alignItems: "center" }}
+                        >
+                          <CalendarMonth
+                            fontSize="small"
+                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                          />
                           {formatDate(year.startDate)}
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
-                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                        <Typography
+                          variant="body2"
+                          sx={{ display: "flex", alignItems: "center" }}
+                        >
+                          <CalendarMonth
+                            fontSize="small"
+                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                          />
                           {formatDate(year.closureDate)}
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
-                          <CalendarMonth fontSize="small" sx={{ mr: 1, color: theme.palette.secondary.main }} />
+                        <Typography
+                          variant="body2"
+                          sx={{ display: "flex", alignItems: "center" }}
+                        >
+                          <CalendarMonth
+                            fontSize="small"
+                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                          />
                           {formatDate(year.finalDate)}
                         </Typography>
                       </TableCell>
@@ -526,8 +643,7 @@ const Planning: React.FC = () => {
         </Paper>
       </Box>
     </LocalizationProvider>
-  )
-}
+  );
+};
 
-export default Planning
-
+export default Planning;
