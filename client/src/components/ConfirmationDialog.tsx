@@ -14,6 +14,7 @@ interface ConfirmationDialogProps {
   loading: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  loading?: boolean;
 }
 
 const ConfirmationDialog = ({
@@ -23,6 +24,7 @@ const ConfirmationDialog = ({
   loading,
   onConfirm,
   onCancel,
+  loading = false
 }: ConfirmationDialogProps) => {
   return (
     <CustomConfirmDialog open={open} onClose={onCancel}>

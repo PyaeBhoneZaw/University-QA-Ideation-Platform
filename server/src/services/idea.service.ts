@@ -83,12 +83,7 @@ export const createIdea = async (data: CreateIdeaSchema, authorId: number) => {
           category: true,
         },
       },
-      _count: {
-        select: {
-          comments: true,
-          votes: true,
-        },
-      },
+      comments: true, // Include comments when returning the created idea
     },
   });
 
@@ -262,12 +257,7 @@ export const updateIdea = async (
           category: true,
         },
       },
-      _count: {
-        select: {
-          comments: true,
-          votes: true,
-        },
-      },
+      comments: true, // Keep the comments intact
     },
   });
 

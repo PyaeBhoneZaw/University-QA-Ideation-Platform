@@ -10,10 +10,11 @@ import IdeaDetails from "./pages/IdeaDetails";
 import CategoryPage from "./pages/CategoryPage";
 import MyIdeas from "./pages/staff/MyIdeas";
 import Planning from "./components/admin/Planning";
-import RegisterAccount from "./components/admin/RegisterAccount";
 import TermsForm from "./components/terms/TermsForm";
-import IdeaSubmissions from "./pages/common/IdeaSubmissions";
+import IdeaSubmissions from "./pages/IdeaSubmissions";
+import StaffListPage from "./pages/StaffListPage";
 import { UserRole } from "./types/user";
+import DepartmentPage from "./pages/DepartmentPage";
 
 // Route definition type
 export interface AppRoute {
@@ -57,9 +58,15 @@ export const getRoutes = (
     element: <Planning />,
     requiredRole: "ADMIN",
   },
+
   {
-    path: "/register",
-    element: <RegisterAccount />,
+    path: "/team",
+    element: <StaffListPage />,
+    requiredRole: "ADMIN",
+  },
+  {
+    path: "/departments",
+    element: <DepartmentPage />,
     requiredRole: "ADMIN",
   },
   {
