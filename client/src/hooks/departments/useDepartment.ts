@@ -100,6 +100,7 @@ export const useDepartment = () => {
     }
 
     return {
+        departments,
         departmentsLoading,
         departmentLoading,
         fetchDepartments,

@@ -30,10 +30,12 @@ interface DynamicTableProps<T> {
   currentPage: number;
   itemsPerPage: number;
   isMobile: boolean;
+  showDeleteAction: boolean;
+  showCoor: boolean;
 }
 
-const DynamicTable = <T extends { id: string }>({
-  data = [], 
+const DynamicTable = <T extends { id: string; qaCoordinator?: { fullname?: string } }>({
+  data = [],
   columns,
   loading,
   onEdit,
@@ -42,6 +44,8 @@ const DynamicTable = <T extends { id: string }>({
   currentPage,
   itemsPerPage,
   isMobile,
+  showDeleteAction,
+  showCoor = false,
 }: DynamicTableProps<T>) => {
   const slicedData = Array.isArray(data)
     ? data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
@@ -66,18 +70,30 @@ const DynamicTable = <T extends { id: string }>({
               No.
             </TableCell>
             {columns.map((column, index) => (
-                <TableCell
-                  key={index}
-                  align={column.align || "center"}
-                  sx={{
-                    fontWeight: "bold",
-                    width: column.width || "auto",
-                    borderRight: "1px solid #ddd",
-                  }}
-                >
-                  {column.header}
-                </TableCell>
-              ))}
+              <TableCell
+                key={index}
+                align={column.align || "center"}
+                sx={{
+                  fontWeight: "bold",
+                  width: column.width || "auto",
+                  borderRight: "1px solid #ddd",
+                }}
+              >
+                {column.header}
+              </TableCell>
+            ))}
+            {showCoor && (
+              <TableCell
+                align="center"
+                sx={{
+                  fontWeight: "bold",
+                  borderRight: "1px solid #ddd",
+                  width: "150px",
+                }}
+              >
+                Coordinator
+              </TableCell>
+            )}
             <TableCell
               align="center"
               sx={{
@@ -113,17 +129,28 @@ const DynamicTable = <T extends { id: string }>({
                     {rowNumber}
                   </TableCell>
                   {columns.map((column, colIndex) => (
-                      <TableCell
-                        key={colIndex}
-                        align={column.align || "center"}
-                        sx={{
-                          borderRight: "1px solid #ddd",
-                          width: column.width || "auto",
-                        }}
-                      >
-                        {String(item[column.accessor])}
-                      </TableCell>
-                    ))}
+                    <TableCell
+                      key={colIndex}
+                      align={column.align || "center"}
+                      sx={{
+                        borderRight: "1px solid #ddd",
+                        width: column.width || "auto",
+                      }}
+                    >
+                      {String(item[column.accessor])}
+                    </TableCell>
+                  ))}
+                  {showCoor && ( 
+                    <TableCell
+                      align="center"
+                      sx={{
+                        borderRight: "1px solid #ddd",
+                        width: "150px",
+                      }}
+                    >
+                      {item.qaCoordinator?.fullname || "N/A"}
+                    </TableCell>
+                  )}
                   <TableCell
                     align="center"
                     sx={{
@@ -135,12 +162,14 @@ const DynamicTable = <T extends { id: string }>({
                     <ActionIconBtn isEdit={true} onClick={() => onEdit(item)}>
                       <ModeEditOutlineOutlinedIcon />
                     </ActionIconBtn>
-                    <ActionIconBtn
-                      isEdit={false}
-                      onClick={() => onDelete(String(item.id))}
-                    >
-                      <DeleteOutlineOutlinedIcon />
-                    </ActionIconBtn>
+                    {showDeleteAction && (
+                      <ActionIconBtn
+                        isEdit={false}
+                        onClick={() => onDelete(item.id)}
+                      >
+                        <DeleteOutlineOutlinedIcon />
+                      </ActionIconBtn>
+                    )}
                   </TableCell>
                 </TableRow>
               );

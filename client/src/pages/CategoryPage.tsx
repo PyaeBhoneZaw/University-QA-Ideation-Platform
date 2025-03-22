@@ -121,6 +121,8 @@ const CategoryPage = () => {
           currentPage={currentPage}
           itemsPerPage={itemsPerPage}
           isMobile={isMobile}
+          showDeleteAction={true}
+          showCoor={false}
         />
         
 

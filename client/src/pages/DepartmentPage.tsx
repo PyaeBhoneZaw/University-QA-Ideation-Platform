@@ -126,6 +126,8 @@ const DepartmentPage = () => {
                     currentPage={currentPage}
                     itemsPerPage={itemsPerPage}
                     isMobile={isMobile}
+                    showDeleteAction={false}
+                    showCoor={true}
                 />
 
 
