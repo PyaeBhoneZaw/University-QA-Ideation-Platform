@@ -51,9 +51,6 @@ academicYearRoutes.put(
   validate('body', updateAcademicYearSchema),
   updateAcademicYearHandler,
 );
-//Edit Final Date
 
-//Edit Start Date if the Academic is not an active one 
-// -(check active by comparing current date with start date and end date)
 
 export default academicYearRoutes;

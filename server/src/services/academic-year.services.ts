@@ -9,8 +9,7 @@ export const createAcademicYear = async (data: CreateAcademicYearSchema) => {
   // Check if there's an active academic year
   const activeAcademicYear = await prisma.academicYear.findFirst({
     where: {
-      startDate: { lte: currentDate }, // Start date is before or equal to today
-      finalDate: { gte: currentDate }, // Final date is after or equal to today
+      isActive: true, // Check if any academic year is already active
     },
   });
 
@@ -32,12 +31,16 @@ export const createAcademicYear = async (data: CreateAcademicYearSchema) => {
     throw new AppError('Final date must be at least 1 day after the closure date', 400);
   }
 
+  // Determine if the new academic year is active
+  const isActive = currentDate >= startDate && currentDate <= finalDate;
+
   return prisma.academicYear.create({
     data: {
       academicYear: data.academicYear,
       startDate: data.startDate,
       closureDate: data.closureDate,
       finalDate: data.finalDate,
+      isActive, // Set isActive based on the current date
     },
   });
 };
@@ -101,10 +104,16 @@ export const updateAcademicYear = async (id: number, data: UpdateAcademicYearSch
     throw new AppError('Final date must be at least 1 day after the closure date', 400);
   }
 
+  // Recalculate isActive based on the updated dates
+  const updatedIsActive = currentDate >= startDate && currentDate <= finalDate;
+
   try {
     const updatedAcademicYear = await prisma.academicYear.update({
       where: { id },
-      data,
+      data: {
+        ...data,
+        isActive: updatedIsActive, // Update isActive based on the new dates
+      },
     });
     return updatedAcademicYear;
   } catch (error) {
