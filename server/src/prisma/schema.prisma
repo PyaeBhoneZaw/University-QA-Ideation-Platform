@@ -103,6 +103,7 @@ model AcademicYear {
   startDate    DateTime @map("Start_Date") @db.Timestamp(6)
   closureDate  DateTime @map("Closure_Date") @db.Timestamp(6)
   finalDate    DateTime @map("Final_Date") @db.Timestamp(6)
+  isActive     Boolean  @default(false) @map("is_active") // New field
 
   @@map("acadmic_years")
 }
