@@ -15,6 +15,7 @@ import IdeaSubmissions from "./pages/IdeaSubmissions";
 import StaffListPage from "./pages/StaffListPage";
 import { UserRole } from "./types/user";
 import DepartmentPage from "./pages/DepartmentPage";
+import Profile from "./components/utils/Profile";
 
 // Route definition type
 export interface AppRoute {
@@ -92,5 +93,10 @@ export const getRoutes = (
     path: "/ideas",
     element: <IdeaSubmissions />,
     allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER"],
+  },
+  {
+    path: "/me",
+    element: <Profile />,
+    allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER", "STAFF"],
   },
 ];
