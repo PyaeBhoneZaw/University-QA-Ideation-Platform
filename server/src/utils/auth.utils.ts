@@ -12,7 +12,9 @@ export type Resource =
   | 'vote'
   | 'category'
   | 'academicYear'
-  | 'all';
+  | 'all'
+  | 'manager-reports'
+  | 'admin-reports';
 
 export type Permission = `${Resource}:${Action}`;
 
@@ -24,6 +26,7 @@ export const rules: Record<Role, Permission[]> = {
     'category:delete',
     'idea:read',
     'idea:download',
+    'manager-reports:*',
   ],
   ADMIN: [
     'idea:read',
@@ -33,6 +36,7 @@ export const rules: Record<Role, Permission[]> = {
     'academicYear:read',
     'academicYear:update',
     'department:*',
+    'admin-reports:*',
   ],
   STAFF: [
     'idea:create',

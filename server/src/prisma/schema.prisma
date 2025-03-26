@@ -42,6 +42,7 @@ model User {
   ideas                     Idea[]
   comments                  Comment[]
   votes                     Vote[]
+  UserAgent                 UserAgent[]
 
   @@map("users")
 }
@@ -135,4 +136,17 @@ model Vote {
 
   idea Idea @relation(fields: [ideaId], references: [id])
   user User @relation(fields: [userId], references: [id])
+}
+
+model UserAgent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  browser   String
+  os        String
+  device    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([browser])
 }

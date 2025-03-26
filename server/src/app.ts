@@ -15,6 +15,7 @@ import ideaRoutes from './routes/idea.routes';
 import termsAndConditionsRoutes from './routes/terms-and-conditions.routes';
 import commentRoutes from './routes/comment.routes';
 import academicYearRoutes from './routes/academic-year.routes';
+import reportRoutes from './routes/report.routes';
 
 export function buildApp() {
   const app = express();
@@ -49,6 +50,7 @@ export function buildApp() {
   app.use('/terms-and-conditions', termsAndConditionsRoutes);
   app.use('/comment', commentRoutes);
   app.use('/academic-years', academicYearRoutes);
+  app.use('/reports', reportRoutes);
 
   app.use('*', errorHandler);
   return app;
