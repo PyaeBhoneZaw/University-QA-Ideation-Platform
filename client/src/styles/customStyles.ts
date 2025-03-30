@@ -272,3 +272,13 @@ export const StatusChip = styled(Chip)(({ theme, status }) => ({
     filter: "brightness(0.95)",
   },
 }));
+
+export const DashboardPaperCard = styled(Card)({
+  borderRadius: 3,
+  height: "100%",
+  background: "#fff",
+  position: "relative",
+  boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.08)",
+  width: "100%",
+  paddingLeft: 2,
+});
