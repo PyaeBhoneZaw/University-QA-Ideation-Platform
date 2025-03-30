@@ -51,26 +51,26 @@ export default function BasicPie({ data, title }: BasicPieProps) {
       </Typography>
       <Box
         display="flex"
-        flexDirection={isTablet ? "column" : "row"}
+        flexDirection={isMobile ? "column" : "row"}
         justifyContent={isMobile ? "center" : "flex-start"}
         alignItems="center"
-        gap={3}
-        sx={{ width: "100%", p: 3 }}
+        gap={isMobile ? 2 : 6}
+        sx={{ p: 3 }}
       >
         {/* Pie Chart */}
         <Box>
           <PieChart
-            height={300}
-            width={250}
+            height={200}
+            width={200}
             margin={{ right: 0, left: 0 }}
             series={[
               {
                 data: data,
-                innerRadius: 60,
+                innerRadius: 40,
                 arcLabel: (params) => `${params.value}%`,
-                arcLabelMinAngle: 20,
+                arcLabelMinAngle: 10,
                 arcLabelRadius: "70%",
-                paddingAngle: 2,
+                paddingAngle: 1,
                 cornerRadius: 5,
               },
             ]}
