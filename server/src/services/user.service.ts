@@ -4,15 +4,23 @@ import { ROLES } from '../constants/role.constants';
 import { AppError } from '../utils/errors.utils';
 import { hashPassword } from '../utils/auth.utils';
 import prisma from '../prisma';
+import { Prisma } from '@prisma/client';
+
+const userValidator = Prisma.validator<Prisma.UserDefaultArgs>()({
+  include: {
+    department: true,
+  },
+  omit: {
+    password: true,
+  },
+});
 
 export const getUsers = async (query: GetUsersSchema) => {
   const [users, totalCount] = await Promise.all([
     prisma.user.findMany({
       take: query.limit,
       skip: query.offset,
-      omit: {
-        password: true,
-      },
+      ...userValidator,
     }),
     prisma.user.count(),
   ]);
@@ -128,9 +136,7 @@ export const getUserById = async (id: number) => {
     where: {
       id,
     },
-    omit: {
-      password: true,
-    },
+    ...userValidator,
   });
   return user;
 };

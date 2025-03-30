@@ -15,7 +15,11 @@ export const checkClosureDate = ({
     const date = new Date(academicYear[dateType]);
     const currentDate = new Date();
     if (currentDate > date) {
-      res.status(400).send(error);
+      res.status(400).send({
+        success: false,
+        message: error,
+        result: null,
+      });
       return;
     }
     next();
