@@ -74,7 +74,18 @@ export default function BasicPie({ data, title }: BasicPieProps) {
                 cornerRadius: 5,
               },
             ]}
-            slotProps={{ legend: { hidden: true } }}
+            slotProps={{
+              legend: { hidden: true },
+              popper: {
+                sx: {
+                  "& .MuiChartsTooltip-paper": {
+                    "& .MuiChartsTooltip-labelCell": {
+                      color: theme.palette.text.primary,
+                    },
+                  },
+                },
+              },
+            }}
             sx={{
               [`& .${pieArcLabelClasses.root}`]: {
                 fill: "white",
