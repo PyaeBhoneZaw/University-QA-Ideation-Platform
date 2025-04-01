@@ -6,68 +6,110 @@ import {
   Typography,
   ThemeProvider,
   Divider,
-} from "@mui/material"
+  Button,
+} from "@mui/material";
 import theme from "../../theme/theme";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useIdeaStore } from "../../stores/useIdeaStore";
+import { DashboardPaperCard } from "../../styles/customStyles";
 
 const ProfileField = ({ label, value }: { label: string; value: string }) => {
   return (
-    <Box sx={{ mb: 0 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2 }}>
-        <Typography variant="body2" color="text.primary" sx={{ fontSize: "0.875rem", flex: 1, minWidth: '120px' }}>
+    <>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          p: 2,
+        }}
+      >
+        <Typography
+          variant="body2"
+          color="text.primary"
+          sx={{ fontSize: "0.875rem", flex: 1, minWidth: "120px" }}
+        >
           {label}
         </Typography>
-        <Typography variant="body1" color="text.primary" sx={{ flex: 2, textAlign: 'right', paddingRight: 2 }}>
+        <Typography
+          variant="body1"
+          color="text.primary"
+          sx={{ flex: 2, textAlign: "right", paddingRight: 2 }}
+        >
           {value}
         </Typography>
       </Box>
       <Divider sx={{ borderColor: "#eee" }} />
-    </Box>
-  )
-}
+    </>
+  );
+};
 
 export default function UserProfile() {
-  const user = useAuthStore(state => state.user)
-  const { idealist } = useIdeaStore()
-  const userIdeaCount = idealist.filter(idea => idea.authorId === user.id).length;
+  const user = useAuthStore((state) => state.user);
+  const { idealist } = useIdeaStore();
+  const userIdeaCount = idealist.filter(
+    (idea) => idea.authorId === user.id
+  ).length;
 
+  const goBack = () => {
+    window.history.back();
+  };
   return (
     <ThemeProvider theme={theme}>
       <Container maxWidth="md" sx={{ py: 4 }}>
-        <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
-          <Avatar
-            sx={{
-              width: 88,
-              height: 88,
-              bgcolor: "#4a4a5a",
-              mr: 2.5,
-            }}
-          />
-          <Box>
-            <Typography
-              variant="h5"
-              component="h1"
-              fontWeight="500"
-              sx={{ color: "#333333" }}
-            >
-              {user.fullname}
-            </Typography>
+        <DashboardPaperCard sx={{ p: 5 }}>
+          <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
+            <Avatar
+              sx={{
+                width: 60,
+                height: 60,
+                bgcolor: "#4a4a5a",
+                mr: 2.5,
+              }}
+            />
+            <Box>
+              <Typography
+                variant="h6"
+                component="h1"
+                fontWeight="500"
+                color="secondary"
+              >
+                {user.fullname}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="primary.dark"
+                component="h1"
+                fontWeight="500"
+              >
+                {user.role}
+              </Typography>
+            </Box>
           </Box>
-        </Box>
 
-        <Paper elevation={0} sx={{ p: 0 }}>
-          <ProfileField label="Role" value={user.role} />
-          {user.departmentId !== null && (
-            <ProfileField label="Department" value={`${user.departmentId}`} />
-          )}
-          <ProfileField label="Email" value={user.email} />
-          <ProfileField label="Phone No" value={user.phone} />
-          {user.role === "STAFF" && (
-            <ProfileField label="Total Submitted Ideas" value={`${userIdeaCount}`} />
-          )}
-        </Paper>
+          <Box>
+            <ProfileField label="Name" value={user.fullname} />
+            <ProfileField label="Email" value={user.email} />
+            {user.departmentId !== null && (
+              <ProfileField label="Department" value={`${user.departmentId}`} />
+            )}{" "}
+            <ProfileField label="Phone No" value={user.phone} />
+            {user.role === "STAFF" && (
+              <ProfileField
+                label="Total Submitted Ideas"
+                value={`${userIdeaCount}`}
+              />
+            )}
+            <ProfileField label="Last Login" value="sample date" />
+          </Box>
+
+          <Box display="flex" justifyContent="center" mt={2}>
+            <Button color="secondary" variant="contained" onClick={goBack}>
+              BACK
+            </Button>
+          </Box>
+        </DashboardPaperCard>
       </Container>
     </ThemeProvider>
-  )
+  );
 }

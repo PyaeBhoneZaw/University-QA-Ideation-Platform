@@ -102,6 +102,7 @@ export const getRoutes = (
     path: "/dashboard",
     element: <QAManagerDashboard />,
     allowedRoles: ["QA_MANAGER"],
+  },
   {
     path: "/me",
     element: <Profile />,
