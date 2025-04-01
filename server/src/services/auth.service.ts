@@ -2,8 +2,27 @@ import { LoginSchema } from '../schemas/auth.schemas';
 import { InvalidCredentialsError } from '../errors/auth.errors';
 import { comparePassword, generateSessionToken } from '../utils/auth.utils';
 import prisma from '../prisma';
+import UAParser from 'ua-parser-js';
 
-export async function login({ email, password }: LoginSchema) {
+async function trackUserAgent(userId: number, userAgentString: string) {
+  try {
+    const parser = new UAParser(userAgentString);
+    const ua = parser.getResult();
+
+    await prisma.userAgent.create({
+      data: {
+        userId,
+        browser: ua.browser.name || 'Unknown',
+        os: ua.os.name || 'Unknown',
+        device: ua.device.type || ua.device.vendor || 'Desktop',
+      },
+    });
+  } catch (error) {
+    console.error('Error tracking user agent:', error);
+  }
+}
+
+export async function login({ email, password }: LoginSchema, req: any) {
   const user = await prisma.user.findFirst({
     where: { email },
   });
@@ -20,6 +39,12 @@ export async function login({ email, password }: LoginSchema) {
     },
   });
   const { password: _1, ...safeUser } = user;
+
+  const userAgentString = req.headers['user-agent'];
+  if (userAgentString) {
+    await trackUserAgent(user.id, userAgentString);
+  }
+
   return { user: safeUser, token, session };
 }
 

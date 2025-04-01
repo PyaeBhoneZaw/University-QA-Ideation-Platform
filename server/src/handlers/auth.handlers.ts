@@ -4,7 +4,7 @@ import { handler } from '../utils/handler.utils';
 const SESSION_COOKIE_NAME = 'session';
 
 export const loginHandler = handler(async (req, res) => {
-  const result = await login(req.body);
+  const result = await login(req.body, req);
   console.log('result', result);
   res.cookie(SESSION_COOKIE_NAME, result.token, {
     expires: result.session.expiredAt,
