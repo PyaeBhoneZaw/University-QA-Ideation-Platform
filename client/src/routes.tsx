@@ -18,6 +18,7 @@ import DepartmentPage from "./pages/DepartmentPage";
 import IdeaListingsTable from "./pages/ManagerIdeaListings";
 import ReportedIdeasTable from "./pages/ReportedIdeaTable";
 import QAManagerDashboard from "./pages/Dashboard";
+import Profile from "./components/utils/Profile";
 
 // Route definition type
 export interface AppRoute {
@@ -101,5 +102,9 @@ export const getRoutes = (
     path: "/dashboard",
     element: <QAManagerDashboard />,
     allowedRoles: ["QA_MANAGER"],
+  {
+    path: "/me",
+    element: <Profile />,
+    allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER", "STAFF"],
   },
 ];

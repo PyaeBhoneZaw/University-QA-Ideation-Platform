@@ -265,7 +265,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         aria-labelledby="profile-menu-button"
       >
         <MenuList>
-          <MenuItem>
+          <MenuItem onClick={() => { navigate("/me"); }}>
             <ListItemIcon>
               <PersonIcon fontSize="small" />
             </ListItemIcon>
