@@ -14,7 +14,8 @@ export type Resource =
   | 'academicYear'
   | 'all'
   | 'manager-reports'
-  | 'admin-reports';
+  | 'admin-reports'
+  | 'reportedIdea';
 
 export type Permission = `${Resource}:${Action}`;
 
@@ -27,6 +28,7 @@ export const rules: Record<Role, Permission[]> = {
     'idea:read',
     'idea:download',
     'manager-reports:*',
+    'reportedIdea:*',
   ],
   ADMIN: [
     'idea:read',
@@ -46,6 +48,7 @@ export const rules: Record<Role, Permission[]> = {
     'vote:*',
     'comment:*',
     'academicYear:read',
+    'reportedIdea:create',
   ],
   QA_COOR: [
     'staff:read',
