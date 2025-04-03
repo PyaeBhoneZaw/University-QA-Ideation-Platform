@@ -5,6 +5,7 @@ import {
   Paper,
   Typography,
   ThemeProvider,
+  useMediaQuery,
   Divider,
   Button,
 } from "@mui/material";
@@ -13,7 +14,15 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
 
-const ProfileField = ({ label, value }: { label: string; value: string }) => {
+const ProfileField = ({
+  label,
+  value,
+  isMobile,
+}: {
+  label: string;
+  value: string;
+  isMobile: boolean;
+}) => {
   return (
     <>
       <Box
