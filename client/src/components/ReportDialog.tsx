@@ -12,6 +12,7 @@ import {
   Box,
   useMediaQuery,
   useTheme,
+  Typography,
 } from "@mui/material"
 import { useReport } from "../hooks/ideas/useReport"
 
@@ -51,6 +52,9 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
         Report Idea
       </DialogTitle>
       <DialogContent dividers>
+        <Typography variant="h5" color="text.primary" sx={{ mb: 2 }}>
+          Please provide a reason for reporting.
+        </Typography>
         <Box
           sx={{
             backgroundColor: "#fff",
@@ -70,7 +74,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
             color="secondary"
             size="small"
             required
-          />
+            sx={{ mb: 2 }}/>
         </Box>
       </DialogContent>
       <DialogActions>
