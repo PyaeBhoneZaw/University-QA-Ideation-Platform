@@ -43,11 +43,12 @@ export const getUsers = async (
 
   const [users, totalCount] = await Promise.all([
     prisma.user.findMany({
+      where,
       take: query.limit,
       skip: query.offset,
       ...userValidator,
     }),
-    prisma.user.count(),
+    prisma.user.count({ where }),
   ]);
   return {
     users,
