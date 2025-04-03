@@ -14,6 +14,7 @@ import {
   IconButton,
   Tooltip,
   SelectChangeEvent,
+  CircularProgress,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -27,6 +28,7 @@ interface IdeaListingFilterProps {
   categories: Category[];
   onFilterChange: (filters: FilterState) => void;
   onDownload: () => void;
+  downloadLoading: boolean;
 }
 
 export interface FilterState {
@@ -41,6 +43,7 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
   categories,
   onFilterChange,
   onDownload,
+  downloadLoading,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -50,6 +53,13 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
     const { name, value } = event.target;
     const updatedFilters = { ...filters, [name as string]: value };
     setFilters(updatedFilters);
+  };
+
+  const handleSearchQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const updatedFilters = { ...filters, searchQuery: value };
+    setFilters(updatedFilters);
+    onFilterChange(updatedFilters);
   };
 
   const clearFilters = () => {
@@ -100,9 +110,9 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             label="Department"
             color="secondary"
           >
-            <MenuItem value="">
+            {/* <MenuItem value="">
               <em>All Departments</em>
-            </MenuItem>
+            </MenuItem> */}
             {departments.map((department) => (
               <MenuItem key={department.id} value={department.id}>
                 {department.name}
@@ -129,9 +139,9 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             onChange={handleSelectChange}
             color="secondary"
           >
-            <MenuItem value="">
+            {/* <MenuItem value="">
               <em>All Categories</em>
-            </MenuItem>
+            </MenuItem> */}
             {categories.map((category) => (
               <MenuItem key={category.id} value={category.id}>
                 {category.name}
@@ -175,23 +185,34 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
           size="small"
           name="searchQuery"
           value={filters.searchQuery || ""}
-          //onChange={handleInputChange}
+          onChange={handleSearchQueryChange}
           placeholder="Search ideas"
           sx={{ flex: 2 }}
           color="secondary"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            },
           }}
         />
 
         {/* Download Button */}
-        <Tooltip title="Download Ideas">
-          <IconButton color="secondary" onClick={onDownload} sx={{ ml: 1 }}>
-            <DownloadIcon />
+        <Tooltip title={downloadLoading ? "Downloading..." : "Download Ideas"}>
+          <IconButton
+            color="secondary"
+            onClick={onDownload}
+            sx={{ ml: 1 }}
+            disabled={downloadLoading}
+          >
+            {downloadLoading ? (
+              <CircularProgress size={24} color="secondary" />
+            ) : (
+              <DownloadIcon />
+            )}
           </IconButton>
         </Tooltip>
 

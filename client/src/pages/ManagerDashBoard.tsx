@@ -64,7 +64,7 @@ const ManagerDashboard: React.FC = () => {
   const { departments } = useDepartmentStore();
   const { idealist, ideaListLoading } = useIdeaStore();
   const { categories } = useCategoryStore();
-  const { exportIdeas } = useManagerReport();
+  const { exportIdeas, exportInProgress } = useManagerReport();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -236,6 +236,7 @@ const ManagerDashboard: React.FC = () => {
       {/* Tab Panels */}
       <TabPanel value={tabValue} index={0}>
         <IdeaListingFilter
+          downloadLoading={exportInProgress}
           departments={departments}
           categories={categories}
           onFilterChange={() => {
@@ -243,17 +244,7 @@ const ManagerDashboard: React.FC = () => {
           }}
           onDownload={exportIdeas}
         />
-        <IdeaListings
-          loading={ideaListLoading}
-          ideas={idealist}
-          categories={categories}
-          departments={departments}
-        />
-        {/* <IdeaListingsTable
-          ideas={sampleIdeas}
-          categories={mockCategories}
-          departments={mockDepartments}
-        /> */}
+        <IdeaListings loading={ideaListLoading} ideas={idealist} />
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>

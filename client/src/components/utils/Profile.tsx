@@ -28,21 +28,23 @@ const ProfileField = ({
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
+          flexDirection: isMobile ? "column" : "row",
+          justifyContent: isMobile ? "flex-start" : "space-between",
+          alignItems: isMobile ? "start" : "center",
           p: 2,
         }}
       >
         <Typography
-          variant="body2"
+          variant="body1"
           color="text.primary"
-          sx={{ fontSize: "0.875rem", flex: 1, minWidth: "120px" }}
+          fontWeight="bold"
+          sx={{ flex: 1, minWidth: "120px" }}
         >
           {label}
         </Typography>
         <Typography
           variant="body1"
-          color="text.primary"
+          color={theme.palette.grey[600]}
           sx={{ flex: 2, textAlign: "right", paddingRight: 2 }}
         >
           {value}
@@ -66,6 +68,7 @@ export default function UserProfile() {
 
   let notAdmin = user?.role != "ADMIN";
   let notManager = user?.role != "QA_MANAGER";
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   return (
     <ThemeProvider theme={theme}>
@@ -101,19 +104,40 @@ export default function UserProfile() {
           </Box>
 
           <Box>
-            <ProfileField label="Name" value={user.fullname} />
-            <ProfileField label="Email" value={user.email} />
+            <ProfileField
+              label="Name"
+              value={user.fullname}
+              isMobile={isMobile}
+            />
+            <ProfileField
+              label="Email"
+              value={user.email}
+              isMobile={isMobile}
+            />
             {user.departmentId !== null && notAdmin && notManager && (
-              <ProfileField label="Department" value={`${user.departmentId}`} />
+              <ProfileField
+                label="Department"
+                value={`${user.department?.name}`}
+                isMobile={isMobile}
+              />
             )}{" "}
-            <ProfileField label="Phone No" value={user.phone} />
+            <ProfileField
+              label="Phone No"
+              value={user.phone}
+              isMobile={isMobile}
+            />
             {user.role === "STAFF" && (
               <ProfileField
+                isMobile={isMobile}
                 label="Total Submitted Ideas"
                 value={`${userIdeaCount}`}
               />
             )}
-            <ProfileField label="Last Login" value="sample date" />
+            <ProfileField
+              label="Last Login"
+              value="sample date"
+              isMobile={isMobile}
+            />
           </Box>
 
           <Box display="flex" justifyContent="center" mt={2}>

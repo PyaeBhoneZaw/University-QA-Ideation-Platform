@@ -63,7 +63,7 @@ export const getRoutes = (
   {
     path: "/team",
     element: <StaffListPage />,
-    requiredRole: "ADMIN",
+    allowedRoles: ["ADMIN", "QA_MANAGER"],
   },
   {
     path: "/departments",

@@ -5,6 +5,9 @@ import { useIdeas } from "../../ideas/useIdeas";
 import { useIdeaStore } from "../../../stores/useIdeaStore";
 import { API_BASE_URL } from "../../../utils/apiConfig";
 import { showErrorMessage } from "../../../utils/toastUtils";
+import { useCategory } from "../../categories/useCategory";
+import useAdmin from "../../useAdmin";
+import { useDepartment } from "../../departments/useDepartment";
 
 export const useManagerReport = () => {
   interface SortFilter {
@@ -13,6 +16,8 @@ export const useManagerReport = () => {
   }
 
   const { debouncedFetchIdeas } = useIdeas();
+  const { fetchCategories } = useCategory();
+  const { fetchDepartments } = useDepartment();
   const { idealist, ideaListLoading } = useIdeaStore();
   const [filters, setFilters] = React.useState<SortFilter>(null);
   const [exportInProgress, setExportInProgress] = React.useState(false);
@@ -23,6 +28,8 @@ export const useManagerReport = () => {
 
   React.useEffect(() => {
     debouncedFetchIdeas();
+    fetchCategories();
+    fetchDepartments();
   }, []);
 
   const exportIdeas = async () => {
@@ -40,5 +47,5 @@ export const useManagerReport = () => {
     }
   };
 
-  return { exportIdeas };
+  return { exportIdeas, exportInProgress };
 };
