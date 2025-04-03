@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+"use client"
+
+import type React from "react"
+import { useState } from "react"
 import {
   Dialog,
   DialogTitle,
@@ -8,60 +11,50 @@ import {
   TextField,
   Box,
   useMediaQuery,
-  useTheme
-} from '@mui/material';
+  useTheme,
+} from "@mui/material"
+import { useReport } from "../hooks/ideas/useReport"
 
 interface ReportDialogProps {
-  open: boolean;
-  onClose: () => void;
-  ideaId: number;
+  open: boolean
+  onClose: () => void
+  ideaId: number
 }
 
 const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) => {
-  const [reason, setReason] = useState('');
-  const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reason, setReason] = useState("")
+  const theme = useTheme()
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"))
+  const { isReporting, reportIdea } = useReport()
 
-  const handleSubmit = () => {
-    setIsSubmitting(true);
+  const handleSubmit = async () => {
+    if (!reason.trim()) return
 
-    // Print the ideaId and reason as requested
-    console.log('Reported idea:', ideaId, 'Reason:', reason);
+    console.log("Reporting idea with reason:", reason, "ideaId:", ideaId)
 
-    // Simulate API call with timeout
-    setTimeout(() => {
-      // Reset form and close dialog
-      setReason('');
-      setIsSubmitting(false);
-      onClose();
-    }, 500);
-  };
+    const success = await reportIdea(ideaId, reason)
+
+    if (success) {
+      setReason("")
+      onClose()
+    }
+  }
 
   const handleCancel = () => {
-    setReason('');
-    onClose();
-  };
+    setReason("")
+    onClose()
+  }
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleCancel}
-      fullWidth
-      maxWidth="sm"
-      fullScreen={fullScreen}
-    >
-      <DialogTitle
-        bgcolor={theme.palette?.secondary.main}
-        color={theme.palette?.text.secondary}
-      >
+    <Dialog open={open} onClose={handleCancel} fullWidth maxWidth="sm" fullScreen={fullScreen}>
+      <DialogTitle bgcolor={theme.palette?.secondary.main} color={theme.palette?.text.secondary}>
         Report Idea
       </DialogTitle>
       <DialogContent dividers>
         <Box
           sx={{
             backgroundColor: "#fff",
-            p: 1,
+            p: 3,
             borderRadius: 1,
           }}
         >
@@ -85,7 +78,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
         <Button
           autoFocus
           onClick={handleSubmit}
-          disabled={!reason.trim() || isSubmitting}
+          disabled={!reason.trim() || isReporting}
           sx={{
             background: theme.palette?.secondary.main,
             color: theme.palette?.text.secondary,
@@ -94,7 +87,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
             },
           }}
         >
-          {isSubmitting ? "Submitting..." : "Submit"}
+          {isReporting ? "Submitting..." : "Submit"}
         </Button>
         <Button
           onClick={handleCancel}
@@ -108,8 +101,8 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
         </Button>
       </DialogActions>
     </Dialog>
-  );
-};
+  )
+}
 
-export default ReportDialog;
+export default ReportDialog
 
