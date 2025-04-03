@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useState } from "react";
 import {
   CardContent,
@@ -30,6 +32,8 @@ import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
 import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { useAuthStore } from "../../stores/useAuthStore";
+import ReportDialog from "../ReportDialog"
+
 
 interface IdeaCardProps {
   idea: DisplayIdea;
@@ -46,6 +50,8 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const { setIdea } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+  const [reportDialogOpen, setReportDialogOpen] = useState(false)
+
 
   //ReadOnly
   const { user } = useAuthStore();
@@ -123,7 +129,14 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             }}
           >
             {currentUserId !== currentIdea?.authorId && (
-              <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setReportDialogOpen(true)
+                  setAnchorEl(null)
+                }}
+              >
+                Report
+              </MenuItem>
             )}
             {currentUserId === currentIdea?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
@@ -206,20 +219,20 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               .join(" ")}
             {currentIdea?.description.split(" ").length >
               (isMobile ? 10 : 25) && (
-              <span
-                style={{
-                  fontStyle: "italic",
-                  color: theme.palette.info.main,
-                  cursor: "pointer",
-                }}
-                onClick={() => {
-                  navigate(`/ideas/${idea?.id}`);
-                }}
-              >
-                {" "}
-                ... Read More
-              </span>
-            )}
+                <span
+                  style={{
+                    fontStyle: "italic",
+                    color: theme.palette.info.main,
+                    cursor: "pointer",
+                  }}
+                  onClick={() => {
+                    navigate(`/ideas/${idea?.id}`);
+                  }}
+                >
+                  {" "}
+                  ... Read More
+                </span>
+              )}
           </Typography>
 
           <Divider orientation="horizontal" flexItem />
@@ -243,7 +256,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 }
               >
                 {currentIdea?.userVote !== null &&
-                currentIdea?.userVote?.type === "UP" ? (
+                  currentIdea?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -276,7 +289,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 }
               >
                 {currentIdea?.userVote !== null &&
-                currentIdea?.userVote?.type === "DOWN" ? (
+                  currentIdea?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -320,11 +333,8 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
         </CardContent>
       </IdeaCustomCard>
 
-      <IdeaSubmissionDialog
-        editIdea={idea}
-        showDialog={showDialog}
-        setShowDialog={setShowDialog}
-      />
+      <IdeaSubmissionDialog editIdea={idea} showDialog={showDialog} setShowDialog={setShowDialog} />
+      <ReportDialog open={reportDialogOpen} onClose={() => setReportDialogOpen(false)} ideaId={currentIdea?.id} />
     </React.Fragment>
   );
 };
