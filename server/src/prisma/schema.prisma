@@ -42,6 +42,10 @@ model User {
   ideas                     Idea[]
   comments                  Comment[]
   votes                     Vote[]
+  UserAgent                 UserAgent[]
+  isBlocked                 Boolean              @default(false) @map("is_blocked")
+  isDisabled                Boolean              @default(false) @map("is_disabled")
+  ReportedIdeas             ReportedIdeas[]
 
   @@map("users")
 }
@@ -70,19 +74,20 @@ model Category {
 }
 
 model Idea {
-  id           Int            @id @default(autoincrement())
-  title        String
-  description  String?
-  author       User           @relation(fields: [authorId], references: [id])
-  authorId     Int            @map("Author_Id")
-  isAnonymous  Boolean        @default(false) @map("Is_Anonymous")
-  attachedFile String?        @map("attached_file")
-  createdTime  DateTime       @default(now()) @map("Created_Time")
-  updatedTime  DateTime       @updatedAt @map("Updated_Time")
-  views        Int            @default(0) // New field for counting views
-  categories   IdeaCategory[]
-  comments     Comment[]
-  votes        Vote[]
+  id            Int             @id @default(autoincrement())
+  title         String
+  description   String?
+  author        User            @relation(fields: [authorId], references: [id])
+  authorId      Int             @map("Author_Id")
+  isAnonymous   Boolean         @default(false) @map("Is_Anonymous")
+  attachedFile  String?         @map("attached_file")
+  createdTime   DateTime        @default(now()) @map("Created_Time")
+  updatedTime   DateTime        @updatedAt @map("Updated_Time")
+  views         Int             @default(0) // New field for counting views
+  categories    IdeaCategory[]
+  comments      Comment[]
+  votes         Vote[]
+  ReportedIdeas ReportedIdeas[]
 
   @@map("ideas")
 }
@@ -135,4 +140,37 @@ model Vote {
 
   idea Idea @relation(fields: [ideaId], references: [id])
   user User @relation(fields: [userId], references: [id])
+}
+
+model UserAgent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  browser   String
+  os        String
+  device    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([browser])
+}
+
+enum ReportedIdeaStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ReportedIdeas {
+  id               Int      @id @default(autoincrement())
+  ideaId           Int      @map("idea_id")
+  reportedByUserId Int      @map("reported_by_user_id")
+  reportedByUser   User     @relation(fields: [reportedByUserId], references: [id])
+  reason           String   @default("")
+  createdAt        DateTime @default(now()) @map("created_at")
+  status           String   @default("pending")
+  idea             Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@unique([ideaId, reportedByUserId])
+  @@map("reported_ideas")
 }
