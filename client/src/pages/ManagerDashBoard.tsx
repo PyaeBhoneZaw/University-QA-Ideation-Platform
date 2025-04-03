@@ -27,6 +27,12 @@ import DashboardCard from "../components/utils/DashboardCard";
 import { useAuthStore } from "../stores/useAuthStore";
 import TabPanel from "../components/utils/TabPanel";
 import { DashboardPaperCard } from "../styles/customStyles";
+import IdeaListings from "./manager/IdeaListings";
+import IdeaListingFilter from "./manager/IdeaListingFilter";
+import { useDepartmentStore } from "../stores/useDepartmentsStore";
+import { useIdeaStore } from "../stores/useIdeaStore";
+import { useCategoryStore } from "../stores/useCategoriesStore";
+import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
 
 // Mock data - would be fetched from API in real implementation
 const dashboardData = {
@@ -54,6 +60,12 @@ const ManagerDashboard: React.FC = () => {
   const { user } = useAuthStore();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const { departments } = useDepartmentStore();
+  const { idealist, ideaListLoading } = useIdeaStore();
+  const { categories } = useCategoryStore();
+  const { exportIdeas } = useManagerReport();
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
@@ -223,6 +235,20 @@ const ManagerDashboard: React.FC = () => {
 
       {/* Tab Panels */}
       <TabPanel value={tabValue} index={0}>
+        <IdeaListingFilter
+          departments={departments}
+          categories={categories}
+          onFilterChange={() => {
+            console.log("Filter changes");
+          }}
+          onDownload={exportIdeas}
+        />
+        <IdeaListings
+          loading={ideaListLoading}
+          ideas={idealist}
+          categories={categories}
+          departments={departments}
+        />
         {/* <IdeaListingsTable
           ideas={sampleIdeas}
           categories={mockCategories}
