@@ -56,6 +56,9 @@ export async function findSessionByToken(token: string) {
         omit: {
           password: true,
         },
+        include: {
+          department: true,
+        },
       },
     },
   });

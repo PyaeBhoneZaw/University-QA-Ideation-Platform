@@ -13,6 +13,16 @@ export const reportIdea = async (data: ReportIdeaSchema, userId: number) => {
     throw new AppError('Idea not found', 404);
   }
 
+  const reportedIdea = await prisma.reportedIdeas.findFirst({
+    where: {
+      ideaId,
+      reportedByUserId: userId,
+    },
+  });
+  if (reportedIdea) {
+    throw new AppError('You have already reported this idea', 400);
+  }
+
   return await prisma.reportedIdeas.create({
     data: {
       ideaId,

@@ -1,6 +1,6 @@
 import { CreateUserSchema, GetUsersSchema } from '../schemas/user.schemas';
 import { UserWithSameEmailError } from '../errors/user.errors';
-import { ROLES } from '../constants/role.constants';
+import { Role, ROLES } from '../constants/role.constants';
 import { AppError } from '../utils/errors.utils';
 import { hashPassword } from '../utils/auth.utils';
 import prisma from '../prisma';
@@ -15,7 +15,32 @@ const userValidator = Prisma.validator<Prisma.UserDefaultArgs>()({
   },
 });
 
-export const getUsers = async (query: GetUsersSchema) => {
+export const getUsers = async (
+  query: GetUsersSchema,
+  user: { departmentId: number; role: Role },
+) => {
+  const where: Prisma.UserWhereInput = {};
+  if (user.role === 'ADMIN') {
+    where.role = {
+      not: {
+        equals: ROLES.ADMIN,
+      },
+    };
+  }
+
+  if (user.role === 'QA_COOR') {
+    where.role = {
+      equals: ROLES.STAFF,
+    };
+    where.departmentId = user.departmentId;
+  }
+
+  if (user.role === 'QA_MANAGER') {
+    where.role = {
+      equals: ROLES.STAFF,
+    };
+  }
+
   const [users, totalCount] = await Promise.all([
     prisma.user.findMany({
       take: query.limit,

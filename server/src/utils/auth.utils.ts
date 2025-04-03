@@ -29,6 +29,7 @@ export const rules: Record<Role, Permission[]> = {
     'idea:download',
     'manager-reports:*',
     'reportedIdea:*',
+    'department:read',
   ],
   ADMIN: [
     'idea:read',

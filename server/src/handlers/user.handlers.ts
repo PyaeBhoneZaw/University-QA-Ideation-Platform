@@ -9,7 +9,7 @@ import {
 import { handler } from '../utils/handler.utils';
 
 export const getUserHandler = handler(async (req, res) => {
-  const result = await getUsers(req.query as GetUsersSchema);
+  const result = await getUsers(req.query as GetUsersSchema, req.user);
   res.json({
     success: true,
     result,
