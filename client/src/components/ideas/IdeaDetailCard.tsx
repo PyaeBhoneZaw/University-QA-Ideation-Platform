@@ -26,6 +26,7 @@ import {
   IdeaCustomCard,
   VoteIconBox,
   CategoryChip,
+  DashboardPaperCard,
 } from "../../styles/customStyles";
 import { DisplayIdea } from "../../types/idea";
 import timeAgo, { formatFileName } from "../../utils/helperFunctions";
@@ -119,7 +120,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
 
   return (
     <React.Fragment>
-      <IdeaCustomCard>
+      <DashboardPaperCard sx={{ pt: 3, px: 4, mb: 1 }}>
         {/* Header: User info and more icon */}
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
@@ -477,7 +478,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             </MenuItem>
           </Menu>
         </Box>
-      </IdeaCustomCard>
+      </DashboardPaperCard>
 
       <IdeaSubmissionDialog
         editIdea={idea}

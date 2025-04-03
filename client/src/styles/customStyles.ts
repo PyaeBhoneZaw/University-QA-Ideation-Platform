@@ -1,16 +1,20 @@
 import {
+  alpha,
   Box,
   Button,
   Card,
   CardActionArea,
   cardActionAreaClasses,
   Chip,
+  Collapse,
   Dialog,
   IconButton,
+  LinearProgress,
   List,
   ListItemButton,
   OutlinedInput,
   Paper,
+  TableCell,
   TextField,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -181,7 +185,11 @@ export const VoteIconBox = styled(Button)(({ theme }) => ({
 
 export const CategoryChip = styled(Box)(({ theme }) => ({
   display: "inline-flex",
-  backgroundColor: theme.palette.info.main,
+  backgroundColor: alpha(theme.palette.info.main, 0.13),
+  //border: `1px solid ${alpha(theme.palette.info.main, 0.3)}`,
+  color: theme.palette.info.main,
+  fontSize: 14,
+  fontWeight: 500,
   padding: "2px 8px",
   borderRadius: "20px",
   marginRight: theme.spacing(1),
@@ -282,3 +290,59 @@ export const DashboardPaperCard = styled(Card)({
   width: "100%",
   paddingLeft: 2,
 });
+
+export const CustomTableCell = styled(TableCell)({
+  background: "#f5f5f5",
+  borderRight: "1px solid #ddd",
+  textAlign: "center",
+  fontSize: 16,
+  padding: "1rem",
+});
+
+export const BodyTableCell = styled(TableCell)({
+  borderRight: "1px solid #ddd",
+});
+
+// export const EngagementIndicator = styled(LinearProgress, {
+//   shouldForwardProp: (prop) => prop !== "value",
+// })<{ value: number }>(({ theme, value }) => {
+//   let color: any;
+//   if (value < 30) color = theme.palette.error.main;
+//   else if (value < 60) color = theme.palette.warning.main;
+//   else color = theme.palette.success.main;
+
+//   return {
+//     height: 8,
+//     borderRadius: 4,
+//     backgroundColor: alpha(color, 0.2),
+//     "& .MuiLinearProgress-bar": {
+//       backgroundColor: color,
+//     },
+//   };
+// });
+
+export const FilterPanel = styled(Collapse)(({ theme }) => ({
+  padding: theme.spacing(2),
+  marginBottom: theme.spacing(2),
+  backgroundColor: alpha(theme.palette.background.paper, 0.7),
+  borderRadius: theme.shape.borderRadius,
+  border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+}));
+
+export const EngagementChip = styled(Chip)(({ theme }) => ({
+  fontWeight: "bold",
+  height: 24,
+  fontSize: "0.75rem",
+  "&.high": {
+    backgroundColor: alpha(theme.palette.success.main, 0.2),
+    color: theme.palette.success.dark,
+  },
+  "&.medium": {
+    backgroundColor: alpha(theme.palette.warning.main, 0.2),
+    color: theme.palette.warning.dark,
+  },
+  "&.low": {
+    backgroundColor: alpha(theme.palette.error.main, 0.2),
+    color: theme.palette.error.dark,
+  },
+}));

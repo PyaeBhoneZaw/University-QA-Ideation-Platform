@@ -106,6 +106,6 @@ export const getRoutes = (
   {
     path: "/me",
     element: <Profile />,
-    allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER", "STAFF"],
+    //allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER", "STAFF"],
   },
 ];

@@ -54,6 +54,10 @@ export default function UserProfile() {
   const goBack = () => {
     window.history.back();
   };
+
+  let notAdmin = user?.role != "ADMIN";
+  let notManager = user?.role != "QA_MANAGER";
+
   return (
     <ThemeProvider theme={theme}>
       <Container maxWidth="md" sx={{ py: 4 }}>
@@ -90,7 +94,7 @@ export default function UserProfile() {
           <Box>
             <ProfileField label="Name" value={user.fullname} />
             <ProfileField label="Email" value={user.email} />
-            {user.departmentId !== null && (
+            {user.departmentId !== null && notAdmin && notManager && (
               <ProfileField label="Department" value={`${user.departmentId}`} />
             )}{" "}
             <ProfileField label="Phone No" value={user.phone} />
