@@ -3,20 +3,18 @@ import { createTheme, ThemeOptions } from "@mui/material/styles";
 const theme: ThemeOptions = createTheme({
   palette: {
     primary: {
-      main: "#FFD59A",
-      light: "#FFF2D7",
+      main: "#ffd49c",
     },
     secondary: {
       main: "#49454F",
-      light: "#C4C4C4",
     },
     background: {
-      default: "#FFF",
-      paper: "#FFFFFF",
+      default: "#fff",
+      paper: "#fff",
     },
     text: {
-      primary: "#49454F",
-      secondary: "#FFF",
+      primary: "#444",
+      secondary: "#eee",
     },
     error: {
       main: "#D9534F",

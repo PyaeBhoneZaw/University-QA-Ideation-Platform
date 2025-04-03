@@ -9,7 +9,8 @@ import { useUserStore } from "../stores/useUserStore";
 
 const useAdmin = () => {
   const [members, setMembers] = React.useState<Members[]>([]);
-  const { users, user, setUser, setUsers, setStaffLoading, clearUser } = useUserStore();
+  const { users, user, setUser, setUsers, setStaffLoading, clearUser } =
+    useUserStore();
   const [loading, setLoading] = React.useState<boolean>(false);
   const [phoneNumError, setPhoneNumError] = React.useState(false);
   // Retrieve all team members
@@ -65,7 +66,11 @@ const useAdmin = () => {
   };
 
   // Update staff
-  const updateStaff = async (staffId: string, updatedData: Partial<User>, onSuccess?: () => void) => {
+  const updateStaff = async (
+    staffId: string,
+    updatedData: Partial<User>,
+    onSuccess?: () => void
+  ) => {
     setStaffLoading(true);
     try {
       const response = await axios.put(
@@ -78,7 +83,7 @@ const useAdmin = () => {
 
       if (response?.data.success) {
         // setUsers(
-        //   users.map((user) => 
+        //   users.map((user) =>
         //     user.id === staffId ? { ...user, ...updatedData } : user
         //   )
         // );
@@ -93,7 +98,7 @@ const useAdmin = () => {
       setStaffLoading(false);
       clearUser();
     }
-  }
+  };
 
   // Delete staff
   const deleteStaff = async (staffId: string, onSuccess?: () => void) => {
@@ -104,9 +109,7 @@ const useAdmin = () => {
       });
 
       if (response?.data.success) {
-        setUsers(
-          users.filter((user) => user.id !== staffId)
-        );
+        setUsers(users.filter((user) => user.id !== staffId));
         showSuccessMessage("Staff deleted successfully!");
         getAllMembers();
         if (onSuccess) onSuccess();
@@ -116,7 +119,7 @@ const useAdmin = () => {
     } finally {
       setStaffLoading(false);
     }
-  }
+  };
 
   const handleUserFieldOnChange = (e: any) => {
     const { name, value } = e.target;

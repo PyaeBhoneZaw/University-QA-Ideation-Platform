@@ -1,3 +1,5 @@
+import { AcademicTerm } from "../types/academic-term";
+
 // Helper function to calculate "time ago" of idea display
 const timeAgo = (date: string) => {
   const seconds = Math.floor(
@@ -85,4 +87,43 @@ export const formatElapsedTime = (isoTimestamp: string): string => {
       year: "numeric",
     });
   }
+};
+
+const getOrdinalSuffixSuper = (day) => {
+  if (day > 3 && day < 21) return "ᵗʰ";
+  switch (day % 10) {
+    case 1:
+      return "ˢᵗ";
+    case 2:
+      return "ⁿᵈ";
+    case 3:
+      return "ʳᵈ";
+    default:
+      return "ᵗʰ";
+  }
+};
+
+const formatDateWithOrdinalSuper = (dateString) => {
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const month = date.toLocaleString("en-US", { month: "short" });
+  const year = date.getFullYear();
+
+  return `${day}${getOrdinalSuffixSuper(day)} ${month} ${year}`;
+};
+
+export const formatDateRangeSuper = (data) => {
+  const startDate = formatDateWithOrdinalSuper(data.startDate);
+  const finalDate = formatDateWithOrdinalSuper(data.finalDate);
+
+  return `${startDate} - ${finalDate}`;
+};
+
+export const generateChartColor = () => {
+  const hue = Math.floor(Math.random() * 360);
+  const saturation = 80 + Math.floor(Math.random() * 20);
+  const lightness = 50 + Math.floor(Math.random() * 10);
+
+  // Generate HSL color string for boldness
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 };

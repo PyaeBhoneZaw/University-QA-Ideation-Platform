@@ -3,26 +3,25 @@ import {
   AppBar,
   Box,
   CssBaseline,
-  Drawer,
   IconButton,
   Toolbar,
   Typography,
   Avatar,
   ListItemIcon,
   ListItemText,
-  ListItem,
   MenuList,
   MenuItem,
   Divider,
   Menu,
   useTheme,
+  Container,
+  Button,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import PersonIcon from "@mui/icons-material/Person";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import LogoutIcon from "@mui/icons-material/Logout";
-import { NavItemBtn, NavList } from "../../styles/customStyles";
 
 import {
   adminNavItems,
@@ -34,8 +33,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { getUserRole } from "../../utils/userRoles";
 import useAuth from "../../hooks/useAuth";
+import useAdmin from "../../hooks/useAdmin";
+import { useDepartment } from "../../hooks/departments/useDepartment";
+import { useDepartmentStore } from "../../stores/useDepartmentsStore";
+import { useUserStore } from "../../stores/useUserStore";
 
-const drawerWidth = 220;
+//const drawerWidth = 220;
 
 type DashboardLayoutProps = {
   children: React.ReactNode;
@@ -44,6 +47,9 @@ type DashboardLayoutProps = {
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(
+    null
+  );
   const showProfileMenu = Boolean(anchorEl);
   const { user } = useAuthStore();
   const { logout } = useAuth();
@@ -60,15 +66,19 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   };
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
+  // const handleDrawerToggle = () => {
+  //   setMobileOpen(!mobileOpen);
+  // };
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleCloseNavMenu = () => {
+    setAnchorElNav(null);
   };
 
   const navigate = useNavigate();
@@ -88,79 +98,103 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   };
 
-  const drawer = (
-    <Box sx={{ width: drawerWidth, p: 2, marginTop: "4rem" }}>
-      <NavList>
-        {getNavItems().map((navItem) => {
-          return (
-            <ListItem disablePadding key={`${navItem.text}-${navItem.link}`}>
-              <NavItemBtn
-                onClick={() => {
-                  navigate(navItem.link);
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: "auto", mb: 1 }}>
-                  {" "}
-                  <navItem.icon color="primary" />
-                </ListItemIcon>
-                <ListItemText primary={navItem.text} />
-              </NavItemBtn>
-            </ListItem>
-          );
-        })}
-      </NavList>
-    </Box>
-  );
+  // const drawer = (
+  //   <Box sx={{ width: drawerWidth, p: 2, marginTop: "4rem" }}>
+  //     <NavList>
+  //       {getNavItems().map((navItem) => {
+  //         return (
+  //           <ListItem disablePadding key={`${navItem.text}-${navItem.link}`}>
+  //             <NavItemBtn
+  //               onClick={() => {
+  //                 navigate(navItem.link);
+  //               }}
+  //             >
+  //               <ListItemIcon sx={{ minWidth: "auto", mb: 1 }}>
+  //                 {" "}
+  //                 <navItem.icon color="primary" />
+  //               </ListItemIcon>
+  //               <ListItemText primary={navItem.text} />
+  //             </NavItemBtn>
+  //           </ListItem>
+  //         );
+  //       })}
+  //     </NavList>
+  //   </Box>
+  // );
 
+  React.useEffect(() => {}, []);
   return (
-    <Box sx={{ display: "flex" }}>
-      <CssBaseline />
+    <React.Fragment>
+      <Box sx={{ display: "flex" }}>
+        <CssBaseline />
 
-      <AppBar
-        position="fixed"
-        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
-        color="secondary"
-      >
-        <Toolbar>
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            edge="start"
-            onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { md: "none" } }}
-          >
-            <MenuIcon />
-          </IconButton>
-
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            LOGO
-          </Typography>
-          <Box display="flex" gap={2} alignItems="center">
-            <Avatar alt="User" src="/static/images/avatar/2.jpg" />
-            <Box display="flex" flexDirection="column" gap={0}>
-              <Typography variant="body2" color="text.main">
-                {user?.role !== "ADMIN"
-                  ? user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)
-                  : user?.fullname}
-              </Typography>
-              <Typography variant="body2" color="primary.dark">
-                {getUserRole(user?.role ?? "")}
-              </Typography>
-            </Box>
+        <AppBar
+          position="fixed"
+          sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+          color="secondary"
+        >
+          <Toolbar>
             <IconButton
-              id="profile-menu-button"
-              aria-controls={showProfileMenu ? "profile-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={showProfileMenu ? "true" : undefined}
-              onClick={handleClick}
+              color="inherit"
+              aria-label="open drawer"
+              edge="start"
+              //onClick={handleDrawerToggle}
+              sx={{ mr: 2, display: { md: "none" } }}
             >
-              <ArrowDropDownIcon color="primary" />
+              <MenuIcon />
             </IconButton>
-          </Box>
-        </Toolbar>
-      </AppBar>
 
-      <Box component="nav">
+            <Typography
+              component="a"
+              href="/"
+              variant="h6"
+              sx={{ flexGrow: 1, color: "#fff", textDecoration: "none" }}
+            >
+              LOGO
+            </Typography>
+            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
+              {getNavItems()?.map((navItem) => (
+                <Button
+                  key={navItem.text}
+                  onClick={() => navigate(navItem.link)}
+                  sx={{ my: 2, color: "white", display: "block" }}
+                >
+                  {navItem.text}
+                </Button>
+              ))}
+            </Box>
+            <Box display="flex" gap={2} alignItems="center">
+              <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+              <Box display="flex" flexDirection="column" gap={0}>
+                <Typography variant="body2" color="text.main">
+                  {user?.role !== "ADMIN"
+                    ? user?.fullname.substring(
+                        0,
+                        user?.fullname.indexOf(" ") + 1
+                      )
+                    : user?.fullname}
+                </Typography>
+                <Typography variant="body2" color="primary.dark">
+                  {getUserRole(user?.role ?? "")}
+                </Typography>
+              </Box>
+              <IconButton
+                id="profile-menu-button"
+                aria-controls={showProfileMenu ? "profile-menu" : undefined}
+                aria-haspopup="true"
+                aria-expanded={showProfileMenu ? "true" : undefined}
+                onClick={handleClick}
+              >
+                <ArrowDropDownIcon color="primary" />
+              </IconButton>
+            </Box>
+          </Toolbar>
+        </AppBar>
+        <Box mt={8} py={4} width="100%">
+          <Container>{children}</Container>
+        </Box>
+
+        {/* <Box component="nav">
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -193,9 +227,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         >
           {drawer}
         </Drawer>
-      </Box>
+      </Box> */}
 
-      <Box
+        {/* <Box
         component="main"
         sx={{
           flexGrow: 1,
@@ -212,10 +246,10 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             }),
         }}
       >
-        {children}
+        
+      </Box> */}
+        {/* Profile Menu */}
       </Box>
-      {/* Profile Menu */}
-
       <Menu
         open={showProfileMenu}
         onClose={handleClose}
@@ -258,7 +292,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           </MenuItem>
         </MenuList>
       </Menu>
-    </Box>
+    </React.Fragment>
   );
 };
 

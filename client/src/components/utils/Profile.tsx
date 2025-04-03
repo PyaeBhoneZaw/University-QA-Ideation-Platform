@@ -7,90 +7,122 @@ import {
   ThemeProvider,
   useMediaQuery,
   Divider,
-} from "@mui/material"
+  Button,
+} from "@mui/material";
 import theme from "../../theme/theme";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useIdeaStore } from "../../stores/useIdeaStore";
+import { DashboardPaperCard } from "../../styles/customStyles";
 
-const ProfileField = ({ label, value, isMobile }: { label: string; value: string; isMobile: boolean }) => {
+const ProfileField = ({
+  label,
+  value,
+  isMobile,
+}: {
+  label: string;
+  value: string;
+  isMobile: boolean;
+}) => {
   return (
-    <Box>
-      <Box 
-        sx={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'center', 
-          p: 2, 
-          flexDirection: isMobile ? 'row' : 'row',
+    <>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          p: 2,
         }}
       >
-        <Typography 
-          variant="body2" 
-          color="text.primary" 
-          fontWeight={500} 
-          sx={{ fontSize: "0.875rem", flex: isMobile ? 1 : '1 1 50%', minWidth: '50px' }}
+        <Typography
+          variant="body2"
+          color="text.primary"
+          sx={{ fontSize: "0.875rem", flex: 1, minWidth: "120px" }}
         >
           {label}
         </Typography>
-        <Typography 
-          variant="body1" 
-          color="text.primary" 
-          sx={{ 
-            flex: isMobile ? 2 : '1 1 50%', 
-            textAlign: isMobile ? 'right' : 'left', 
-            paddingRight: 2 
-          }}
+        <Typography
+          variant="body1"
+          color="text.primary"
+          sx={{ flex: 2, textAlign: "right", paddingRight: 2 }}
         >
           {value}
         </Typography>
       </Box>
       <Divider sx={{ borderColor: "#eee" }} />
-    </Box>
-  )
-}
-
+    </>
+  );
+};
 
 export default function UserProfile() {
-  const user = useAuthStore(state => state.user)
-  const { idealist } = useIdeaStore()
-  const userIdeaCount = idealist.filter(idea => idea.authorId === user.id).length;
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const user = useAuthStore((state) => state.user);
+  const { idealist } = useIdeaStore();
+  const userIdeaCount = idealist.filter(
+    (idea) => idea.authorId === user.id
+  ).length;
+
+  const goBack = () => {
+    window.history.back();
+  };
+
+  let notAdmin = user?.role != "ADMIN";
+  let notManager = user?.role != "QA_MANAGER";
 
   return (
     <ThemeProvider theme={theme}>
       <Container maxWidth="md" sx={{ py: 4 }}>
-        <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
-          <Avatar sx={{ width: 88, height: 88, bgcolor: "#4a4a5a", mr: 2.5, }} />
-          <Box>
-            <Typography variant="h5" component="h1" fontWeight="500" sx={{ color: "#333333", mb: 1 }}>
-              {user.fullname}
-            </Typography>
-            <Typography fontWeight="300" sx={{ color: "#333333" }}>
-              {user.role}
-            </Typography>
+        <DashboardPaperCard sx={{ p: 5 }}>
+          <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
+            <Avatar
+              sx={{
+                width: 60,
+                height: 60,
+                bgcolor: "#4a4a5a",
+                mr: 2.5,
+              }}
+            />
+            <Box>
+              <Typography
+                variant="h6"
+                component="h1"
+                fontWeight="500"
+                color="secondary"
+              >
+                {user.fullname}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="primary.dark"
+                component="h1"
+                fontWeight="500"
+              >
+                {user.role}
+              </Typography>
+            </Box>
           </Box>
-        </Box>
 
-        <Paper
-          elevation={0}
-          sx={{
-            border: "1px solid #ddd",
-            borderRadius: 2,
-          }}
-        >
-          <ProfileField label="Name" value={user.fullname} isMobile={isMobile} />
-          <ProfileField label="Role" value={user.role} isMobile={isMobile} />
-          {user.departmentId !== null && (
-            <ProfileField label="Department" value={`${user.departmentId}`} isMobile={isMobile} />
-          )}
-          <ProfileField label="Email" value={user.email} isMobile={isMobile} />
-          <ProfileField label="Phone No" value={user.phone} isMobile={isMobile} />
-          {user.role === "STAFF" && (
-            <ProfileField label="Total Number of Submitted Ideas" value={`${userIdeaCount}`} isMobile={isMobile} />
-          )}
-          <ProfileField label="Last login" value={new Date(Date.now()).toDateString()} isMobile={isMobile} />
-        </Paper>
+          <Box>
+            <ProfileField label="Name" value={user.fullname} />
+            <ProfileField label="Email" value={user.email} />
+            {user.departmentId !== null && notAdmin && notManager && (
+              <ProfileField label="Department" value={`${user.departmentId}`} />
+            )}{" "}
+            <ProfileField label="Phone No" value={user.phone} />
+            {user.role === "STAFF" && (
+              <ProfileField
+                label="Total Submitted Ideas"
+                value={`${userIdeaCount}`}
+              />
+            )}
+            <ProfileField label="Last Login" value="sample date" />
+          </Box>
+
+          <Box display="flex" justifyContent="center" mt={2}>
+            <Button color="secondary" variant="contained" onClick={goBack}>
+              BACK
+            </Button>
+          </Box>
+        </DashboardPaperCard>
       </Container>
     </ThemeProvider>
-  )
+  );
 }

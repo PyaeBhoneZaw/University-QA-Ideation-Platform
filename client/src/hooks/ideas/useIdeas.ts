@@ -28,12 +28,7 @@ export const useIdeas = () => {
       isAnonymous?: boolean;
       noComments?: boolean;
       categoryIds?: string;
-      orderStrategy?:
-        | "mostComments"
-        | "mostRecent"
-        | "popular"
-        | "mostViewed"
-        | "by-department";
+      orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
       departmentId?: number;
     }) => {
       if (isFetchingIdeas) {

@@ -1,11 +1,12 @@
 import axios from "axios";
-import { useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { API_BASE_URL } from "../../utils/apiConfig";
-import { AcademicTerm , AcademicTermUpdate} from "../../types/academic-term";
+import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
 
 const useAcademicYears = () => {
   const [terms, setTerms] = useState<AcademicTerm[]>([]);
   const [loading, setLoading] = useState(false);
+  const [activeTerm, setActiveTerm] = useState<AcademicTerm>(null);
 
   const refreshAcademicYears = useCallback(async () => {
     setLoading(true);
@@ -33,7 +34,12 @@ const useAcademicYears = () => {
     }
   }, []);
 
-  const createAcademicYear = async (data: Omit<AcademicTermUpdate, 'id'>) => {
+  React.useEffect(() => {
+    console.log("Terms data:", terms);
+    getActiveTerm();
+  }, [terms, refreshAcademicYears]);
+
+  const createAcademicYear = async (data: Omit<AcademicTermUpdate, "id">) => {
     try {
       setLoading(true);
       const response = await axios.post(
@@ -51,7 +57,10 @@ const useAcademicYears = () => {
     }
   };
 
-  const updateAcademicYear = async (id: number, data: Partial<AcademicTermUpdate>) => {
+  const updateAcademicYear = async (
+    id: number,
+    data: Partial<AcademicTermUpdate>
+  ) => {
     console.log("Updating academic year with data:", data);
     try {
       setLoading(true);
@@ -70,7 +79,14 @@ const useAcademicYears = () => {
     }
   };
 
+  const getActiveTerm = () => {
+    const activeTerm = terms.find((term) => term?.isActive);
+    console.log("Active Term:", activeTerm);
+    setActiveTerm(activeTerm);
+  };
+
   return {
+    activeTerm,
     terms,
     loading,
     refreshAcademicYears,

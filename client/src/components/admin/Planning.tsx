@@ -29,6 +29,11 @@ import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
 import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
+import {
+  BodyTableCell,
+  CustomTableCell,
+  DashboardPaperCard,
+} from "../../styles/customStyles";
 
 interface ValidationErrors {
   academicYear?: string;
@@ -247,10 +252,14 @@ const Planning: React.FC = () => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box
-        sx={{ maxWidth: 1200, margin: isMobile ? "0 auto" : "0 4rem", p: 4 }}
+        sx={{
+          maxWidth: 1200,
+          margin: isMobile ? "0 auto" : "0 4rem",
+          p: isMobile ? 1 : 4,
+        }}
       >
         <Typography
-          variant="h5"
+          variant={isMobile ? "h6" : "h5"}
           component="h1"
           gutterBottom
           sx={{
@@ -265,7 +274,7 @@ const Planning: React.FC = () => {
         </Typography>
 
         {/* Active Academic Term Section */}
-        <Paper
+        <DashboardPaperCard
           elevation={3}
           sx={{
             mb: 4,
@@ -287,7 +296,7 @@ const Planning: React.FC = () => {
             }}
           >
             <Typography
-              variant="h5"
+              variant={isMobile ? "h6" : "h5"}
               fontWeight="bold"
               sx={{
                 display: "flex",
@@ -330,8 +339,9 @@ const Planning: React.FC = () => {
                 startIcon={<Add />}
                 onClick={handleCreate}
                 sx={{ mt: 2 }}
+                color="success"
               >
-                Create New Tern
+                Create New Term
               </Button>
             </Box>
           ) : (
@@ -534,113 +544,250 @@ const Planning: React.FC = () => {
               )}
             </Box>
           )}
-        </Paper>
+        </DashboardPaperCard>
 
         {/* History Section */}
-        <Paper
-          elevation={3}
-          sx={{
-            borderRadius: 2,
-            overflow: "hidden",
-            border: `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          <Box
+        <DashboardPaperCard sx={{ p: { xs: 2, sm: 4 } }}>
+          <Typography
+            variant={isMobile ? "h6" : "h5"}
+            fontWeight="bold"
             sx={{
-              bgcolor: theme.palette.grey[800],
-              color: "white",
-              py: 1.5,
-              px: 3,
               display: "flex",
               alignItems: "center",
+              fontFamily: theme.typography.fontFamily[1],
             }}
           >
-            <Typography
-              variant="h6"
-              sx={{ display: "flex", alignItems: "center" }}
-            >
-              Academic Term History
-            </Typography>
-          </Box>
+            <History sx={{ mr: 1, fontSize: { xs: "1.1rem", sm: "1.5rem" } }} />{" "}
+            Academic Term History
+          </Typography>
+
+          <Divider sx={{ mt: 1, mb: 3 }} />
 
           {historyYears.length === 0 ? (
-            <Box sx={{ p: 4, textAlign: "center" }}>
+            <Box sx={{ py: 2, textAlign: "center" }}>
               <Typography variant="body1" color="text.primary">
                 No historical academic terms found.
               </Typography>
             </Box>
           ) : (
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <Typography variant="subtitle2">Academic Term</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">Start Date</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">Closure Date</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        Final Closure Date
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {historyYears.map((year) => (
-                    <TableRow key={year.id} hover>
-                      <TableCell>
-                        <Typography variant="body2" fontWeight="medium">
-                          {year.academicYear}
+            <>
+              {/* Desktop view - Regular table */}
+              <Box sx={{ display: { xs: "none", md: "block" } }}>
+                <TableContainer>
+                  <Table stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <CustomTableCell>
+                          <Typography variant="subtitle2">
+                            Academic Term
+                          </Typography>
+                        </CustomTableCell>
+                        <CustomTableCell>
+                          <Typography variant="subtitle2">
+                            Start Date
+                          </Typography>
+                        </CustomTableCell>
+                        <CustomTableCell>
+                          <Typography variant="subtitle2">
+                            Closure Date
+                          </Typography>
+                        </CustomTableCell>
+                        <CustomTableCell>
+                          <Typography variant="subtitle2">
+                            Final Closure Date
+                          </Typography>
+                        </CustomTableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {historyYears.map((year) => (
+                        <TableRow key={year.id} hover>
+                          <BodyTableCell align="center">
+                            <Typography variant="body2" fontWeight="medium">
+                              {year.academicYear}
+                            </Typography>
+                          </BodyTableCell>
+                          <BodyTableCell align="center">
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CalendarMonth
+                                fontSize="small"
+                                sx={{
+                                  mr: 1,
+                                  color: theme.palette.secondary.main,
+                                }}
+                              />
+                              {formatDate(year.startDate)}
+                            </Typography>
+                          </BodyTableCell>
+                          <BodyTableCell align="center">
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CalendarMonth
+                                fontSize="small"
+                                sx={{
+                                  mr: 1,
+                                  color: theme.palette.secondary.main,
+                                }}
+                              />
+                              {formatDate(year.closureDate)}
+                            </Typography>
+                          </BodyTableCell>
+                          <BodyTableCell align="center">
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CalendarMonth
+                                fontSize="small"
+                                sx={{
+                                  mr: 1,
+                                  color: theme.palette.secondary.main,
+                                }}
+                              />
+                              {formatDate(year.finalDate)}
+                            </Typography>
+                          </BodyTableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Box>
+
+              {/* Mobile view - Card-based layout */}
+              <Box
+                sx={{
+                  display: { xs: "flex", md: "none" },
+                  flexDirection: "column",
+                  gap: 2,
+                }}
+              >
+                {historyYears.map((year) => (
+                  <Box
+                    key={year.id}
+                    sx={{
+                      m: 2,
+                      p: 2,
+                      border: `1px solid ${theme.palette.divider}`,
+                      borderRadius: 2,
+                    }}
+                  >
+                    <Typography
+                      variant="subtitle1"
+                      fontWeight="bold"
+                      gutterBottom
+                    >
+                      {year.academicYear}
+                    </Typography>
+
+                    <Grid container spacing={1} sx={{ mt: 1 }}>
+                      <Grid item xs={6}>
+                        <Typography
+                          variant="caption"
+                          color="primary.dark"
+                          fontWeight="medium"
+                        >
+                          Start Date
                         </Typography>
-                      </TableCell>
-                      <TableCell>
                         <Typography
                           variant="body2"
-                          sx={{ display: "flex", alignItems: "center" }}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            mt: 0.5,
+                          }}
                         >
                           <CalendarMonth
                             fontSize="small"
-                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                            sx={{
+                              mr: 0.5,
+                              fontSize: "0.9rem",
+                              color: theme.palette.secondary.main,
+                            }}
                           />
                           {formatDate(year.startDate)}
                         </Typography>
-                      </TableCell>
-                      <TableCell>
+                      </Grid>
+
+                      <Grid item xs={6}>
+                        <Typography
+                          variant="caption"
+                          color="primary.dark"
+                          fontWeight="medium"
+                        >
+                          Closure Date
+                        </Typography>
                         <Typography
                           variant="body2"
-                          sx={{ display: "flex", alignItems: "center" }}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            mt: 0.5,
+                          }}
                         >
                           <CalendarMonth
                             fontSize="small"
-                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                            sx={{
+                              mr: 0.5,
+                              fontSize: "0.9rem",
+                              color: theme.palette.secondary.main,
+                            }}
                           />
                           {formatDate(year.closureDate)}
                         </Typography>
-                      </TableCell>
-                      <TableCell>
+                      </Grid>
+
+                      <Grid item xs={12} sx={{ mt: 1 }}>
+                        <Typography
+                          variant="caption"
+                          color="primary.dark"
+                          fontWeight="medium"
+                        >
+                          Final Closure Date
+                        </Typography>
                         <Typography
                           variant="body2"
-                          sx={{ display: "flex", alignItems: "center" }}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            mt: 0.5,
+                          }}
                         >
                           <CalendarMonth
                             fontSize="small"
-                            sx={{ mr: 1, color: theme.palette.secondary.main }}
+                            sx={{
+                              mr: 0.5,
+                              fontSize: "0.9rem",
+                              color: theme.palette.secondary.main,
+                            }}
                           />
                           {formatDate(year.finalDate)}
                         </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                      </Grid>
+                    </Grid>
+                  </Box>
+                ))}
+              </Box>
+            </>
           )}
-        </Paper>
+        </DashboardPaperCard>
       </Box>
     </LocalizationProvider>
   );

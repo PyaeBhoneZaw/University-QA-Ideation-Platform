@@ -11,6 +11,7 @@ import {
   Menu,
   MenuItem,
   useMediaQuery,
+  Avatar,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
@@ -23,6 +24,7 @@ import {
   IdeaCustomCard,
   VoteIconBox,
   CategoryChip,
+  DashboardPaperCard,
 } from "../../styles/customStyles";
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
@@ -85,11 +87,19 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
   return (
     <React.Fragment>
-      <IdeaCustomCard>
+      <DashboardPaperCard sx={{ mb: 4, pt: 3, px: 2, borderRadius: 4 }}>
         {/* Header: User info and more icon */}
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
-            <AccountCircleIcon sx={{ width: 50, height: 50, mr: 1 }} />
+            <Avatar
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: theme.palette.grey[400],
+                color: "#fff",
+                mr: 2,
+              }}
+            />
             <Box>
               <Typography
                 variant="subtitle2"
@@ -169,7 +179,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                     <CategoryChip key={index}>
                       <Typography
                         variant="caption"
-                        color={theme.palette.text.secondary}
+                        //color={theme.palette.text.secondary}
                         sx={{ cursor: "pointer" }}
                       >
                         {item.category.name}
@@ -331,7 +341,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             </Box>
           </Box>
         </CardContent>
-      </IdeaCustomCard>
+      </DashboardPaperCard>
 
       <IdeaSubmissionDialog editIdea={idea} showDialog={showDialog} setShowDialog={setShowDialog} />
       <ReportDialog open={reportDialogOpen} onClose={() => setReportDialogOpen(false)} ideaId={currentIdea?.id} />
