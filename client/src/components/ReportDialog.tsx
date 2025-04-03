@@ -70,7 +70,6 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
             color="secondary"
             size="small"
             required
-            sx={{ mb: 2 }}
           />
         </Box>
       </DialogContent>
