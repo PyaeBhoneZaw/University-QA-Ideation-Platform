@@ -29,6 +29,7 @@ import TabPanel from "../components/utils/TabPanel";
 import { DashboardPaperCard } from "../styles/customStyles";
 import IdeaListings from "./manager/IdeaListings";
 import IdeaListingFilter from "./manager/IdeaListingFilter";
+import ReportedIdeaListings from "./manager/ReportedIdeaListings";
 import { useDepartmentStore } from "../stores/useDepartmentsStore";
 import { useIdeaStore } from "../stores/useIdeaStore";
 import { useCategoryStore } from "../stores/useCategoriesStore";
@@ -205,9 +206,8 @@ const ManagerDashboard: React.FC = () => {
           />
           <Tab
             icon={<ReportIcon />}
-            label={`Reported Ideas ${
-              reportedCount > 0 ? `(${reportedCount})` : ""
-            }`}
+            label={`Reported Ideas ${reportedCount > 0 ? `(${reportedCount})` : ""
+              }`}
             iconPosition="start"
             sx={{
               "& .MuiTab-iconWrapper": {
@@ -257,7 +257,7 @@ const ManagerDashboard: React.FC = () => {
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>
-        {/* <ReportedIdeasTable reportedIdeas={sampleReportedIdeas} /> */}
+        <ReportedIdeaListings/>
       </TabPanel>
 
       <TabPanel value={tabValue} index={2}>
