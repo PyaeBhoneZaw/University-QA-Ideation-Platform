@@ -7,6 +7,8 @@ import {
   getUserHandler,
   blockUserHandler,
   unblockUserHandler,
+  disableUserHandler,
+  enableUserHandler,
 } from '../handlers/user.handlers';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
@@ -14,55 +16,33 @@ import { createUserSchema, getUsersSchema } from '../schemas/user.schemas';
 import { authorize } from '../middlewares/authorize.middleware';
 const userRoutes = Router();
 
+userRoutes.use(authenticate);
+
 userRoutes.get(
   '/',
-  authenticate,
   authorize('staff:read'),
   validate('query', getUsersSchema),
   getUserHandler,
 );
 
-userRoutes.get(
-  '/:id',
-  authenticate,
-  authorize('staff:read'),
-  getUserByIdHandler,
-);
+userRoutes.get('/:id', authorize('staff:read'), getUserByIdHandler);
 
 userRoutes.post(
   '/',
-  authenticate,
   authorize('staff:create'),
   validate('body', createUserSchema),
   createUserHandler,
 );
 
-userRoutes.put(
-  '/:id',
-  authenticate,
-  authorize('staff:update'),
-  editUserHandler,
-);
+userRoutes.put('/:id', authorize('staff:update'), editUserHandler);
 
-userRoutes.post(
-  '/:id/block',
-  authenticate,
-  authorize('staff:update'),
-  blockUserHandler,
-);
+userRoutes.post('/:id/block', authorize('staff:block'), blockUserHandler);
 
-userRoutes.post(
-  '/:id/unblock',
-  authenticate,
-  authorize('staff:update'),
-  unblockUserHandler,
-);
+userRoutes.post('/:id/unblock', authorize('staff:block'), unblockUserHandler);
 
-userRoutes.delete(
-  '/:id',
-  authenticate,
-  authorize('staff:delete'),
-  deleteUserHandler,
-);
+userRoutes.post('/:id/disable', authorize('staff:disable'), disableUserHandler);
+userRoutes.post('/:id/enable', authorize('staff:disable'), enableUserHandler);
+
+userRoutes.delete('/:id', authorize('staff:delete'), deleteUserHandler);
 
 export default userRoutes;

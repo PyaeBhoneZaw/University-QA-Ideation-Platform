@@ -3,7 +3,9 @@ import {
   blockUser,
   createUser,
   deleteUser,
+  disableUser,
   editUser,
+  enableUser,
   getUserById,
   getUsers,
   unblockUser,
@@ -71,6 +73,24 @@ export const blockUserHandler = handler(async (req, res) => {
 export const unblockUserHandler = handler(async (req, res) => {
   const { id } = req.params as { id: string };
   await unblockUser(+id);
+  res.json({
+    success: true,
+    result: null,
+  });
+});
+
+export const disableUserHandler = handler(async (req, res) => {
+  const { id } = req.params as { id: string };
+  await disableUser(+id);
+  res.json({
+    success: true,
+    result: null,
+  });
+});
+
+export const enableUserHandler = handler(async (req, res) => {
+  const { id } = req.params as { id: string };
+  await enableUser(+id);
   res.json({
     success: true,
     result: null,

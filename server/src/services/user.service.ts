@@ -195,3 +195,36 @@ export const unblockUser = async (id: number) => {
     data: { isBlocked: false },
   });
 };
+
+export const disableUser = async (id: number) => {
+  await assertUser(id);
+
+  await prisma.user.update({
+    where: { id },
+    data: {
+      isDisabled: true,
+    },
+  });
+};
+
+export const enableUser = async (id: number) => {
+  await assertUser(id);
+  await prisma.user.update({
+    where: {
+      id,
+    },
+    data: {
+      isDisabled: false,
+    },
+  });
+};
+
+async function assertUser(id: number) {
+  const user = await prisma.user.findUnique({
+    where: { id },
+  });
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+  return user;
+}

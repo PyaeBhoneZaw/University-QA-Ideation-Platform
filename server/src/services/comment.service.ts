@@ -59,7 +59,11 @@ export const createComment = async (
 };
 
 export const getComments = async (query: GetCommentsSchema) => {
-  const where: Prisma.CommentWhereInput = {};
+  const where: Prisma.CommentWhereInput = {
+    author: {
+      isDisabled: false,
+    },
+  };
   if (query.ideaId) {
     where.ideaId = query.ideaId;
   }
