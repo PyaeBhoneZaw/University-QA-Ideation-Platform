@@ -181,3 +181,17 @@ export const blockUser = async (id: number) => {
     data: { isBlocked: true },
   });
 };
+
+export const unblockUser = async (id: number) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+  });
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  await prisma.user.update({
+    where: { id },
+    data: { isBlocked: false },
+  });
+};

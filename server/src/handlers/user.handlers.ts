@@ -6,6 +6,7 @@ import {
   editUser,
   getUserById,
   getUsers,
+  unblockUser,
 } from '../services/user.service';
 import { handler } from '../utils/handler.utils';
 
@@ -61,6 +62,15 @@ export const deleteUserHandler = handler(async (req, res) => {
 export const blockUserHandler = handler(async (req, res) => {
   const { id } = req.params as { id: string };
   await blockUser(+id);
+  res.json({
+    success: true,
+    result: null,
+  });
+});
+
+export const unblockUserHandler = handler(async (req, res) => {
+  const { id } = req.params as { id: string };
+  await unblockUser(+id);
   res.json({
     success: true,
     result: null,
