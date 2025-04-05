@@ -132,6 +132,9 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
       gte: academicYear.startDate,
       lte: academicYear.finalDate,
     },
+    author: {
+      isDisabled: false,
+    },
   };
 
   if (query.isAnonymous) {

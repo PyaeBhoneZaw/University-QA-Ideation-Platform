@@ -3,7 +3,15 @@ import { compare, hash } from 'bcrypt';
 import crypto from 'crypto';
 import type { User } from '@prisma/client';
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | 'download' | '*';
+export type Action =
+  | 'create'
+  | 'read'
+  | 'update'
+  | 'delete'
+  | 'download'
+  | 'block'
+  | 'disable'
+  | '*';
 export type Resource =
   | 'staff'
   | 'department'
@@ -32,6 +40,8 @@ export const rules: Record<Role, Permission[]> = {
     'department:read',
     'staff:read',
     'comment:read',
+    'staff:block',
+    'staff:disable',
   ],
   ADMIN: [
     'idea:read',
