@@ -7,7 +7,7 @@ import {
   useTheme,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import { CustomCreateBtn } from "../styles/customStyles";
+import { CustomCreateBtn, DashboardPaperCard } from "../styles/customStyles";
 import { useDepartmentStore } from "../stores/useDepartmentsStore";
 import { useDepartment } from "../hooks/departments/useDepartment";
 import { Department } from "../types/department";
@@ -100,13 +100,9 @@ const DepartmentPage = () => {
       <Typography variant="h5" sx={{ marginBottom: 5, fontWeight: "bold" }}>
         Departments
       </Typography>
-      <Box
+      <DashboardPaperCard
         sx={{
-          width: "100%",
-          backgroundColor: "white",
           padding: { xs: 1, md: 3 },
-          borderRadius: "10px",
-          boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.1)",
         }}
       >
         <CustomCreateBtn onClick={handleAddClick}>
@@ -166,7 +162,7 @@ const DepartmentPage = () => {
           onCancel={handleCancelDelete}
           loading={departmentLoading}
         />
-      </Box>
+      </DashboardPaperCard>
     </Box>
   );
 };

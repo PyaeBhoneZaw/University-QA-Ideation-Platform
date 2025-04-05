@@ -28,7 +28,7 @@ import {
   SelectChangeEvent,
   Typography,
 } from "@mui/material";
-import { StatusChip } from "../../styles/customStyles";
+import { DashboardPaperCard, StatusChip } from "../../styles/customStyles";
 import { User } from "../../types/user";
 import SettingsIcon from "@mui/icons-material/Settings";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -223,404 +223,440 @@ const StaffTable: React.FC = () => {
       <Typography variant={isMobile ? "h6" : "h5"} fontWeight="bold">
         Staff Listings
       </Typography>
-      <Box
+      <DashboardPaperCard
         sx={{
-          p: 2,
-          my: 2,
-          backgroundColor: "#f5f5f5",
-          borderRadius: 2,
-          boxShadow: 1,
+          mt: 3,
+          padding: { xs: 1, md: 3 },
         }}
       >
-        <Stack
-          direction={isMobile ? "column" : "row"}
-          spacing={2}
-          sx={{ width: "100%" }}
+        <Box
+          sx={{
+            p: 2,
+            my: 2,
+            backgroundColor: "#f5f5f5",
+            borderRadius: 2,
+            boxShadow: 1,
+          }}
         >
-          <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
-            <InputLabel
-              sx={{ color: theme.palette.grey[400] }}
-              id="department-filter-label"
-              color="secondary"
-            >
-              Department
-            </InputLabel>
-            <Select
-              onChange={handleSelectChange}
-              id="department-filter"
-              name="department"
-              value={filters.department}
-              label="Department"
-              color="secondary"
-            >
-              <MenuItem value="">
-                <em>All Departments</em>
-              </MenuItem>
-              {departments.map((department) => (
-                <MenuItem key={department.id} value={department.name}>
-                  {department.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
-            <InputLabel
-              sx={{ color: theme.palette.grey[400] }}
-              color="secondary"
-              id="status-filter-label"
-            >
-              Status
-            </InputLabel>
-            <Select
-              labelId="status-filter-label"
-              id="status-filter"
-              name="status"
-              value={filters.status}
-              label="Status"
-              onChange={handleSelectChange}
-              color="secondary"
-            >
-              <MenuItem value="">
-                <em>All Statuses</em>
-              </MenuItem>
-              {statuses.map((status) => (
-                <MenuItem key={status} value={status}>
-                  {status}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <TextField
-            size="small"
-            name="searchQuery"
-            value={filters.searchQuery}
-            onChange={handleInputChange}
-            placeholder="Search by name or email"
-            sx={{ flex: 2 }}
-            color="secondary"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            }}
-          />
-
-          <Button
-            variant="outlined"
-            color="error"
-            size="small"
-            startIcon={<ClearIcon />}
-            onClick={clearFilters}
-            sx={{ minWidth: 120 }}
+          <Stack
+            direction={isMobile ? "column" : "row"}
+            spacing={2}
+            sx={{ width: "100%" }}
           >
-            Clear All
-          </Button>
-        </Stack>
-      </Box>
-      <TableContainer
-        component={Paper}
-        sx={{ marginTop: 2, boxShadow: 1, borderRadius: 2 }}
-      >
-        <Table size="small">
-          <TableHead sx={{ backgroundColor: "#f5f5f5" }}>
-            <TableRow>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "10%" : "5%",
-                  borderRight: "1px solid #ddd",
-                }}
-              >
-                No.
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "15%" : "10%",
-                  borderRight: "1px solid #ddd",
-                }}
-              >
-                Role
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "20%" : "15%",
-                  borderRight: "1px solid #ddd",
-                }}
-              >
-                Name
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "25%" : "20%",
-                  borderRight: "1px solid #ddd",
-                }}
-              >
-                Email
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "25%" : "20%",
-                  borderRight: "1px solid #ddd",
-                }}
+            <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+              <InputLabel
+                sx={{ color: theme.palette.grey[400] }}
+                id="department-filter-label"
+                color="secondary"
               >
                 Department
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "15%" : "10%",
-                  borderRight: "1px solid #ddd",
-                }}
+              </InputLabel>
+              <Select
+                onChange={handleSelectChange}
+                id="department-filter"
+                name="department"
+                value={filters.department}
+                label="Department"
+                color="secondary"
+              >
+                <MenuItem value="">
+                  <em>All Departments</em>
+                </MenuItem>
+                {departments.map((department) => (
+                  <MenuItem key={department.id} value={department.name}>
+                    {department.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+              <InputLabel
+                sx={{ color: theme.palette.grey[400] }}
+                color="secondary"
+                id="status-filter-label"
               >
                 Status
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  fontWeight: "bold",
-                  width: isMobile ? "10%" : "10%",
-                }}
+              </InputLabel>
+              <Select
+                labelId="status-filter-label"
+                id="status-filter"
+                name="status"
+                value={filters.status}
+                label="Status"
+                onChange={handleSelectChange}
+                color="secondary"
               >
-                Actions
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {staffsLoading && (
+                <MenuItem value="">
+                  <em>All Statuses</em>
+                </MenuItem>
+                {statuses.map((status) => (
+                  <MenuItem key={status} value={status}>
+                    {status}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <TextField
+              size="small"
+              name="searchQuery"
+              value={filters.searchQuery}
+              onChange={handleInputChange}
+              placeholder="Search by name or email"
+              sx={{ flex: 2 }}
+              color="secondary"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+            <Button
+              variant="outlined"
+              color="error"
+              size="small"
+              startIcon={<ClearIcon />}
+              onClick={clearFilters}
+              sx={{ minWidth: 120 }}
+            >
+              Clear All
+            </Button>
+          </Stack>
+        </Box>
+        <TableContainer
+          component={Paper}
+          sx={{ marginTop: 2, boxShadow: 1, borderRadius: 2 }}
+        >
+          <Table size="small">
+            <TableHead sx={{ backgroundColor: "#f5f5f5" }}>
               <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ padding: "16px" }}>
-                  <CircularProgress sx={{ color: "#49454F" }} />
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "10%" : "5%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  No.
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "15%" : "10%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  Role
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "20%" : "15%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  Name
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "25%" : "20%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  Email
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "25%" : "20%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  Department
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "15%" : "10%",
+                    borderRight: "1px solid #ddd",
+                  }}
+                >
+                  Status
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: "bold",
+                    width: isMobile ? "10%" : "10%",
+                  }}
+                >
+                  Actions
                 </TableCell>
               </TableRow>
-            )}
-            {!staffsLoading &&
-              filteredStaffs.length > 0 &&
-              slicedStaffs?.map((staff, index) => {
-                const overallIndex = (currentPage - 1) * itemsPerPage + index;
-                return (
-                  <TableRow key={staff.id}>
-                    <TableCell
-                      align="center"
-                      sx={{ borderRight: "1px solid #ddd" }}
-                    >
-                      {overallIndex + 1}
-                    </TableCell>
+            </TableHead>
+            <TableBody>
+              {staffsLoading && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    align="center"
+                    sx={{ padding: "16px" }}
+                  >
+                    <CircularProgress sx={{ color: "#49454F" }} />
+                  </TableCell>
+                </TableRow>
+              )}
+              {!staffsLoading &&
+                filteredStaffs.length > 0 &&
+                slicedStaffs?.map((staff, index) => {
+                  const overallIndex = (currentPage - 1) * itemsPerPage + index;
+                  return (
+                    <TableRow key={staff.id}>
+                      <TableCell
+                        align="center"
+                        sx={{ borderRight: "1px solid #ddd" }}
+                      >
+                        {overallIndex + 1}
+                      </TableCell>
 
-                    <TableCell
-                      align="center"
-                      sx={{ borderRight: "1px solid #ddd" }}
-                    >
-                      {staff.role || "N/A"}
-                    </TableCell>
+                      <TableCell
+                        align="center"
+                        sx={{ borderRight: "1px solid #ddd" }}
+                      >
+                        {staff.role || "N/A"}
+                      </TableCell>
 
-                    <TableCell
-                      align="center"
-                      sx={{
-                        borderRight: "1px solid #ddd",
-                        fontWeight: "medium",
-                      }}
-                    >
-                      <Box
+                      <TableCell
+                        align="center"
                         sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
+                          borderRight: "1px solid #ddd",
+                          fontWeight: "medium",
                         }}
                       >
-                        {staff.fullname}
-                        {staff.isBlocked && (
-                          <Tooltip title="Blocked User">
-                            <BlockIcon
-                              fontSize="small"
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          {staff.fullname}
+                          {staff.isBlocked && (
+                            <Tooltip title="Blocked User">
+                              <BlockIcon
+                                fontSize="small"
+                                sx={{
+                                  ml: 1,
+                                  color: theme.palette.error.main,
+                                  fontSize: "16px",
+                                }}
+                              />
+                            </Tooltip>
+                          )}
+                        </Box>
+                      </TableCell>
+
+                      <TableCell
+                        align="center"
+                        sx={{ borderRight: "1px solid #ddd" }}
+                      >
+                        {staff.email || "N/A"}
+                      </TableCell>
+
+                      <TableCell
+                        align="center"
+                        sx={{ borderRight: "1px solid #ddd" }}
+                      >
+                        {staff?.department?.name || "N/A"}
+                      </TableCell>
+
+                      <TableCell
+                        align="center"
+                        sx={{ borderRight: "1px solid #ddd" }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: 0.5,
+                          }}
+                        >
+                          {staff.isBlocked && !staff.isDisabled && (
+                            <Chip
+                              label="Blocked"
+                              size="small"
                               sx={{
-                                ml: 1,
+                                height: "20px",
+                                px: 1,
+                                backgroundColor: alpha(
+                                  theme.palette.error.main,
+                                  0.2
+                                ),
                                 color: theme.palette.error.main,
-                                fontSize: "16px",
                               }}
                             />
-                          </Tooltip>
-                        )}
-                      </Box>
-                    </TableCell>
+                          )}
+                          {staff.isDisabled && !staff.isBlocked && (
+                            <Chip
+                              label="Disabled"
+                              size="small"
+                              sx={{
+                                height: "20px",
+                                px: 1,
+                                backgroundColor: alpha(
+                                  theme.palette.warning.main,
+                                  0.2
+                                ),
+                                color: theme.palette.warning.dark,
+                              }}
+                            />
+                          )}
+                          {staff.isDisabled && staff.isBlocked && (
+                            <Chip
+                              label="Blocked/Disabled"
+                              size="small"
+                              sx={{
+                                height: "20px",
+                                px: 1,
+                                backgroundColor: alpha(
+                                  theme.palette.error.main,
+                                  0.2
+                                ),
+                                color: theme.palette.error.main,
+                              }}
+                            />
+                          )}
+                          {!staff.isBlocked && !staff.isDisabled && (
+                            <Chip
+                              label="Active"
+                              size="small"
+                              sx={{
+                                px: 1,
+                                height: "20px",
+                                fontWeight: 600,
+                                backgroundColor: alpha(
+                                  theme.palette.success.main,
+                                  0.2
+                                ),
+                                color: theme.palette.success.main,
+                              }}
+                            />
+                          )}
+                        </Box>
+                      </TableCell>
 
-                    <TableCell
-                      align="center"
-                      sx={{ borderRight: "1px solid #ddd" }}
-                    >
-                      {staff.email || "N/A"}
-                    </TableCell>
-
-                    <TableCell
-                      align="center"
-                      sx={{ borderRight: "1px solid #ddd" }}
-                    >
-                      {staff?.department?.name || "N/A"}
-                    </TableCell>
-
-                    <TableCell
-                      align="center"
-                      sx={{ borderRight: "1px solid #ddd" }}
-                    >
-                      <Box
+                      <TableCell
+                        align="center"
                         sx={{
                           display: "flex",
                           justifyContent: "center",
-                          gap: 0.5,
+                          gap: isMobile ? 1 : 2,
                         }}
                       >
-                        {staff.isBlocked && (
-                          <Chip
-                            label="Blocked"
+                        <Tooltip title="View Details">
+                          <IconButton
                             size="small"
-                            sx={{
-                              height: "20px",
-                              px: 1,
-                              backgroundColor: alpha(
-                                theme.palette.error.main,
-                                0.2
-                              ),
-                              color: theme.palette.error.main,
-                            }}
-                          />
-                        )}
-                        {staff.isDisabled && (
-                          <Chip
-                            label="Disabled"
+                            onClick={() => handleViewStaff(staff)}
+                          >
+                            <VisibilityIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+
+                        <Tooltip title="Settings">
+                          <IconButton
+                            color="info"
                             size="small"
-                            sx={{
-                              height: "20px",
-                              px: 1,
-                              backgroundColor: alpha(
-                                theme.palette.warning.main,
-                                0.2
-                              ),
-                              color: theme.palette.warning.dark,
-                            }}
-                          />
-                        )}
-                        {!staff.isBlocked && !staff.isDisabled && (
-                          <Chip
-                            label="Active"
-                            size="small"
-                            sx={{
-                              px: 1,
-                              height: "20px",
-                              fontWeight: 600,
-                              backgroundColor: alpha(
-                                theme.palette.success.main,
-                                0.2
-                              ),
-                              color: theme.palette.success.main,
-                            }}
-                          />
-                        )}
-                      </Box>
-                    </TableCell>
+                            onClick={(e) => handleSettingsClick(e, staff)}
+                          >
+                            {staffLoading ? (
+                              <CircularProgress size={20} />
+                            ) : (
+                              <SettingsIcon fontSize="small" />
+                            )}
+                          </IconButton>
+                        </Tooltip>
 
-                    <TableCell
-                      align="center"
-                      sx={{
-                        display: "flex",
-                        justifyContent: "center",
-                        gap: isMobile ? 1 : 2,
-                      }}
-                    >
-                      <Tooltip title="View Details">
-                        <IconButton
-                          size="small"
-                          onClick={() => handleViewStaff(staff)}
-                        >
-                          <VisibilityIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-
-                      <Tooltip title="Settings">
-                        <IconButton
-                          color="info"
-                          size="small"
-                          onClick={(e) => handleSettingsClick(e, staff)}
-                        >
-                          {staffLoading ? (
-                            <CircularProgress size={20} />
-                          ) : (
-                            <SettingsIcon fontSize="small" />
-                          )}
-                        </IconButton>
-                      </Tooltip>
-
-                      <Menu
-                        anchorEl={anchorEl}
-                        open={Boolean(anchorEl)}
-                        onClose={handleSettingsClose}
-                        slotProps={{
-                          paper: {
-                            elevation: 2,
-                            sx: {
-                              boxShadow: "0 0 1.5px  rgba(0, 0, 0, 0.1)",
+                        <Menu
+                          anchorEl={anchorEl}
+                          open={Boolean(anchorEl)}
+                          onClose={handleSettingsClose}
+                          slotProps={{
+                            paper: {
+                              elevation: 2,
+                              sx: {
+                                boxShadow: "0 0 1.5px  rgba(0, 0, 0, 0.1)",
+                              },
                             },
-                          },
-                        }}
-                      >
-                        {selectedStaff?.isDisabled ? (
-                          <MenuItem onClick={() => handleUserAction("enable")}>
-                            Enable User
-                          </MenuItem>
-                        ) : (
-                          <MenuItem onClick={() => handleUserAction("disable")}>
-                            Disable User
-                          </MenuItem>
-                        )}
+                          }}
+                        >
+                          {selectedStaff?.isDisabled ? (
+                            <MenuItem
+                              onClick={() => handleUserAction("enable")}
+                            >
+                              Enable User
+                            </MenuItem>
+                          ) : (
+                            <MenuItem
+                              onClick={() => handleUserAction("disable")}
+                            >
+                              Disable User
+                            </MenuItem>
+                          )}
 
-                        {selectedStaff?.isBlocked ? (
-                          <MenuItem onClick={() => handleUserAction("unblock")}>
-                            Unblock User
-                          </MenuItem>
-                        ) : (
-                          <MenuItem onClick={() => handleUserAction("block")}>
-                            Block User
-                          </MenuItem>
-                        )}
-                      </Menu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            {!staffsLoading && filteredStaffs.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ padding: "16px" }}>
-                  No staffs found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      {!staffsLoading && filteredStaffs.length > 0 && (
-        <Box sx={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
-          <Pagination
-            count={totalPages}
-            page={currentPage}
-            onChange={(_, value) => setCurrentPage(value)}
-            variant="outlined"
-            shape="rounded"
-            color="secondary"
-          />
-        </Box>
-      )}
+                          {selectedStaff?.isBlocked ? (
+                            <MenuItem
+                              onClick={() => handleUserAction("unblock")}
+                            >
+                              Unblock User
+                            </MenuItem>
+                          ) : (
+                            <MenuItem onClick={() => handleUserAction("block")}>
+                              Block User
+                            </MenuItem>
+                          )}
+                        </Menu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              {!staffsLoading && filteredStaffs.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    align="center"
+                    sx={{ padding: "16px" }}
+                  >
+                    No staffs found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        {!staffsLoading && filteredStaffs.length > 0 && (
+          <Box sx={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={(_, value) => setCurrentPage(value)}
+              variant="outlined"
+              shape="rounded"
+              color="secondary"
+            />
+          </Box>
+        )}
+      </DashboardPaperCard>
     </React.Fragment>
   );
 };

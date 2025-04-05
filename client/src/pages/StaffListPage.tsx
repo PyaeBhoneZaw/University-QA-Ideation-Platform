@@ -33,7 +33,7 @@ const StaffListPage = () => {
   }, []);
 
   const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 8;
   const totalPages = Math.ceil(members?.length / itemsPerPage);
 
   const handleAddClick = () => {
@@ -48,14 +48,13 @@ const StaffListPage = () => {
     setDialogOpen(true);
   };
 
-  
   const handleSaveStaff = async () => {
     await getAllMembers();
     setDialogOpen(false);
   };
-  
+
   const handleDeleteClick = (id: string) => {
-    setUser({id: id});
+    setUser({ id: id });
     setDeleteDialogOpen(true);
   };
 
@@ -64,13 +63,22 @@ const StaffListPage = () => {
     clearUser();
   };
 
+  const closeDialog = () => {
+    setDialogOpen(false);
+    clearUser();
+  };
+
   const handleConfirmDelete = async () => {
     if (user) {
-      if (user.id !== null){
+      if (user.id !== null) {
         await deleteStaff(user.id, handleCancelDelete);
         setCurrentPage(1);
       }
     }
+  };
+
+  const setPage = (page: number) => {
+    setCurrentPage(page);
   };
 
   return (
@@ -104,6 +112,7 @@ const StaffListPage = () => {
             isMobile={isMobile}
             handleEditClick={handleEditClick}
             handleDeleteClick={handleDeleteClick}
+            onPageChange={setPage}
           />
 
           <Box sx={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
@@ -127,7 +136,7 @@ const StaffListPage = () => {
         </Box>
       </Box>
       <StaffDialog
-        onClose={() => setDialogOpen(false)}
+        onClose={closeDialog}
         open={dialogOpen}
         onSave={handleSaveStaff}
         mode={editDialogMode ? "edit" : "add"}

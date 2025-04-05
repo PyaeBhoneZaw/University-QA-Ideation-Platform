@@ -84,7 +84,7 @@ const ManagerDashboard: React.FC = () => {
         <Typography variant="h5" color="secondary">
           Welcome back,
         </Typography>
-        <Typography variant="h5" color="primary.dark" fontWeight="bold">
+        <Typography variant="h5" color="primary.dark">
           {user?.fullname}
         </Typography>
       </Box>

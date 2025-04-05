@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -9,10 +9,10 @@ import {
   Paper,
   CircularProgress,
   useTheme,
-  Chip,
   alpha,
+  Chip,
 } from "@mui/material";
-import { ActionIconBtn, StatusChip } from "../../styles/customStyles";
+import { ActionIconBtn } from "../../styles/customStyles";
 import { User } from "../../types/user";
 import ModeEditOutlineOutlinedIcon from "@mui/icons-material/ModeEditOutlineOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
@@ -27,6 +27,7 @@ interface StaffTableProps {
   isMobile: boolean;
   handleEditClick: (staff: User) => void;
   handleDeleteClick: (id: string) => void;
+  onPageChange?: (page: number) => void;
 }
 
 const StaffTable: React.FC<StaffTableProps> = ({
@@ -38,38 +39,47 @@ const StaffTable: React.FC<StaffTableProps> = ({
   isMobile,
   handleEditClick,
   handleDeleteClick,
+  onPageChange,
 }) => {
   const theme = useTheme();
   const [filteredStaffs, setFilteredStaffs] = React.useState<User[]>(staffs);
-  
-  const departmentNames = useMemo(() => {
-    return departments.map((dept) => dept.name);
-  }, [departments]);
 
-  const getDepartmentName = useMemo(() => {
-    return (departmentId: number) => {
-      const department = departments.find((dept) => dept.id === departmentId);
-      return department ? department.name : "N/A";
-    };
-  }, [departments]);
+  // Store the current active filters
+  const [activeFilters, setActiveFilters] = React.useState<FilterState>({
+    department: "",
+    role: "",
+    searchQuery: "",
+  });
 
-  const statusOptions = ["Active", "Inactive"]; 
-  const roles = Array.from(
-    new Set(staffs.map((staff) => staff.role || "Staff"))
-  );
+  // Reference to track if this is the initial load
+  const isInitialMount = useRef(true);
 
-  const slicedStaffs = Array.isArray(staffs)
-    ? staffs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-    : [];
+  // Apply filters whenever staffs change or filters change
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
 
-  const handleFilterChange = (filters: FilterState) => {
+    applyFilters(activeFilters);
+  }, [staffs, activeFilters]);
+
+  const roles = useMemo(() => {
+    return Array.from(new Set(staffs.map((staff) => staff.role || "Staff")));
+  }, [staffs]);
+
+  const applyFilters = (filters: FilterState) => {
     let result = [...staffs];
 
     // Filter by department
     if (filters.department) {
-      result = result.filter(
-        (staff) => staff.department === filters.department
-      );
+      const departmentId = departments.find(
+        (dept) => dept.name === filters.department
+      )?.id;
+
+      if (departmentId !== undefined) {
+        result = result.filter((staff) => staff.departmentId === departmentId);
+      }
     }
 
     // Filter by role
@@ -88,15 +98,36 @@ const StaffTable: React.FC<StaffTableProps> = ({
     }
 
     setFilteredStaffs(result);
+
+    // Reset to page 1 when filters are applied
+    if (onPageChange && currentPage > 1) {
+      onPageChange(1);
+    }
   };
+
+  // Handle filter
+  const handleFilterChange = (filters: FilterState) => {
+    setActiveFilters(filters);
+    applyFilters(filters);
+  };
+
+  // paginated staff
+  const slicedStaffs = React.useMemo(() => {
+    return Array.isArray(filteredStaffs)
+      ? filteredStaffs.slice(
+          (currentPage - 1) * itemsPerPage,
+          currentPage * itemsPerPage
+        )
+      : [];
+  }, [filteredStaffs, currentPage, itemsPerPage]);
 
   return (
     <React.Fragment>
       <StaffTableFilter
-        departments={departmentNames}
+        departments={departments}
         roles={roles}
-        statuses={statusOptions}
         onFilterChange={handleFilterChange}
+        initialFilters={activeFilters}
       />
       <TableContainer
         component={Paper}
@@ -186,7 +217,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
               </TableRow>
             )}
             {!loading &&
-              staffs.length > 0 &&
+              filteredStaffs.length > 0 &&
               slicedStaffs?.map((staff, index) => {
                 const overallIndex = (currentPage - 1) * itemsPerPage + index;
                 return (
@@ -226,17 +257,74 @@ const StaffTable: React.FC<StaffTableProps> = ({
                       align="center"
                       sx={{ borderRight: "1px solid #ddd" }}
                     >
-                     {getDepartmentName(staff.departmentId)}
+                      {staff.department?.name || "N/A"}
                     </TableCell>
 
                     <TableCell
                       align="center"
                       sx={{ borderRight: "1px solid #ddd" }}
                     >
-                      <StatusChip
-                        label={staff.status || "ACTIVE"}
-                        status="ACTIVE"
-                      />
+                      {staff.isBlocked && !staff.isDisabled && (
+                        <Chip
+                          label="Blocked"
+                          size="small"
+                          sx={{
+                            height: "20px",
+                            px: 1,
+                            backgroundColor: alpha(
+                              theme.palette.error.main,
+                              0.2
+                            ),
+                            color: theme.palette.error.main,
+                          }}
+                        />
+                      )}
+                      {staff.isDisabled && !staff.isBlocked && (
+                        <Chip
+                          label="Disabled"
+                          size="small"
+                          sx={{
+                            height: "20px",
+                            px: 1,
+                            backgroundColor: alpha(
+                              theme.palette.warning.main,
+                              0.2
+                            ),
+                            color: theme.palette.warning.dark,
+                          }}
+                        />
+                      )}
+                      {staff.isDisabled && staff.isBlocked && (
+                        <Chip
+                          label="Blocked/Disabled"
+                          size="small"
+                          sx={{
+                            height: "20px",
+                            px: 1,
+                            backgroundColor: alpha(
+                              theme.palette.error.main,
+                              0.2
+                            ),
+                            color: theme.palette.error.main,
+                          }}
+                        />
+                      )}
+                      {!staff.isBlocked && !staff.isDisabled && (
+                        <Chip
+                          label="Active"
+                          size="small"
+                          sx={{
+                            px: 1,
+                            height: "20px",
+                            fontWeight: 600,
+                            backgroundColor: alpha(
+                              theme.palette.success.main,
+                              0.2
+                            ),
+                            color: theme.palette.success.main,
+                          }}
+                        />
+                      )}
                     </TableCell>
 
                     <TableCell
@@ -263,7 +351,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
                   </TableRow>
                 );
               })}
-            {!loading && staffs.length === 0 && (
+            {!loading && filteredStaffs.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ padding: "16px" }}>
                   No staffs found.
@@ -272,7 +360,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
             )}
           </TableBody>
         </Table>
-      </TableContainer>{" "}
+      </TableContainer>
     </React.Fragment>
   );
 };

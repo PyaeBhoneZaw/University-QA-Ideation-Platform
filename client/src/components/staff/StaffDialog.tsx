@@ -30,13 +30,26 @@ interface StaffDialogProps {
   onSave: () => void;
   staffData?: User;
   loading: boolean;
-  departments: { id: number; name: string }[]; // Add departments prop
+  departments: { id: number; name: string }[];
 }
 
-const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData, departments }: StaffDialogProps) => {
+const StaffDialog = ({
+  mode,
+  open,
+  loading,
+  onClose,
+  onSave,
+  staffData,
+  departments,
+}: StaffDialogProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
 
-  const { createNewStaff, handleUserFieldOnChange, phoneNumError, updateStaff } = useAdmin();
+  const {
+    createNewStaff,
+    handleUserFieldOnChange,
+    phoneNumError,
+    updateStaff,
+  } = useAdmin();
   const { staffLoading, user, setUser } = useUserStore();
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -245,30 +258,32 @@ const StaffDialog = ({ mode, open, loading, onClose, onSave, staffData, departme
                   <MenuItem value="STAFF">Staff</MenuItem>
                 </Select>
               </Box>
-              <Box
-                display="flex"
-                flexDirection="column"
-                gap={1}
-                width={{ xs: "100%", md: "45%" }}
-              >
-                <label htmlFor="departmentId">Department *</label>
-                <Select
-                  hiddenLabel
-                  name="departmentId"
-                  size="small"
-                  color="secondary"
-                  value={user?.departmentId}
-                  onChange={handleUserFieldOnChange}
-                  required
-                  sx={{ borderRadius: 3 }}
+              {staffData && staffData?.role !== "QA_MANAGER" && (
+                <Box
+                  display="flex"
+                  flexDirection="column"
+                  gap={1}
+                  width={{ xs: "100%", md: "45%" }}
                 >
-                  {departments.map((department) => (
-                    <MenuItem key={department.id} value={department.id}>
-                      {department.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </Box>
+                  <label htmlFor="departmentId">Department *</label>
+                  <Select
+                    hiddenLabel
+                    name="departmentId"
+                    size="small"
+                    color="secondary"
+                    value={user?.departmentId}
+                    onChange={handleUserFieldOnChange}
+                    required
+                    sx={{ borderRadius: 3 }}
+                  >
+                    {departments.map((department) => (
+                      <MenuItem key={department.id} value={department.id}>
+                        {department.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Box>
+              )}
             </Box>
           </Box>
         </Box>

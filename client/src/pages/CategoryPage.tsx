@@ -11,7 +11,7 @@ import ConfirmationDialog from "../components/ConfirmationDialog";
 import { Category } from "../types/category";
 import { useCategoryStore } from "../stores/useCategoriesStore";
 import { useCategory } from "../hooks/categories/useCategory";
-import { CustomCreateBtn } from "../styles/customStyles";
+import { CustomCreateBtn, DashboardPaperCard } from "../styles/customStyles";
 import DynamicTable from "../components/utils/DynamicTable";
 import EntityDialog from "../components/utils/EntityDialog";
 
@@ -94,13 +94,14 @@ const CategoryPage = () => {
       <Typography variant="h5" sx={{ marginBottom: 5, fontWeight: "bold" }}>
         Categories
       </Typography>
-      <Box
+      <DashboardPaperCard
         sx={{
-          width: "100%",
-          backgroundColor: "white",
           padding: { xs: 1, md: 3 },
-          borderRadius: "10px",
-          boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.1)",
+          // width: "100%",
+          // backgroundColor: "white",
+
+          // borderRadius: "10px",
+          // boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.1)",
         }}
       >
         <CustomCreateBtn onClick={handleAddClick}>
@@ -159,7 +160,7 @@ const CategoryPage = () => {
           onCancel={handleCancelDelete}
           //loading={categoryLoading}
         />
-      </Box>
+      </DashboardPaperCard>
     </Box>
   );
 };
