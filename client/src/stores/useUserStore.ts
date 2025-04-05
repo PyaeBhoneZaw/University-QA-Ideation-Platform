@@ -33,7 +33,7 @@ export const useUserStore = create<UserState>((set) => ({
   updateUserList: (id, updatedUser) =>
     set((state) => ({
       users: state.users.map((user) =>
-        user.id === id ? { ...user, ...updatedUser } : user
+        user.id === Number(id) ? { ...user, ...updatedUser } : user
       ),
     })),
   setStaffsLoading: (loading) => set({ staffsLoading: loading }),

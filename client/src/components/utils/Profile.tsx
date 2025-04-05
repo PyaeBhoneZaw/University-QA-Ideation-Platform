@@ -14,7 +14,7 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
 
-const ProfileField = ({
+export const ProfileField = ({
   label,
   value,
   isMobile,

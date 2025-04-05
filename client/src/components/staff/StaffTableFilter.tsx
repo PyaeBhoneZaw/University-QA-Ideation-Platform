@@ -26,15 +26,13 @@ interface StaffTableFilterProps {
 
 export interface FilterState {
   department: string;
-  role: string;
-  status: string;
+  role: string | undefined;
   searchQuery: string;
 }
 
 const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   departments,
   roles,
-  statuses,
   onFilterChange,
 }) => {
   const theme = useTheme();
