@@ -33,6 +33,7 @@ import {
   thumbsUpHandler,
 } from '../handlers/vote.handlers';
 import { checkClosureDate } from '../middlewares/check-closure-date.middleware';
+import { checkBlockedUser } from '../middlewares/check-block-user.middleware';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -57,6 +58,7 @@ ideaRoutes.post(
   '/',
   authenticate,
   authorize('idea:create'),
+  checkBlockedUser('ideas'),
   checkClosureDate({
     dateType: 'closureDate',
     error: 'Idea submission is closed',
@@ -65,12 +67,20 @@ ideaRoutes.post(
   createIdeaHandler,
 );
 
-ideaRoutes.post('/upload', upload.single('file'), uploadFileHandler);
+ideaRoutes.post(
+  '/upload',
+  authenticate,
+  authorize(['idea:create', 'idea:update']),
+  checkBlockedUser('ideas'),
+  upload.single('file'),
+  uploadFileHandler,
+);
 
 ideaRoutes.put(
   '/:id',
   authenticate,
   authorize('idea:update'),
+  checkBlockedUser('ideas'),
   checkClosureDate({
     dateType: 'closureDate',
     error: 'Idea submission is closed',

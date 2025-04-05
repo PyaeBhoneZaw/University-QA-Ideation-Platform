@@ -1,5 +1,6 @@
 import { GetUsersSchema } from '../schemas/user.schemas';
 import {
+  blockUser,
   createUser,
   deleteUser,
   editUser,
@@ -51,6 +52,15 @@ export const getUserByIdHandler = handler(async (req, res) => {
 export const deleteUserHandler = handler(async (req, res) => {
   const { id } = req.params as { id: string };
   await deleteUser(+id);
+  res.json({
+    success: true,
+    result: null,
+  });
+});
+
+export const blockUserHandler = handler(async (req, res) => {
+  const { id } = req.params as { id: string };
+  await blockUser(+id);
   res.json({
     success: true,
     result: null,

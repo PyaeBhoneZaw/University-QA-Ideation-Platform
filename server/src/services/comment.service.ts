@@ -10,6 +10,7 @@ import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
 import { EmailOptions, emailService } from './email.service';
 import { generateTemplateString } from '../lib/hbs';
+import { AppError } from '../utils/errors.utils';
 
 type DbComment = Prisma.CommentGetPayload<{
   include: {

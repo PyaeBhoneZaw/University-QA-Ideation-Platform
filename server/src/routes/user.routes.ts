@@ -5,6 +5,7 @@ import {
   editUserHandler,
   getUserByIdHandler,
   getUserHandler,
+  blockUserHandler,
 } from '../handlers/user.handlers';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
@@ -41,6 +42,14 @@ userRoutes.put(
   authorize('staff:update'),
   editUserHandler,
 );
+
+userRoutes.put(
+  '/:id/block',
+  authenticate,
+  authorize('staff:update'),
+  blockUserHandler,
+);
+
 userRoutes.delete(
   '/:id',
   authenticate,

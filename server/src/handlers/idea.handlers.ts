@@ -29,7 +29,6 @@ import prisma from '../prisma';
 import { Role, ROLES } from '../constants/role.constants';
 import { AppError } from '../utils/errors.utils';
 import { format } from 'fast-csv';
-import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
 
 const bucketUrl =
   process.env.SUPABASE_PROJECT_URL + '/storage/v1/object/public/';
