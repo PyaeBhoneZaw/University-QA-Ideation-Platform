@@ -19,6 +19,7 @@ import {
   getMostPopularIdeas,
   getMostViewedIdeas,
   getIdeasByCategory,
+  getDownloadableIdeasZip,
 } from '../services/idea.service';
 import { handler } from '../utils/handler.utils';
 import { pinoLogger } from '../utils/logger';
@@ -265,64 +266,7 @@ export const downloadIdeasCsvHandler = handler(async (req, res) => {
 });
 
 export const downloadIdeasHandler = handler(async (req, res) => {
-  const { startDate, finalDate } = await assertAndReturnAcademicYear();
-  const logger = pinoLogger.child({ context: 'downloadIdeasHandler' });
-  const ideas = await prisma.idea.findMany({
-    include: {
-      author: {
-        select: {
-          email: true,
-        },
-      },
-    },
-    where: {
-      createdTime: {
-        gte: startDate,
-        lte: finalDate,
-      },
-    },
-  });
-
-  const zip = new JSZip();
-  const csvStream = format({ headers: true });
-  const csvData: string[] = [];
-
-  // Write CSV data to a string array
-  csvStream.on('data', (chunk) => csvData.push(chunk.toString()));
-  ideas.forEach((idea) => {
-    csvStream.write({
-      id: idea.id,
-      title: idea.title,
-      description: idea.description,
-      authorEmail: idea.author.email,
-      createdAt: idea.createdTime.toISOString(),
-    });
-  });
-  csvStream.end();
-
-  zip.file('ideas.csv', csvData.join(''));
-
-  for (const idea of ideas) {
-    if (idea.attachedFile) {
-      const path = new URL(idea.attachedFile).pathname.split('/').pop()!;
-      const ext = path.split('.').pop();
-      try {
-        const { data, error } = await supabase.storage
-          .from('idea-docs')
-          .download(path);
-        if (error) {
-          logger.error('Error downloading file from supabase', { error, path });
-          continue;
-        }
-        zip.file(`${idea.title}-attachment.${ext}`, await data.arrayBuffer());
-      } catch (err) {
-        logger.error('Unexpected error downloading attachment', { err, path });
-      }
-    }
-  }
-
-  // Generate the zip and send it as a response
-  const zipBuffer = await zip.generateAsync({ type: 'nodebuffer' });
+  const zipBuffer = await getDownloadableIdeasZip();
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', 'attachment; filename="ideas.zip"');
   res.send(zipBuffer);

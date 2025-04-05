@@ -144,9 +144,6 @@ ideaRoutes.get(
   '/download',
   authenticate,
   authorize('idea:download'),
-  checkClosureDate({
-    dateType: 'finalDate',
-  }),
   downloadIdeasHandler,
 );
 

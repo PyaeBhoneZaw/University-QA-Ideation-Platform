@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { ROLES } from '../constants/role.constants';
+import { Role, ROLES } from '../constants/role.constants';
 import { IdeaNotFoundError } from '../errors/idea.errors';
 import prisma from '../prisma';
 import {
@@ -13,6 +13,9 @@ import { emailService } from './email.service';
 import { assertAndReturnAcademicYear } from '../utils/academic-year.utils';
 import exphbs from 'express-handlebars';
 import { generateTemplateString } from '../lib/hbs';
+import JSZip from 'jszip';
+import { format } from 'fast-csv';
+import { supabase } from '../lib/supabase';
 
 const ideaValidator = Prisma.validator<Prisma.IdeaDefaultArgs>()({
   include: {
@@ -510,6 +513,81 @@ export const getIdeasByCategory = async (categoryId: number) => {
   return ideasWithVotes; // Return the array (even if empty)
 };
 
+export const getDownloadableIdeasZip = async () => {
+  const activeAcademicYear = await prisma.academicYear.findFirst({
+    where: { isActive: true },
+  });
+
+  if (!activeAcademicYear)
+    throw new AppError('No active academic year found', 404);
+
+  const { startDate, finalDate } = activeAcademicYear;
+
+  if (new Date() < finalDate) {
+    throw new AppError(
+      'You cannot download ideas before the final closure date',
+      403,
+    );
+  }
+
+  const logger = pinoLogger.child({ context: 'getDownloadableIdeas' });
+  const ideas = await prisma.idea.findMany({
+    include: {
+      author: {
+        select: {
+          email: true,
+        },
+      },
+    },
+    where: {
+      createdTime: {
+        gte: startDate,
+        lte: finalDate,
+      },
+    },
+  });
+
+  const zip = new JSZip();
+  const csvStream = format({ headers: true });
+  const csvData: string[] = [];
+
+  // Write CSV data to a string array
+  csvStream.on('data', (chunk) => csvData.push(chunk.toString()));
+  ideas.forEach((idea) => {
+    csvStream.write({
+      id: idea.id,
+      title: idea.title,
+      description: idea.description,
+      authorEmail: idea.author.email,
+      createdAt: idea.createdTime.toISOString(),
+    });
+  });
+  csvStream.end();
+
+  zip.file('ideas.csv', csvData.join(''));
+
+  for (const idea of ideas) {
+    if (idea.attachedFile) {
+      const path = new URL(idea.attachedFile).pathname.split('/').pop()!;
+      const ext = path.split('.').pop();
+      try {
+        const { data, error } = await supabase.storage
+          .from('idea-docs')
+          .download(path);
+        if (error) {
+          logger.error('Error downloading file from supabase', { error, path });
+          continue;
+        }
+        zip.file(`${idea.title}-attachment.${ext}`, await data.arrayBuffer());
+      } catch (err) {
+        logger.error('Unexpected error downloading attachment', { err, path });
+      }
+    }
+  }
+
+  return zip.generateAsync({ type: 'nodebuffer' });
+};
+
 type SendCreatedEmailArg = {
   author: {
     id: number;
@@ -583,4 +661,13 @@ function mapIdea(payload: DbIdea & { userId?: number }) {
     commentCount: payload._count.comments,
     userVote: userVote,
   };
+}
+
+function assertQaManager(user: {
+  role: Role;
+}): user is { role: typeof ROLES.QA_MANAGER } {
+  if (user.role !== ROLES.QA_MANAGER) {
+    throw new AppError('Forbidden', 403);
+  }
+  return true;
 }
