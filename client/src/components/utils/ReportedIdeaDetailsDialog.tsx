@@ -25,6 +25,7 @@ import {
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import { ReportedIdeaInfo } from "../../types/idea"
 import theme from "../../theme/theme"
+import useReportedIdeas from "../../hooks/ideas/useReportedIdeas"
 
 interface ReportedIdeaDetailsDialogProps {
   open: boolean,
@@ -40,6 +41,7 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
   fetchReportedIdeas,
 }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
+  const { updateReportedIdeaStatus, updating } = useReportedIdeas()
 
   if (!report) return null
 
@@ -52,6 +54,12 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
   }
 
   const handleClose = () => {
+    onClose()
+  }
+  const handleUpdateStatus = async (status: "APPROVED" | "REJECTED") => {
+    if (!report) return
+    await updateReportedIdeaStatus(report.id.toString(), status)
+    fetchReportedIdeas()
     onClose()
   }
 
@@ -68,7 +76,10 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
         <Typography variant="h6" fontWeight={600} color="text.primary">
           Report Details
         </Typography>
-        <IconButton onClick={handleClose} size="small" >
+        <IconButton
+          onClick={handleClose}
+          disabled={updating}
+          size="small" >
           <Close fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -176,30 +187,32 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
         {(report.status.toUpperCase() === "PENDING") && (
           <>
             <Button
-              onClick={handleClose}
+              onClick={() => handleUpdateStatus("REJECTED")}
               size="small"
               variant="outlined"
               startIcon={<WarningAmber fontSize="small" />}
+              disabled={updating}
               sx={{
                 borderRadius: "8px",
                 fontWeight: 500,
                 color: theme.palette.error.main,
               }}
             >
-              Reject Report
+              {updating ? "Processing..." : "Reject Report"}
             </Button>
             <Button
-              onClick={handleClose}
+              onClick={() => handleUpdateStatus("APPROVED")}
               size="small"
               variant="outlined"
               startIcon={<Check fontSize="small" />}
+              disabled={updating}
               sx={{
                 borderRadius: "8px",
                 fontWeight: 500,
                 color: theme.palette.success.main,
               }}
             >
-              Approve Report
+              {updating ? "Processing..." : "Approve Report"}
             </Button>
           </>
         )}

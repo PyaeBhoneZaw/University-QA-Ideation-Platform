@@ -7,6 +7,7 @@ import { ReportedIdeaInfo } from "../../types/idea";
 const useReportedIdeas = () => {
   const [reports, setReports] = useState<ReportedIdeaInfo[]>([]);
   const [reportsloading, setLoading] = useState<boolean>(false);
+  const [updating, setUpdating] = useState<boolean>(false);
 
   const fetchReportedIdeas = async () => {
     setLoading(true);
@@ -26,10 +27,34 @@ const useReportedIdeas = () => {
     }
   };
 
+  const updateReportedIdeaStatus = async (id: string, status: string) => {
+    setUpdating(true);
+    try {
+      const response = await axios.put(
+        `${API_BASE_URL}/reported-ideas/${id}/status`,
+        { status },
+        { withCredentials: true }
+      );
+
+      if (response?.data?.success) {
+        showSuccessMessage("Status updated successfully");
+        await fetchReportedIdeas();
+      } else {
+        showErrorMessage("Failed to update status");
+      }
+    } catch (error: any) {
+      showErrorMessage(error);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   return {
     reports,
     reportsloading,
+    updating,
     fetchReportedIdeas,
+    updateReportedIdeaStatus,
   };
 };
 

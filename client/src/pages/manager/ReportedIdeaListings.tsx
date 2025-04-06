@@ -71,7 +71,7 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
   );
 
   useEffect(() => {
-    setCurrentPage(1); // Reset to first page when filters change
+    setCurrentPage(1);
   }, [statusFilter, sortOrder]);
 
   const handleClearFilters = () => {

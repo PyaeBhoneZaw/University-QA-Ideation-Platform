@@ -264,9 +264,9 @@ const ManagerDashboard: React.FC = () => {
 
       <TabPanel value={tabValue} index={1}>
         <ReportedIdeaListings
+          fetchReportedIdeas={fetchReportedIdeas}
           reports={reports}
           reportsloading={reportsloading}
-          fetchReportedIdeas={fetchReportedIdeas}
         />
       </TabPanel>
 
