@@ -22,7 +22,7 @@ import {
   ReportedIdeaSectionLabel,
   ReportedIdeaCard,
 } from "../../styles/customStyles"
-import OpenInFullIcon from '@mui/icons-material/OpenInFull';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { ReportedIdeaInfo } from "../../types/idea"
 import theme from "../../theme/theme"
 import useReportedIdeas from "../../hooks/ideas/useReportedIdeas"
@@ -71,20 +71,22 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          backgroundColor: theme.palette.secondary.main,
+          color: theme.palette.common.white,
         }}
       >
-        <Typography variant="h6" fontWeight={600} color="text.primary">
+        <Typography variant="h6"  fontWeight={600} >
           Report Details
         </Typography>
         <IconButton
           onClick={handleClose}
           disabled={updating}
           size="small" >
-          <Close fontSize="small" />
+          <Close fontSize="small" sx={{color:'white'}}/>
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ px: 3, py: 0 }}>
+      <DialogContent sx={{ px: 3, py: 0, mt: 3 }}>
         {/* Emphasized Idea Section */}
         <Box>
           <Typography
@@ -120,7 +122,7 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
                   window.open(`/ideas/${report.idea.id}`, '_blank')
                 }
               >
-                <OpenInFullIcon fontSize="small" />
+                <OpenInNewIcon fontSize="small" />
               </IconButton>
             </Box>
             <Typography
@@ -189,13 +191,14 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
             <Button
               onClick={() => handleUpdateStatus("REJECTED")}
               size="small"
-              variant="outlined"
-              startIcon={<WarningAmber fontSize="small" />}
+              variant="contained"
+              color='error'
+              startIcon={<WarningAmber fontSize="small" sx={{color:"#fff"}}/>}
               disabled={updating}
               sx={{
                 borderRadius: "8px",
                 fontWeight: 500,
-                color: theme.palette.error.main,
+                // color: theme.palette.error.main,
               }}
             >
               {updating ? "Processing..." : "Reject Report"}
@@ -203,13 +206,14 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
             <Button
               onClick={() => handleUpdateStatus("APPROVED")}
               size="small"
-              variant="outlined"
-              startIcon={<Check fontSize="small" />}
+              color='success'
+              variant="contained"
+              startIcon={<Check fontSize="small" sx={{color:"#fff"}} />}
               disabled={updating}
               sx={{
                 borderRadius: "8px",
                 fontWeight: 500,
-                color: theme.palette.success.main,
+                // color: theme.palette.success.main,
               }}
             >
               {updating ? "Processing..." : "Approve Report"}

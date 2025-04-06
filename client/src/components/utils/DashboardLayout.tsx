@@ -29,10 +29,11 @@ import {
   managerNavItems,
   staffNavItems,
 } from "../../constants/navItems";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { getUserRole } from "../../utils/userRoles";
 import useAuth from "../../hooks/useAuth";
+import logo from "../../assets/logoipsum-357.svg";
 import useAdmin from "../../hooks/useAdmin";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { useDepartmentStore } from "../../stores/useDepartmentsStore";
@@ -82,6 +83,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const getNavItems = () => {
     switch (user?.role) {
@@ -122,7 +124,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   //   </Box>
   // );
 
-  React.useEffect(() => {}, []);
+  React.useEffect(() => { }, []);
   return (
     <React.Fragment>
       <Box sx={{ display: "flex" }}>
@@ -143,21 +145,48 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             >
               <MenuIcon />
             </IconButton>
-
-            <Typography
-              component="a"
-              href="/"
-              variant="h6"
-              sx={{ flexGrow: 1, color: "#fff", textDecoration: "none" }}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                marginRight: "8px",
+                height: "50px",
+                width: "50px",
+                backgroundColor: "white",
+                borderRadius: "50%",
+                boxShadow: 1,
+              }}
             >
-              LOGO
+              <img
+                src={logo}
+                alt="University Logo"
+                style={{
+                  height: "40px",
+                  width: "40px",
+                  objectFit: "contain",
+                }}
+              />
+            </Box>
+            <Typography variant="h5" fontWeight={600} color="text.main" marginLeft={1} marginRight={5}>
+              University of Smith
             </Typography>
             <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
               {getNavItems()?.map((navItem) => (
                 <Button
                   key={navItem.text}
                   onClick={() => navigate(navItem.link)}
-                  sx={{ my: 2, color: "white", display: "block" }}
+                  sx={{
+                    my: 2,
+                    color: "white",
+                    display: "block",
+                    borderBottom: location.pathname === navItem.link ? '2px solid' : 'none',
+                    borderRadius: 0,
+                    '&:hover': {
+                      backgroundColor: 'transparent',
+                      borderBottom: location.pathname === navItem.link ? '2px solid' : 'none',
+                    }
+                  }}
                 >
                   {navItem.text}
                 </Button>
@@ -169,9 +198,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Typography variant="body2" color="text.main">
                   {user?.role !== "ADMIN"
                     ? user?.fullname.substring(
-                        0,
-                        user?.fullname.indexOf(" ") + 1
-                      )
+                      0,
+                      user?.fullname.indexOf(" ") + 1
+                    )
                     : user?.fullname}
                 </Typography>
                 <Typography variant="body2" color="primary.dark">

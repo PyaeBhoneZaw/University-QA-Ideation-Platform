@@ -67,7 +67,7 @@ const ManagerDashboard: React.FC = () => {
   const { exportIdeas, exportInProgress } = useManagerReport();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas()
 
-  const pendingCount = reports.filter(report => report.status.toLowerCase() === "pending").length;
+  const pendingReportCount = reports.filter(report => report.status.toLowerCase() === "pending").length;
 
   useEffect(() => {
     fetchReportedIdeas();
@@ -212,12 +212,12 @@ const ManagerDashboard: React.FC = () => {
           />
           <Tab
             icon={<ReportIcon />}
-            label={`Reported Ideas ${pendingCount > 0 ? `(${pendingCount})` : ""
+            label={`Reported Ideas ${pendingReportCount > 0 ? `(${pendingReportCount})` : ""
               }`}
             iconPosition="start"
             sx={{
               "& .MuiTab-iconWrapper": {
-                color: pendingCount > 0 ? "error.main" : "inherit",
+                color: pendingReportCount > 0 ? "error.main" : "inherit",
               },
               color: tabValue === 1 ? "secondary.main" : "gray",
               "&.Mui-selected": {

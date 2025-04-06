@@ -51,7 +51,7 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
 
   // Filter and sort reports
   const filteredAndSortedReports = reports
@@ -98,15 +98,18 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
           backgroundColor: "#f5f5f5",
           borderRadius: 2,
           boxShadow: 1,
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
         }}
       >
         <Stack
-          direction={isMobile ? "column" : "row"}
+          direction={"row"}
+          justifyContent="space-between"
           spacing={2}
           sx={{ width: "100%" }}
           alignItems="center"
         >
-          <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+          <FormControl sx={{ flex: 1 }} size="small">
             <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary">
               Sort
             </InputLabel>
@@ -121,7 +124,7 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
             </Select>
           </FormControl>
 
-          <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+          <FormControl sx={{ flex: 1 }} size="small">
             <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary">
               Report Status
             </InputLabel>
@@ -138,17 +141,18 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
             </Select>
           </FormControl>
 
-          <Button
-            variant="outlined"
-            color="error"
-            size="small"
-            startIcon={<ClearIcon />}
-            sx={{ minWidth: 120 }}
-            onClick={handleClearFilters}
-          >
-            Clear All
-          </Button>
         </Stack>
+
+        <Button
+          variant="outlined"
+          color="error"
+          size="small"
+          startIcon={<ClearIcon />}
+          sx={{ minWidth: 120, mt: { xs: 2, sm: 0 }, ml: { xs: 0, sm: 2 } }}
+          onClick={handleClearFilters}
+        >
+          Clear All
+        </Button>
       </Box>
 
       {/* Reported Ideas Table */}
@@ -239,19 +243,6 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
               </TableBody>
             </Table>
           </TableContainer>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <Stack spacing={2} alignItems="center" sx={{ my: 2 }}>
-              <Pagination
-                count={totalPages}
-                page={currentPage}
-                onChange={(_, page) => setCurrentPage(page)}
-                variant="outlined"
-                shape="rounded"
-              />
-            </Stack>
-          )}
         </>
       )}
 
@@ -261,17 +252,37 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
           sx={{
             display: "flex",
             flexDirection: { xs: "column", sm: "row" },
-            justifyContent: "flex-end",
-            alignItems: { xs: "flex-start", sm: "center" },
-            gap: { xs: 1, sm: 0 },
-            my: 2,
+            justifyContent: { xs: "center", sm: "space-between" },
+            alignItems: "center",
+            width: "100%",
+            gap: { xs: 2, sm: 0 },
           }}
         >
-          <Typography variant="body2" color="gray">
+          {totalPages > 1 && (
+            <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={(_, page) => setCurrentPage(page)}
+                variant="outlined"
+                shape="rounded"
+                sx={{ my: 2 }}
+              />
+            </Box>
+          )}
+          <Typography
+            variant="body2"
+            color="gray"
+            sx={{
+              alignSelf: { xs: "flex-end", sm: "center" },
+              mr: { xs: 1, sm: 0 },
+            }}
+          >
             {filteredAndSortedReports.length} reports found
           </Typography>
         </Box>
       )}
+
 
       {/* Details Dialog */}
       <ReportedIdeaDetailsDialog

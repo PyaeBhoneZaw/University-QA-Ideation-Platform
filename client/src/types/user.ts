@@ -1,3 +1,5 @@
+import { Department } from "./department";
+
 export type UserRole = "ADMIN" | "STAFF" | "QA_MANAGER" | "QA_COOR";
 
 export interface User {
@@ -32,4 +34,18 @@ export interface Members {
   email: string;
   phone: string;
   departmentId: number | null;
+}
+
+export interface autMeUser {
+  id: number;
+  role: string;
+  fullname: string;
+  email: string;
+  phone: string;
+  isDeleted: boolean;
+  departmentId: number;
+  views: number;
+  isBlocked: boolean;
+  isDisabled: boolean;
+  department: Department;
 }

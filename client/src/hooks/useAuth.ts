@@ -57,7 +57,28 @@ const useAuth = () => {
     }
   };
 
-  return { login, logout };
+  const authme = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch user data");
+      }
+      const data = await response.json();
+      console.log("Authme Response:", data);
+      return data;
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+
+  return { login, logout, authme };
 };
 
 export default useAuth;

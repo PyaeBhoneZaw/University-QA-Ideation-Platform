@@ -1,3 +1,7 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+
 import {
   Avatar,
   Box,
@@ -8,9 +12,11 @@ import {
   useMediaQuery,
   Divider,
   Button,
+  Skeleton,
+  Alert,
 } from "@mui/material";
 import theme from "../../theme/theme";
-import { useAuthStore } from "../../stores/useAuthStore";
+import useAuth from "../../hooks/useAuth";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
 
@@ -56,19 +62,84 @@ export const ProfileField = ({
 };
 
 export default function UserProfile() {
-  const user = useAuthStore((state) => state.user);
+  const { authme } = useAuth();
+  const [userData, setUserData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const { idealist } = useIdeaStore();
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      setLoading(true);
+      const data = await authme();
+      if (data) {
+        setUserData(data.result);
+      } else {
+        setError("Failed to fetch user data");
+      }
+      setLoading(false);
+    };
+
+    fetchUserData();
+  }, []);
+
   const userIdeaCount = idealist.filter(
-    (idea) => idea.authorId === user.id
+    (idea) => idea.authorId === userData.id
   ).length;
 
   const goBack = () => {
     window.history.back();
   };
 
-  let notAdmin = user?.role != "ADMIN";
-  let notManager = user?.role != "QA_MANAGER";
+  let notAdmin = userData?.role != "ADMIN";
+  let notManager = userData?.role != "QA_MANAGER";
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  if (loading) {
+    return (
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <DashboardPaperCard sx={{ p: 5 }}>
+          <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
+            <Skeleton variant="circular" width={60} height={60} sx={{ mr: 2.5 }} />
+            <Box>
+              <Skeleton variant="text" width={150} height={30} />
+              <Skeleton variant="text" width={100} height={20} />
+            </Box>
+          </Box>
+
+          <Box>
+            {[...Array(5)].map((_, index) => (
+              <Skeleton
+                key={index}
+                variant="rectangular"
+                height={40}
+                sx={{ mb: 2, borderRadius: 1 }}
+              />
+            ))}
+          </Box>
+        </DashboardPaperCard>
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
+        <DashboardPaperCard sx={{ p: 5 }}>
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {error}
+          </Alert>
+          <Button
+            color="secondary"
+            variant="contained"
+            onClick={() => window.location.reload()}
+          >
+            Retry
+          </Button>
+        </DashboardPaperCard>
+      </Container>
+    );
+  }
 
   return (
     <ThemeProvider theme={theme}>
@@ -90,7 +161,7 @@ export default function UserProfile() {
                 fontWeight="500"
                 color="secondary"
               >
-                {user.fullname}
+                {userData.fullname}
               </Typography>
               <Typography
                 variant="body2"
@@ -98,7 +169,7 @@ export default function UserProfile() {
                 component="h1"
                 fontWeight="500"
               >
-                {user.role}
+                {userData.role}
               </Typography>
             </Box>
           </Box>
@@ -106,38 +177,40 @@ export default function UserProfile() {
           <Box>
             <ProfileField
               label="Name"
-              value={user.fullname}
+              value={userData.fullname}
               isMobile={isMobile}
             />
             <ProfileField
               label="Email"
-              value={user.email}
+              value={userData.email}
               isMobile={isMobile}
             />
-            {user.departmentId !== null && notAdmin && notManager && (
+            {userData.departmentId !== null && notAdmin && notManager && (
               <ProfileField
                 label="Department"
-                value={`${user.department?.name}`}
+                value={`${userData.department?.name}`}
                 isMobile={isMobile}
               />
             )}{" "}
             <ProfileField
               label="Phone No"
-              value={user.phone}
+              value={userData.phone}
               isMobile={isMobile}
             />
-            {user.role === "STAFF" && (
+            {userData.role === "STAFF" && (
               <ProfileField
                 isMobile={isMobile}
                 label="Total Submitted Ideas"
                 value={`${userIdeaCount}`}
               />
             )}
-            <ProfileField
-              label="Last Login"
-              value="sample date"
-              isMobile={isMobile}
-            />
+            {userData.lastlogin && (
+              <ProfileField
+                label="Last Login"
+                value="sample date"
+                isMobile={isMobile}
+              />
+            )}
           </Box>
 
           <Box display="flex" justifyContent="center" mt={2}>
