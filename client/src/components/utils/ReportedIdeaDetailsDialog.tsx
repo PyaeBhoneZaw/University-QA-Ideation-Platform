@@ -196,12 +196,11 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
               startIcon={<WarningAmber fontSize="small" sx={{color:"#fff"}}/>}
               disabled={updating}
               sx={{
-                borderRadius: "8px",
+                borderRadius: "4px",
                 fontWeight: 500,
-                // color: theme.palette.error.main,
               }}
             >
-              {updating ? "Processing..." : "Reject Report"}
+              Reject Report
             </Button>
             <Button
               onClick={() => handleUpdateStatus("APPROVED")}
@@ -211,12 +210,11 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
               startIcon={<Check fontSize="small" sx={{color:"#fff"}} />}
               disabled={updating}
               sx={{
-                borderRadius: "8px",
+                borderRadius: "4px",
                 fontWeight: 500,
-                // color: theme.palette.success.main,
               }}
             >
-              {updating ? "Processing..." : "Approve Report"}
+              Approve Report
             </Button>
           </>
         )}

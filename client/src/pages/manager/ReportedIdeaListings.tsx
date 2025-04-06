@@ -51,7 +51,7 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 5;
 
   // Filter and sort reports
   const filteredAndSortedReports = reports
@@ -247,7 +247,9 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
       )}
 
       {/* Summary */}
+
       {!reportsloading && (
+
         <Box
           sx={{
             display: "flex",
@@ -258,18 +260,16 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
             gap: { xs: 2, sm: 0 },
           }}
         >
-          {totalPages > 1 && (
-            <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
-              <Pagination
-                count={totalPages}
-                page={currentPage}
-                onChange={(_, page) => setCurrentPage(page)}
-                variant="outlined"
-                shape="rounded"
-                sx={{ my: 2 }}
-              />
-            </Box>
-          )}
+          <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={(_, page) => setCurrentPage(page)}
+              variant="outlined"
+              shape="rounded"
+              sx={{ my: 2 }}
+            />
+          </Box>
           <Typography
             variant="body2"
             color="gray"
