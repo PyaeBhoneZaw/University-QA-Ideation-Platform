@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   FormControl,
@@ -14,38 +14,45 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import FilterListIcon from "@mui/icons-material/FilterList";
 import ClearIcon from "@mui/icons-material/Clear";
+import { Department } from "../../types/department";
 
 interface StaffTableFilterProps {
-  departments: string[];
+  departments: Department[];
   roles: string[];
-  statuses: string[];
   onFilterChange: (filters: FilterState) => void;
+  initialFilters?: FilterState;
 }
 
 export interface FilterState {
   department: string;
   role: string;
-  status: string;
   searchQuery: string;
 }
 
 const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   departments,
   roles,
-  statuses,
   onFilterChange,
+  initialFilters,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const [filters, setFilters] = useState<FilterState>({
-    department: "",
-    role: "",
-    status: "",
-    searchQuery: "",
-  });
+  const [filters, setFilters] = useState<FilterState>(
+    initialFilters || {
+      department: "",
+      role: "",
+      searchQuery: "",
+    }
+  );
+
+  // Update filters when initialFilters change
+  useEffect(() => {
+    if (initialFilters) {
+      setFilters(initialFilters);
+    }
+  }, [initialFilters]);
 
   const handleSelectChange = (event: SelectChangeEvent) => {
     const { name, value } = event.target;
@@ -65,7 +72,6 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
     const resetFilters = {
       department: "",
       role: "",
-      status: "",
       searchQuery: "",
     };
     setFilters(resetFilters);
@@ -107,8 +113,8 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
               <em>All Departments</em>
             </MenuItem>
             {departments.map((department) => (
-              <MenuItem key={department} value={department}>
-                {department}
+              <MenuItem key={department.id} value={department.name}>
+                {department.name}
               </MenuItem>
             ))}
           </Select>
@@ -142,34 +148,6 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
           </Select>
         </FormControl>
 
-        <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
-          <InputLabel
-            sx={{ color: theme.palette.grey[400] }}
-            color="secondary"
-            id="status-filter-label"
-          >
-            Status
-          </InputLabel>
-          <Select
-            labelId="status-filter-label"
-            id="status-filter"
-            name="status"
-            value={filters.status}
-            label="Status"
-            onChange={handleSelectChange}
-            color="secondary"
-          >
-            <MenuItem value="">
-              <em>All Statuses</em>
-            </MenuItem>
-            {statuses.map((status) => (
-              <MenuItem key={status} value={status}>
-                {status}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
         <TextField
           size="small"
           name="searchQuery"
@@ -178,14 +156,12 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
           placeholder="Search by name or email"
           sx={{ flex: 2 }}
           color="secondary"
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            },
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            ),
           }}
         />
 

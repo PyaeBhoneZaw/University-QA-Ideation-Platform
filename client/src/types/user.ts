@@ -7,6 +7,12 @@ export interface User {
   phone: string;
   role: UserRole;
   departmentId: number;
+  isBlocked: boolean;
+  isDisabled: boolean;
+  department: {
+    id: number;
+    name: string;
+  };
 }
 
 export interface NewStaff {

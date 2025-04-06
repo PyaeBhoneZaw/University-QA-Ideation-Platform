@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   Box,
   FormControl,
@@ -13,27 +13,27 @@ import {
   useMediaQuery,
   IconButton,
   Tooltip,
+  CircularProgress,
   SelectChangeEvent,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
-import SortIcon from "@mui/icons-material/Sort";
 import DownloadIcon from "@mui/icons-material/Download";
 import { Category } from "../../types/category";
 import { Department } from "../../types/department";
+import {
+  useManagerReport,
+  FilterState,
+} from "../../hooks/reports/manager/useManagerReport";
+import { useIdeaStore } from "../../stores/useIdeaStore";
+import { CloudDownloadRounded } from "@mui/icons-material";
 
 interface IdeaListingFilterProps {
   departments: Department[];
   categories: Category[];
   onFilterChange: (filters: FilterState) => void;
   onDownload: () => void;
-}
-
-export interface FilterState {
-  categoryIds?: string;
-  departmentId?: number;
-  orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
-  searchQuery?: string;
+  downloadLoading: boolean;
 }
 
 const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
@@ -41,15 +41,17 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
   categories,
   onFilterChange,
   onDownload,
+  downloadLoading,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const [filters, setFilters] = React.useState<FilterState>({});
+  const { filters, setFilterValue } = useManagerReport();
 
   const handleSelectChange = (event: SelectChangeEvent<string>) => {
     const { name, value } = event.target;
-    const updatedFilters = { ...filters, [name as string]: value };
-    setFilters(updatedFilters);
+    const parsedValue = name === "departmentId" ? Number(value) : value;
+    setFilterValue(name as keyof FilterState, parsedValue);
+    onFilterChange({ ...filters, [name]: parsedValue });
   };
 
   const clearFilters = () => {
@@ -57,9 +59,12 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
       categoryIds: "",
       departmentId: undefined,
       orderStrategy: "mostRecent",
-      searchQuery: "",
+      //searchQuery: "",
     };
-    setFilters(resetFilters);
+    setFilterValue("categoryIds", "");
+    setFilterValue("departmentId", undefined);
+    setFilterValue("orderStrategy", "mostRecent");
+    //setFilterValue("searchQuery", "");
     onFilterChange(resetFilters);
   };
 
@@ -71,12 +76,17 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
         backgroundColor: "#f5f5f5",
         borderRadius: 2,
         boxShadow: 1,
+        display: "flex",
+        justifyContent: isMobile ? "space-between" : "flex-start",
+        flexDirection: isMobile ? "column" : "row",
+        width: "100%",
+        gap: 2,
       }}
     >
       <Stack
-        direction={isMobile ? "column" : "row"}
+        direction={"row"}
         spacing={2}
-        sx={{ width: "100%" }}
+        sx={{ flexGrow: 1, mb: isMobile ? 2 : 0 }}
         alignItems="center"
       >
         {/* Department Filter */}
@@ -100,9 +110,6 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             label="Department"
             color="secondary"
           >
-            <MenuItem value="">
-              <em>All Departments</em>
-            </MenuItem>
             {departments.map((department) => (
               <MenuItem key={department.id} value={department.id}>
                 {department.name}
@@ -129,9 +136,9 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             onChange={handleSelectChange}
             color="secondary"
           >
-            <MenuItem value="">
+            {/* <MenuItem value="">
               <em>All Categories</em>
-            </MenuItem>
+            </MenuItem> */}
             {categories.map((category) => (
               <MenuItem key={category.id} value={category.id}>
                 {category.name}
@@ -139,60 +146,49 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             ))}
           </Select>
         </FormControl>
-
-        {/* Sort Order */}
-        {/* <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
-          <InputLabel
-            sx={{ color: theme.palette.grey[400] }}
-            color="secondary"
-            id="sort-filter-label"
-          >
-            Sort By
-          </InputLabel>
-          <Select
-            labelId="sort-filter-label"
-            id="sort-filter"
-            name="orderStrategy"
-            value={filters.orderStrategy || "mostRecent"}
-            label="Sort By"
-            onChange={handleSelectChange}
-            color="secondary"
-            startAdornment={
-              <InputAdornment position="start">
-                <SortIcon fontSize="small" />
-              </InputAdornment>
-            }
-          >
-            <MenuItem value="mostRecent">Most Recent</MenuItem>
-            <MenuItem value="mostComments">Most Comments</MenuItem>
-            <MenuItem value="popular">Most Popular</MenuItem>
-            <MenuItem value="mostViewed">Most Viewed</MenuItem>
-          </Select>
-        </FormControl> */}
-
-        {/* Search Field */}
-        <TextField
+      </Stack>
+      {/* Search Field */}
+      {/* <TextField
+          color="secondary"
           size="small"
           name="searchQuery"
           value={filters.searchQuery || ""}
-          //onChange={handleInputChange}
+          onChange={handleSearchQueryChange}
           placeholder="Search ideas"
           sx={{ flex: 2 }}
-          color="secondary"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            },
           }}
-        />
-
+        /> */}
+      <Stack
+        direction={isMobile ? "column" : "row"}
+        spacing={2}
+        sx={{ mb: isMobile ? 2 : 0 }}
+      >
         {/* Download Button */}
-        <Tooltip title="Download Ideas">
-          <IconButton color="secondary" onClick={onDownload} sx={{ ml: 1 }}>
-            <DownloadIcon />
-          </IconButton>
+        <Tooltip title={downloadLoading ? "Downloading..." : "Download Ideas"}>
+          <Button
+            variant="contained"
+            color="secondary"
+            onClick={onDownload}
+            sx={{ ml: 1 }}
+            disabled={downloadLoading}
+            startIcon={
+              downloadLoading ? (
+                <CircularProgress size={24} color="secondary" />
+              ) : (
+                <CloudDownloadRounded />
+              )
+            }
+          >
+            Download
+          </Button>
         </Tooltip>
 
         {/* Clear Filters Button */}
