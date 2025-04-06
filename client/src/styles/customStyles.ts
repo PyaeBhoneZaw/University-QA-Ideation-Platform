@@ -9,6 +9,7 @@ import {
   Collapse,
   Dialog,
   IconButton,
+  Typography,
   LinearProgress,
   List,
   ListItemButton,
@@ -346,3 +347,50 @@ export const EngagementChip = styled(Chip)(({ theme }) => ({
     color: theme.palette.error.dark,
   },
 }));
+
+export const ReportStatusChip = styled(Chip)<{ status: string }>(({ theme, status }) => ({
+  fontWeight: 500,
+  fontSize: "0.75rem",
+  backgroundColor:
+    status === "approved" || status === "APPROVED"
+      ? alpha(theme.palette.success.main, 0.2)
+      : status === "rejected"
+        ? alpha(theme.palette.error.main, 0.2)
+        : alpha(theme.palette.warning.main, 0.2),
+  color:
+    status === "approved" || status === "APPROVED"
+      ? theme.palette.success.dark
+      : status === "rejected"
+        ? theme.palette.error.dark
+        : theme.palette.warning.dark,
+  height: 24,
+}))
+
+
+export const ReportedIdeaDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiPaper-root": {
+    borderRadius: "10px",
+    width: "100%",
+    maxWidth: "550px",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+    overflow: "hidden",
+  },
+}))
+
+export const ReportedIdeaSectionLabel = styled(Typography)(({ theme }) => ({
+  fontSize: "0.75rem",
+  fontWeight: 500,
+  color: theme.palette.mode === "dark" ? "#94A3B8" : "#64748B",
+  marginBottom: theme.spacing(1),
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+}))
+
+export const ReportedIdeaCard = styled(Paper)(({ theme }) => ({
+  padding: theme.spacing(3),
+  borderRadius: "8px",
+  backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#F8FAFC",
+  border: `1px solid ${theme.palette.mode === "dark" ? "#2D3748" : "#E2E8F0"}`,
+  marginBottom: theme.spacing(3),
+  marginTop: theme.spacing(1),
+}))

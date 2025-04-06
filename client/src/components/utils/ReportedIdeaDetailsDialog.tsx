@@ -1,8 +1,6 @@
 "use client"
-
-import React from "react"
+import type React from "react"
 import {
-  Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -11,261 +9,188 @@ import {
   Box,
   Divider,
   Button,
-  Chip,
-  useTheme,
   useMediaQuery,
-  styled,
-  Paper,
 } from "@mui/material"
-import { Close } from "@mui/icons-material"
-import { ReportedIdea } from "../../pages/manager/ReportedIdeaListings"
-
-const StatusChip = styled(Chip)<{ status: string }>(({ theme, status }) => ({
-  fontSize: '0.7rem',
-  height: 24,
-  backgroundColor: {
-    approved: '#E7F3EF',
-    rejected: '#FAEAEB',
-    pending: '#FFF8E6'
-  }[status],
-  color: {
-    approved: '#1E8A69',
-    rejected: '#D14343',
-    pending: '#B97D12'
-  }[status],
-  borderRadius: '4px',
-  fontWeight: 500,
-  textTransform: 'capitalize',
-  padding: '0 8px',
-  border: 'none'
-}))
-
-const StyledDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiPaper-root': {
-    borderRadius: '8px',
-    width: '100%',
-    maxWidth: '550px',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
-    overflow: 'hidden'
-  },
-}))
-
-const IdeaCard = styled(Paper)(({ theme }) => ({
-  padding: theme.spacing(2.5),
-  borderRadius: '6px',
-  backgroundColor: theme.palette.background.default,
-  border: `1px solid ${theme.palette.divider}`,
-  marginBottom: theme.spacing(3),
-  marginTop: theme.spacing(1)
-}))
-
-// Label for section headers with better contrast
-const SectionLabel = styled(Typography)(({ theme }) => ({
-  fontSize: '0.75rem',
-  fontWeight: 500,
-  color: theme.palette.mode === 'dark' ? '#A0A8B7' : '#5C6273', // Improved contrast
-  marginBottom: theme.spacing(0.5),
-  textTransform: 'uppercase',
-  letterSpacing: '0.3px'
-}))
+import {
+  Close,
+  Check,
+  WarningAmber
+} from "@mui/icons-material"
+import {
+  ReportedIdeaDialog,
+  ReportStatusChip,
+  ReportedIdeaSectionLabel,
+  ReportedIdeaCard,
+} from "../../styles/customStyles"
+import { ReportedIdeaInfo } from "../../types/idea"
+import theme from "../../theme/theme"
 
 interface ReportedIdeaDetailsDialogProps {
-  open: boolean
-  onClose: () => void
-  report: ReportedIdea | null
-  onApprove: (report: ReportedIdea) => void
-  onReject: (report: ReportedIdea) => void
+  open: boolean,
+  report: ReportedIdeaInfo | null,
+  onClose: () => void,
 }
 
-const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps> = ({
+export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps> = ({
   open,
   onClose,
   report,
-  onApprove,
-  onReject,
 }) => {
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
 
   if (!report) return null
 
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+  }
+
+  const handleClose = () => {
+    onClose()
+  }
+
   return (
-    <StyledDialog
-      open={open}
-      onClose={onClose}
-      fullScreen={isMobile}
-      PaperProps={{ elevation: 0 }}
-    >
-      <DialogTitle sx={{ 
-        p: 2.5,
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}>
-        <Typography variant="h6" fontWeight={500} color="text.primary">
+    <ReportedIdeaDialog open={open} onClose={handleClose} fullScreen={isMobile} >
+      <DialogTitle
+        sx={{
+          p: 3,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Typography variant="h6" fontWeight={600} color="text.primary">
           Report Details
         </Typography>
-        <IconButton 
-          onClick={onClose} 
-          size="small"
-          sx={{ color: theme.palette.mode === 'dark' ? '#A0A8B7' : '#5C6273' }}
-        >
+        <IconButton onClick={handleClose} size="small" >
           <Close fontSize="small" />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ px: 2.5, py: 0 }}>
+      <DialogContent sx={{ px: 3, py: 0 }}>
         {/* Emphasized Idea Section */}
         <Box>
-          <Typography 
-            variant="subtitle2" 
-            color="primary"
-            sx={{ 
+          <Typography
+            variant="subtitle2"
+            sx={{
               fontWeight: 600,
-              fontSize: '0.8rem',
-              letterSpacing: '0.3px'
+              fontSize: "0.75rem",
+              letterSpacing: "0.5px",
+              color: theme.palette.info.main,
+              textTransform: "uppercase",
+              mb: 1,
             }}
           >
-            REPORTED IDEA
+            Reported Idea
           </Typography>
 
-          <IdeaCard elevation={0}>
-            <Typography 
-              variant="h6" 
-              fontWeight={600} 
-              sx={{ 
+          <ReportedIdeaCard elevation={0}>
+            <Typography
+              variant="h6"
+              fontWeight={600}
+              sx={{
                 mb: 1.5,
-                color: theme.palette.text.primary
+                color: theme.palette.text.primary,
               }}
             >
               {report.idea.title}
             </Typography>
-            <Typography 
-              variant="body1" 
-              sx={{ 
+            <Typography
+              variant="body1"
+              sx={{
                 lineHeight: 1.6,
-                color: theme.palette.mode === 'dark' ? '#CED3DE' : '#333642' // Improved contrast
               }}
             >
               {report.idea.description}
             </Typography>
-          </IdeaCard>
+          </ReportedIdeaCard>
         </Box>
 
-        {/* Other sections with improved contrast */}
-        <Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Box>
-              <SectionLabel>Status</SectionLabel>
-              <StatusChip 
-                label={report.status.toLowerCase()} 
-                status={report.status.toLowerCase()} 
-              />
-            </Box>
-            <Box sx={{ textAlign: 'right' }}>
-              <SectionLabel>Date Reported</SectionLabel>
-              <Typography 
-                variant="body2"
-                sx={{ color: theme.palette.mode === 'dark' ? '#CED3DE' : '#333642' }}
-              >
-                {new Date(report.createdAt).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric'
-                })}
-              </Typography>
-            </Box>
+        {/* Status and Date Section */}
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
+          <Box>
+            <ReportedIdeaSectionLabel>Status</ReportedIdeaSectionLabel>
+            <ReportStatusChip label={report.status.toLowerCase()} status={report.status} />
           </Box>
-
-          <Divider sx={{ my: 2 }} />
-
-          <Box sx={{ mb: 2 }}>
-            <SectionLabel>Reported By</SectionLabel>
-            <Typography 
-              variant="body2" 
-              sx={{ color: theme.palette.mode === 'dark' ? '#CED3DE' : '#333642', fontWeight: 500 }}
-            >
-              {report.reportedByUser.fullname}
-            </Typography>
-            <Typography 
-              variant="body2"
-              sx={{ color: theme.palette.mode === 'dark' ? '#A0A8B7' : '#5C6273', fontSize: '0.85rem' }}
-            >
-              {report.reportedByUser.email}
+          <Box sx={{ textAlign: "right" }}>
+            <ReportedIdeaSectionLabel>Date Reported</ReportedIdeaSectionLabel>
+            <Typography variant="body2" >
+              {formatDate(report.createdAt)}
             </Typography>
           </Box>
+        </Box>
 
-          <Divider sx={{ my: 2 }} />
+        <Divider sx={{ my: 2.5 }} />
 
-          <Box sx={{ mb: 1 }}>
-            <SectionLabel>Reason for Report</SectionLabel>
-            <Typography 
-              variant="body2"
-              sx={{ 
-                lineHeight: 1.6, 
-                color: theme.palette.mode === 'dark' ? '#CED3DE' : '#333642' 
-              }}
-            >
-              {report.reason}
-            </Typography>
-          </Box>
+        {/* Reported By Section */}
+        <Box sx={{ mb: 2 }}>
+          <ReportedIdeaSectionLabel>Reported By</ReportedIdeaSectionLabel>
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: 500 }}
+          >
+            {report.reportedByUser.fullname} ({report.reportedByUser.email})
+          </Typography>
+        </Box>
+
+        <Divider sx={{ my: 2.5 }} />
+
+        {/* Reason Section */}
+        <Box sx={{ mb: 2 }}>
+          <ReportedIdeaSectionLabel>Reason for Report</ReportedIdeaSectionLabel>
+          <Typography
+            variant="body2"
+            sx={{
+              lineHeight: 1.6,
+            }}
+          >
+            {report.reason}
+          </Typography>
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ 
-        p: 2.5,
-        gap: 1 
-      }}>
+      <DialogActions
+        sx={{
+          p: 3,
+          gap: 1,
+        }}
+      >
         <Box sx={{ flexGrow: 1 }} />
-        <Button 
-          onClick={onClose} 
-          variant="text"
-          size="small"
-          sx={{ 
-            color: theme.palette.mode === 'dark' ? '#A0A8B7' : '#5C6273',
-            textTransform: 'none',
-            '&:hover': {
-              backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
-            }
-          }}
-        >
-          Close
-        </Button>
-        
-        {report.status.toLowerCase() === 'pending' && (
+        {(report.status.toUpperCase() === "PENDING") && (
           <>
             <Button
-              onClick={() => onReject(report)}
+              onClick={handleClose}
               size="small"
               variant="outlined"
-              color="error"
-              sx={{ 
-                textTransform: 'none',
-                borderRadius: '4px',
-                fontWeight: 400,
+              startIcon={<WarningAmber fontSize="small" />}
+              sx={{
+                borderRadius: "8px",
+                fontWeight: 500,
+                color: theme.palette.error.main,
               }}
             >
-              Reject
+              Reject Report
             </Button>
             <Button
-              onClick={() => onApprove(report)}
+              onClick={handleClose}
               size="small"
-              variant="contained"
-              color="primary"
-              sx={{ 
-                textTransform: 'none',
-                borderRadius: '4px',
-                boxShadow: 'none',
-                fontWeight: 400,
+              variant="outlined"
+              startIcon={<Check fontSize="small" />}
+              sx={{
+                borderRadius: "8px",
+                fontWeight: 500,
+                color: theme.palette.success.main,
               }}
             >
-              Approve
+              Approve Report
             </Button>
           </>
         )}
       </DialogActions>
-    </StyledDialog>
+    </ReportedIdeaDialog>
   )
 }
 
-export default ReportedIdeaDetailsDialog

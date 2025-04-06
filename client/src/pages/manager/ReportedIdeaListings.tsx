@@ -21,57 +21,10 @@ import {
   alpha,
 } from "@mui/material"
 import { Visibility, ChevronLeft, ChevronRight, FirstPage, LastPage } from "@mui/icons-material"
-import ReportedIdeaDetailsDialog from "../../components/utils/ReportedIdeaDetailsDialog"
+import { ReportedIdeaDetailsDialog } from "../../components/utils/ReportedIdeaDetailsDialog"
 import { BodyTableCell, CustomTableCell } from "../../styles/customStyles"
-
-const StatusChip = styled(Chip)<{ status: string }>(({ theme, status }) => ({
-  fontWeight: 500,
-  fontSize: "0.75rem",
-  backgroundColor:
-    status === "approved" || status === "APPROVED"
-      ? alpha(theme.palette.success.main, 0.2)
-      : status === "rejected"
-        ? alpha(theme.palette.error.main, 0.2)
-        : alpha(theme.palette.warning.main, 0.2),
-  color:
-    status === "approved" || status === "APPROVED"
-      ? theme.palette.success.dark
-      : status === "rejected"
-        ? theme.palette.error.dark
-        : theme.palette.warning.dark,
-  border: `1px solid ${
-    status === "approved" || status === "APPROVED"
-      ? theme.palette.success.main
-      : status === "rejected"
-        ? theme.palette.error.main
-        : theme.palette.warning.main
-  }`,
-  height: 24,
-}))
-
-// Types
-interface Idea {
-  id: number
-  title: string
-  description: string
-}
-
-interface User {
-  id: number
-  fullname: string
-  email: string
-}
-
-export interface ReportedIdea {
-  id: number
-  ideaId: number
-  reportedByUserId: number
-  reason: string
-  createdAt: string
-  status: string
-  idea: Idea
-  reportedByUser: User
-}
+import { ReportStatusChip } from "../../styles/customStyles"
+import { ReportedIdeaInfo } from "../../types/idea"
 
 const reportedIdeasData = {
   success: true,
@@ -172,10 +125,10 @@ const reportedIdeasData = {
 const ReportedIdeaListings: React.FC = () => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
-  const [reports, setReports] = useState<ReportedIdea[]>(reportedIdeasData.result)
+  const [reports, setReports] = useState<ReportedIdeaInfo[]>(reportedIdeasData.result)
   const [page, setPage] = useState(1)
   const [rowsPerPage] = useState(5)
-  const [selectedReport, setSelectedReport] = useState<ReportedIdea | null>(null)
+  const [selectedReport, setSelectedReport] = useState<ReportedIdeaInfo | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
 
   // Calculate pagination
@@ -185,18 +138,18 @@ const ReportedIdeaListings: React.FC = () => {
   const totalPages = Math.ceil(reports.length / rowsPerPage)
 
   // Handle actions
-  const handleView = (report: ReportedIdea) => {
+  const handleView = (report: ReportedIdeaInfo) => {
     console.log("View report details:", report)
     setSelectedReport(report)
     setDialogOpen(true)
   }
 
-  const handleApprove = (report: ReportedIdea) => {
+  const handleApprove = (report: ReportedIdeaInfo) => {
     console.log("Approve report:", report)
     setReports(reports.map((r) => (r.id === report.id ? { ...r, status: "APPROVED" } : r)))
   }
 
-  const handleReject = (report: ReportedIdea) => {
+  const handleReject = (report: ReportedIdeaInfo) => {
     console.log("Reject report:", report)
     setReports(reports.map((r) => (r.id === report.id ? { ...r, status: "rejected" } : r)))
   }
@@ -277,7 +230,7 @@ const ReportedIdeaListings: React.FC = () => {
                   <Typography variant="body2">{report.reportedByUser.fullname}</Typography>
                 </BodyTableCell>
                 <BodyTableCell align="center">
-                  <StatusChip size="small" label={report.status.toLowerCase()} status={report.status.toLowerCase()} />
+                  <ReportStatusChip size="small" label={report.status.toLowerCase()} status={report.status.toLowerCase()} />
                 </BodyTableCell>
                 <BodyTableCell align="center">
                   <Box sx={{ display: "flex", justifyContent: "center", gap: 1 }}>
@@ -312,10 +265,8 @@ const ReportedIdeaListings: React.FC = () => {
       {/* Details Dialog */}
       <ReportedIdeaDetailsDialog
         open={dialogOpen}
-        onClose={handleCloseDialog}
         report={selectedReport}
-        onApprove={handleApprove}
-        onReject={handleReject}
+        onClose={handleCloseDialog}
       />
     </>
   )

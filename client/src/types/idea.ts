@@ -45,3 +45,28 @@ export interface Vote {
   userId: number | undefined;
   type: string;
 }
+
+
+// Types
+interface ReportedIdea {
+  id: number
+  title: string
+  description: string
+}
+
+interface ReportUser {
+  id: number
+  fullname: string
+  email: string
+}
+
+export interface ReportedIdeaInfo {
+  id: number
+  ideaId: number
+  reportedByUserId: number
+  reason: string
+  createdAt: string
+  status: string
+  idea: ReportedIdea
+  reportedByUser: ReportUser
+}
