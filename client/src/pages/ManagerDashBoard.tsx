@@ -34,6 +34,7 @@ import { useDepartmentStore } from "../stores/useDepartmentsStore";
 import { useIdeaStore } from "../stores/useIdeaStore";
 import { useCategoryStore } from "../stores/useCategoriesStore";
 import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
+import useReportedIdeas from "../hooks/ideas/useReportedIdeas";
 
 // Mock data - would be fetched from API in real implementation
 const dashboardData = {
@@ -52,8 +53,6 @@ const dashboardData = {
   },
 };
 
-const reportedCount = 2;
-
 const ManagerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [tabValue, setTabValue] = useState(0);
@@ -66,6 +65,13 @@ const ManagerDashboard: React.FC = () => {
   const { idealist, ideaListLoading } = useIdeaStore();
   const { categories } = useCategoryStore();
   const { exportIdeas } = useManagerReport();
+  const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas()
+
+  const pendingCount = reports.filter(report => report.status.toLowerCase() === "pending").length;
+
+  useEffect(() => {
+    fetchReportedIdeas();
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -206,12 +212,12 @@ const ManagerDashboard: React.FC = () => {
           />
           <Tab
             icon={<ReportIcon />}
-            label={`Reported Ideas ${reportedCount > 0 ? `(${reportedCount})` : ""
+            label={`Reported Ideas ${pendingCount > 0 ? `(${pendingCount})` : ""
               }`}
             iconPosition="start"
             sx={{
               "& .MuiTab-iconWrapper": {
-                color: reportedCount > 0 ? "error.main" : "inherit",
+                color: pendingCount > 0 ? "error.main" : "inherit",
               },
               color: tabValue === 1 ? "secondary.main" : "gray",
               "&.Mui-selected": {
@@ -257,7 +263,11 @@ const ManagerDashboard: React.FC = () => {
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>
-        <ReportedIdeaListings/>
+        <ReportedIdeaListings
+          reports={reports}
+          reportsloading={reportsloading}
+          fetchReportedIdeas={fetchReportedIdeas}
+        />
       </TabPanel>
 
       <TabPanel value={tabValue} index={2}>

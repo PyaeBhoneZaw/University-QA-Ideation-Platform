@@ -22,6 +22,7 @@ import {
   ReportedIdeaSectionLabel,
   ReportedIdeaCard,
 } from "../../styles/customStyles"
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import { ReportedIdeaInfo } from "../../types/idea"
 import theme from "../../theme/theme"
 
@@ -29,12 +30,14 @@ interface ReportedIdeaDetailsDialogProps {
   open: boolean,
   report: ReportedIdeaInfo | null,
   onClose: () => void,
+  fetchReportedIdeas: () => void,
 }
 
 export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps> = ({
   open,
   onClose,
   report,
+  fetchReportedIdeas,
 }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
 
@@ -88,16 +91,27 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
           </Typography>
 
           <ReportedIdeaCard elevation={0}>
-            <Typography
-              variant="h6"
-              fontWeight={600}
-              sx={{
-                mb: 1.5,
-                color: theme.palette.text.primary,
-              }}
-            >
-              {report.idea.title}
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <Typography
+                variant="h6"
+                fontWeight={600}
+                sx={{
+                  mb: 1.5,
+                  color: theme.palette.text.primary,
+                }}
+              >
+                {report.idea.title}
+              </Typography>
+              <IconButton
+                size="small"
+                sx={{ mb: 1.5 }}
+                onClick={() =>
+                  window.open(`/ideas/${report.idea.id}`, '_blank')
+                }
+              >
+                <OpenInFullIcon fontSize="small" />
+              </IconButton>
+            </Box>
             <Typography
               variant="body1"
               sx={{
