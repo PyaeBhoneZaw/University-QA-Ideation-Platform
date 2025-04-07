@@ -9,12 +9,19 @@ async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
     name: string;
     ideasCount: number;
   }[] = await prisma.$queryRaw`
-    SELECT d.id AS id, d.name AS name, COUNT(i.id)::INT AS "ideasCount"
-    FROM departments d
-    LEFT JOIN users u ON d.id = u.department_id
-    LEFT JOIN ideas i ON u.id = i."Author_Id"
-    WHERE i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
-    GROUP BY d.id
+   SELECT
+    d.id as id,
+    d.name AS name,
+    COUNT(i.id)::int AS "ideasCount"
+  FROM
+    "departments" d
+  LEFT JOIN
+    "users" u ON d.id = u.department_id
+  LEFT JOIN
+    "ideas" i ON u.id = i."Author_Id"
+  WHERE
+    i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+  GROUP BY d.id;
   `;
   if (!ideasByDepartment.length) {
     logger.error('Ideas by department not found');
@@ -29,11 +36,17 @@ async function getContributorsByDepartment(startDate: Date, finalDate: Date) {
     name: string;
     contributorCount: number;
   }[] = await prisma.$queryRaw`
-    SELECT d.id AS id, d.name AS name, COUNT(u.id)::INT AS "contributorCount"
+    WITH user_ideas AS (
+      select u.id as user_id, u.department_id as department_id
+      from users u
+      left join ideas i on u.id = i."Author_Id"
+      where i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+    )
+    SELECT d.id AS id, d.name AS name, COUNT(DISTINCT ui.user_id)::INT AS "contributorCount"
     FROM departments d
-    LEFT JOIN users u ON d.id = u.department_id
-    WHERE u.is_deleted = false AND 
+    LEFT JOIN user_ideas ui ON d.id = ui.department_id
     GROUP BY d.id
+    ORDER BY d.id
   `;
   if (!contributorsByDepartment.length) {
     logger.error('Contributors by department not found');
@@ -98,22 +111,8 @@ export async function getQAManagerReports() {
       categoryDistribution,
     ] = await Promise.all([
       prisma.idea.count(),
-      prisma.department.count({
-        where: {
-          user: {
-            some: {
-              isDeleted: false,
-            },
-          },
-        },
-      }),
-      prisma.category.findMany({
-        select: {
-          id: true,
-          name: true,
-          ideas: true,
-        },
-      }),
+      prisma.department.count(),
+      prisma.category.count(),
       prisma.idea.count({
         where: {
           comments: {
@@ -148,11 +147,7 @@ export async function getQAManagerReports() {
     return {
       totalIdeas,
       activeDepartments,
-      categories: categories.map((category) => ({
-        id: category.id,
-        name: category.name,
-        ideaCount: category.ideas.length,
-      })),
+      categories,
       ideasWithoutComments,
       anonymousIdeas,
       pendingReviewIdeas,
