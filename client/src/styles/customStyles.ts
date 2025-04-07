@@ -352,15 +352,15 @@ export const ReportStatusChip = styled(Chip)<{ status: string }>(({ theme, statu
   fontWeight: 500,
   fontSize: "0.75rem",
   backgroundColor:
-    status === "approved" || status === "APPROVED"
+    status.toLowerCase() === "approved"
       ? alpha(theme.palette.success.main, 0.2)
-      : status === "rejected"
+      : status.toLowerCase() === "rejected"
         ? alpha(theme.palette.error.main, 0.2)
         : alpha(theme.palette.warning.main, 0.2),
   color:
-    status === "approved" || status === "APPROVED"
+    status.toLowerCase() === "approved"
       ? theme.palette.success.dark
-      : status === "rejected"
+      : status.toLowerCase() === "rejected"
         ? theme.palette.error.dark
         : theme.palette.warning.dark,
   height: 24,
