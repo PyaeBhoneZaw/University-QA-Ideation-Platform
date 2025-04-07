@@ -51,8 +51,13 @@ const StaffDialog = ({
     updateStaff,
   } = useAdmin();
   const { staffLoading, user, setUser } = useUserStore();
+
   const theme = useTheme();
+
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
+  // Determine if department should be shown based on role
+  const showDepartment = user?.role !== "QA_MANAGER";
 
   useEffect(() => {
     if (mode === "edit" && staffData) {
@@ -63,8 +68,8 @@ const StaffDialog = ({
         email: "",
         phone: "",
         password: "",
-        role: "",
-        departmentId: "",
+        role: "STAFF",
+        departmentId: null,
       });
     }
   }, [open, mode, staffData, setUser]);
@@ -72,6 +77,7 @@ const StaffDialog = ({
   const handleShowPassword = () => {
     setShowPassword(!showPassword);
   };
+
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     console.log(user);
     e.preventDefault();
@@ -96,37 +102,38 @@ const StaffDialog = ({
         paper: {
           component: "form",
           onSubmit: async (e: React.FormEvent<HTMLFormElement>) => {
-            await handleSave(e);
+            return await handleSave(e);
           },
+          style: { minWidth: fullScreen ? "auto" : 500 },
         },
       }}
     >
       <DialogTitle
-        fontFamily={theme.typography.fontFamily[1]}
+        //fontFamily={theme.typography.fontFamily[1]}
         sx={{
           fontWeight: "bold",
-          color: "secondary.main",
+          color: "#fff",
+          bgcolor: "secondary.main",
         }}
       >
         {mode === "add" ? "Register New Staff" : "Edit Staff Info"}
       </DialogTitle>
       <DialogContent dividers>
         <Box display="flex" justifyContent="center">
-          <Box>
+          <Box width="100%">
             <Box
               display="flex"
               flexDirection={{ xs: "column", md: "row" }}
               justifyContent="space-between"
               gap={2}
               flexWrap="wrap"
-              pt={3}
               pb={1}
             >
               <Box
                 display="flex"
                 flexDirection="column"
                 gap={1}
-                width={{ xs: "100%", md: "45%" }}
+                width={{ xs: "100%" }}
               >
                 <label htmlFor="fullname"> Name *</label>
                 <CustomTextField
@@ -146,7 +153,7 @@ const StaffDialog = ({
                 display="flex"
                 flexDirection="column"
                 gap={1}
-                width={{ xs: "100%", md: "45%" }}
+                width={{ xs: "100%" }}
               >
                 <label htmlFor="email"> Email Address *</label>
                 <CustomTextField
@@ -174,7 +181,7 @@ const StaffDialog = ({
                 display="flex"
                 flexDirection="column"
                 gap={1}
-                width={{ xs: "100%", md: "45%" }}
+                width={{ xs: "100%" }}
               >
                 <label htmlFor="phone"> Phone </label>
                 <CustomTextField
@@ -191,7 +198,7 @@ const StaffDialog = ({
                   size="small"
                   color="secondary"
                   fullWidth
-                  value={user.phone}
+                  value={user?.phone}
                   onChange={handleUserFieldOnChange}
                   helperText={
                     phoneNumError
@@ -201,35 +208,41 @@ const StaffDialog = ({
                   error={phoneNumError}
                 />
               </Box>
-              <Box
-                display="flex"
-                flexDirection="column"
-                gap={1}
-                width={{ xs: "100%", md: "45%" }}
-              >
-                <label htmlFor="password"> Password *</label>
-                <PasswordField
-                  required
-                  type={showPassword ? "text" : "password"}
-                  id="password"
-                  name="password"
-                  size="small"
-                  color="secondary"
-                  fullWidth
-                  value={user?.password}
-                  onChange={handleUserFieldOnChange}
-                  endAdornment={
-                    <InputAdornment position="end">
-                      <IconButton onClick={handleShowPassword}>
-                        {showPassword ? <Visibility /> : <VisibilityOff />}
-                      </IconButton>
-                    </InputAdornment>
-                  }
-                />
-              </Box>
+              {mode === "add" && (
+                <Box
+                  display="flex"
+                  flexDirection="column"
+                  gap={1}
+                  width={{ xs: "100%" }}
+                >
+                  <label htmlFor="password"> Password *</label>
+                  <PasswordField
+                    required
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    name="password"
+                    size="small"
+                    color="secondary"
+                    fullWidth
+                    value={user?.password}
+                    onChange={handleUserFieldOnChange}
+                    endAdornment={
+                      <InputAdornment position="end">
+                        <IconButton onClick={handleShowPassword}>
+                          {showPassword ? <Visibility /> : <VisibilityOff />}
+                        </IconButton>
+                      </InputAdornment>
+                    }
+                  />
+                </Box>
+              )}
             </Box>
             <Box
               display="flex"
+              flexDirection={{
+                xs: "column",
+                md: showDepartment ? "row" : "column",
+              }}
               justifyContent="space-between"
               gap={2}
               flexWrap="wrap"
@@ -239,7 +252,7 @@ const StaffDialog = ({
                 display="flex"
                 flexDirection="column"
                 gap={1}
-                width={{ xs: "100%", md: "45%" }}
+                width={{ xs: "100%" }}
               >
                 <label htmlFor="role"> Role *</label>
                 <Select
@@ -258,12 +271,13 @@ const StaffDialog = ({
                   <MenuItem value="STAFF">Staff</MenuItem>
                 </Select>
               </Box>
-              {staffData && staffData?.role !== "QA_MANAGER" && (
+
+              {showDepartment && (
                 <Box
                   display="flex"
                   flexDirection="column"
                   gap={1}
-                  width={{ xs: "100%", md: "45%" }}
+                  width={{ xs: "100%" }}
                 >
                   <label htmlFor="departmentId">Department *</label>
                   <Select

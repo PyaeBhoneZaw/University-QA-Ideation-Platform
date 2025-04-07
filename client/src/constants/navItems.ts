@@ -56,6 +56,12 @@ export const managerNavItems: NavItem[] = [
     text: "Terms and Conditions",
     link: "/terms",
   },
+
+  {
+    icon: WorkspacesIcon,
+    text: "Staff",
+    link: "/staff",
+  },
 ];
 
 export const coordinatorNavItems: NavItem[] = [

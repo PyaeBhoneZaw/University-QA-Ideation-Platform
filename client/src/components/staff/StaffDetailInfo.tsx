@@ -9,6 +9,9 @@ import {
   Avatar,
   useTheme,
   useMediaQuery,
+  Chip,
+  alpha,
+  Theme,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -21,6 +24,24 @@ interface StaffDetailModalProps {
   staff: User | null;
 }
 
+export const getStatusColor = (
+  isBlocked: boolean,
+  isDisabled: boolean,
+  theme: Theme
+) => {
+  if (isBlocked) return theme.palette.error.main;
+  if (isDisabled) return theme.palette.warning.main;
+  if (isDisabled && isBlocked) return theme.palette.error.main;
+  return theme.palette.success.main;
+};
+
+export const getStatusLabel = (isBlocked: boolean, isDisabled: boolean) => {
+  if (isBlocked && isDisabled) return "Blocked/Disabled";
+  if (isBlocked) return "Blocked";
+  if (isDisabled) return "Disabled";
+  return "Active";
+};
+
 const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   open,
   onClose,
@@ -31,31 +52,21 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   if (!staff) return null;
 
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const getStatusColor = (isBlocked: boolean, isDisabled: boolean) => {
-    if (isBlocked) return theme.palette.error.main;
-    if (isDisabled) return theme.palette.warning.main;
-    return theme.palette.success.main;
-  };
 
-  const getStatusLabel = (isBlocked: boolean, isDisabled: boolean) => {
-    if (isBlocked && isDisabled) return "Blocked & Disabled";
-    if (isBlocked) return "Blocked";
-    if (isDisabled) return "Disabled";
-    return "Active";
-  };
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="md"
-      fullWidth
+      fullScreen={fullScreen}
       slotProps={{
         paper: {
           elevation: 3,
           sx: {
             borderRadius: 2,
             overflow: "hidden",
+            minWidth: fullScreen ? "auto" : "550px",
           },
         },
       }}
@@ -82,33 +93,57 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
       </DialogTitle>
 
       <DialogContent sx={{ p: 3, m: 2 }}>
-        <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
-          <Avatar
+        <Box
+          sx={{
+            mb: 5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            p: 2,
+          }}
+        >
+          <Box display="flex" alignItems="center">
+            <Avatar
+              sx={{
+                width: 60,
+                height: 60,
+                bgcolor: "#4a4a5a",
+                mr: 2.5,
+              }}
+            />
+            <Box>
+              <Typography
+                variant="h6"
+                component="h1"
+                fontWeight="500"
+                color="secondary"
+              >
+                {staff?.fullname}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="primary.dark"
+                component="h1"
+                fontWeight="500"
+              >
+                {staff?.role}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Chip
+            label={getStatusLabel(staff?.isBlocked, staff?.isDisabled)}
+            size="small"
             sx={{
-              width: 60,
-              height: 60,
-              bgcolor: "#4a4a5a",
-              mr: 2.5,
+              height: "20px",
+              px: 1,
+              backgroundColor: alpha(
+                getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
+                0.2
+              ),
+              color: getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
             }}
           />
-          <Box>
-            <Typography
-              variant="h6"
-              component="h1"
-              fontWeight="500"
-              color="secondary"
-            >
-              {staff?.fullname}
-            </Typography>
-            <Typography
-              variant="body2"
-              color="primary.dark"
-              component="h1"
-              fontWeight="500"
-            >
-              {staff?.role}
-            </Typography>
-          </Box>
         </Box>
 
         <Box>

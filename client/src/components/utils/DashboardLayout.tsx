@@ -16,6 +16,8 @@ import {
   useTheme,
   Container,
   Button,
+  Drawer,
+  ListItem,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
@@ -38,6 +40,8 @@ import useAdmin from "../../hooks/useAdmin";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { useDepartmentStore } from "../../stores/useDepartmentsStore";
 import { useUserStore } from "../../stores/useUserStore";
+import { NavItemBtn, NavList } from "../../styles/customStyles";
+import { CancelOutlined, CancelRounded, Close } from "@mui/icons-material";
 
 //const drawerWidth = 220;
 
@@ -67,9 +71,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   };
 
-  // const handleDrawerToggle = () => {
-  //   setMobileOpen(!mobileOpen);
-  // };
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -100,31 +104,38 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   };
 
-  // const drawer = (
-  //   <Box sx={{ width: drawerWidth, p: 2, marginTop: "4rem" }}>
-  //     <NavList>
-  //       {getNavItems().map((navItem) => {
-  //         return (
-  //           <ListItem disablePadding key={`${navItem.text}-${navItem.link}`}>
-  //             <NavItemBtn
-  //               onClick={() => {
-  //                 navigate(navItem.link);
-  //               }}
-  //             >
-  //               <ListItemIcon sx={{ minWidth: "auto", mb: 1 }}>
-  //                 {" "}
-  //                 <navItem.icon color="primary" />
-  //               </ListItemIcon>
-  //               <ListItemText primary={navItem.text} />
-  //             </NavItemBtn>
-  //           </ListItem>
-  //         );
-  //       })}
-  //     </NavList>
-  //   </Box>
-  // );
+  const drawer = (
+    <Box
+      sx={{
+        width: "100%",
+        p: 2,
+        marginTop: "4rem",
+      }}
+    >
+      <NavList>
+        {getNavItems().map((navItem) => {
+          return (
+            <ListItem disablePadding key={`${navItem.text}-${navItem.link}`}>
+              <NavItemBtn
+                onClick={() => {
+                  navigate(navItem.link);
+                  setMobileOpen(false);
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: "auto", mb: 1 }}>
+                  {" "}
+                  <navItem.icon color="primary" />
+                </ListItemIcon>
+                <ListItemText primary={navItem.text} />
+              </NavItemBtn>
+            </ListItem>
+          );
+        })}
+      </NavList>
+    </Box>
+  );
 
-  React.useEffect(() => { }, []);
+  React.useEffect(() => {}, []);
   return (
     <React.Fragment>
       <Box sx={{ display: "flex" }}>
@@ -132,33 +143,45 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
         <AppBar
           position="fixed"
-          sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+          sx={{
+            zIndex: (theme) => theme.zIndex.drawer + 1,
+          }}
           color="secondary"
         >
-          <Toolbar>
-            <IconButton
-              color="inherit"
-              aria-label="open drawer"
-              edge="start"
-              //onClick={handleDrawerToggle}
-              sx={{ mr: 2, display: { md: "none" } }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginRight: "8px",
-                height: "50px",
-                width: "50px",
-                backgroundColor: "white",
-                borderRadius: "50%",
-                boxShadow: 1,
-              }}
-            >
-              <img
+          <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+            <Box display="flex" alignItems="center">
+              <IconButton
+                color="inherit"
+                aria-label="open drawer"
+                edge="start"
+                onClick={handleDrawerToggle}
+                sx={{
+                  mr: 2,
+                  display: { md: "none" },
+                  transition: "all 0.3s ease-in-out",
+                  transform: "rotate(0deg)",
+                }}
+              >
+                {mobileOpen ? <Close /> : <MenuIcon />}
+              </IconButton>
+              <Box
+                sx={{
+                  fontWeight: "bold",
+                  mr: 4,
+                  fontSize: "1.2rem",
+                  color: theme.palette.primary.main,
+                  // display: "flex",
+                  // alignItems: "center",
+                  // justifyContent: "center",
+                  // marginRight: "8px",
+                  // height: "50px",
+                  // width: "50px",
+                  // backgroundColor: "white",
+                  // borderRadius: "50%",
+                  // boxShadow: 1,
+                }}
+              >
+                {/* <img
                 src={logo}
                 alt="University Logo"
                 style={{
@@ -166,26 +189,40 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   width: "40px",
                   objectFit: "contain",
                 }}
-              />
+              /> */}
+                LOGO
+              </Box>
             </Box>
-            <Typography variant="h5" fontWeight={600} color="text.main" marginLeft={1} marginRight={5}>
+            {/* <Typography
+              variant="h5"
+              fontWeight={600}
+              color="text.main"
+              marginLeft={1}
+              marginRight={5}
+            >
               University of Smith
-            </Typography>
+            </Typography> */}
             <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
               {getNavItems()?.map((navItem) => (
                 <Button
                   key={navItem.text}
                   onClick={() => navigate(navItem.link)}
                   sx={{
+                    fontFamily: theme.typography.fontFamily[1],
+                    fontSize: 16,
                     my: 2,
                     color: "white",
                     display: "block",
-                    borderBottom: location.pathname === navItem.link ? '2px solid' : 'none',
+                    borderBottom:
+                      location.pathname === navItem.link ? "2px solid" : "none",
                     borderRadius: 0,
-                    '&:hover': {
-                      backgroundColor: 'transparent',
-                      borderBottom: location.pathname === navItem.link ? '2px solid' : 'none',
-                    }
+                    "&:hover": {
+                      backgroundColor: "transparent",
+                      borderBottom:
+                        location.pathname === navItem.link
+                          ? "2px solid"
+                          : "none",
+                    },
                   }}
                 >
                   {navItem.text}
@@ -198,9 +235,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <Typography variant="body2" color="text.main">
                   {user?.role !== "ADMIN"
                     ? user?.fullname.substring(
-                      0,
-                      user?.fullname.indexOf(" ") + 1
-                    )
+                        0,
+                        user?.fullname.indexOf(" ") + 1
+                      )
                     : user?.fullname}
                 </Typography>
                 <Typography variant="body2" color="primary.dark">
@@ -223,40 +260,24 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <Container>{children}</Container>
         </Box>
 
-        {/* <Box component="nav">
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={handleDrawerToggle}
-          ModalProps={{ keepMounted: true }}
-          sx={{
-            display: { xs: "block", md: "none" },
-            "& .MuiDrawer-paper": {
-              width: drawerWidth,
-              backgroundColor: theme.palette?.primary.light,
-            },
-          }}
-        >
-          {drawer}
-        </Drawer>
-
-        <Drawer
-          variant="permanent"
-          sx={{
-            display: { xs: "none", md: "block" },
-            "& .MuiDrawer-paper": {
-              boxShadow: 5,
-              width: drawerWidth,
-              boxSizing: "border-box",
-              overflowX: "hidden",
-              backgroundColor: theme.palette?.primary?.light,
-            },
-          }}
-          open
-        >
-          {drawer}
-        </Drawer>
-      </Box> */}
+        <Box component="nav">
+          <Drawer
+            variant="temporary"
+            open={mobileOpen}
+            onClose={handleDrawerToggle}
+            ModalProps={{ keepMounted: true }}
+            sx={{
+              display: { xs: "block", md: "none" },
+              "& .MuiDrawer-paper": {
+                width: "100%",
+                height: "100%",
+                backgroundColor: theme.palette?.common.white,
+              },
+            }}
+          >
+            {drawer}
+          </Drawer>
+        </Box>
 
         {/* <Box
         component="main"
@@ -294,7 +315,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         aria-labelledby="profile-menu-button"
       >
         <MenuList>
-          <MenuItem onClick={() => { navigate("/me"); }}>
+          <MenuItem
+            onClick={() => {
+              navigate("/me");
+            }}
+          >
             <ListItemIcon>
               <PersonIcon fontSize="small" />
             </ListItemIcon>

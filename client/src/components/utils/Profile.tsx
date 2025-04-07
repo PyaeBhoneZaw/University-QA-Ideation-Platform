@@ -14,11 +14,15 @@ import {
   Button,
   Skeleton,
   Alert,
+  Chip,
+  alpha,
+  useTheme,
 } from "@mui/material";
 import theme from "../../theme/theme";
 import useAuth from "../../hooks/useAuth";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
+import { getStatusColor, getStatusLabel } from "../staff/StaffDetailInfo";
 
 export const ProfileField = ({
   label,
@@ -67,6 +71,7 @@ export default function UserProfile() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const { idealist } = useIdeaStore();
+  const theme = useTheme();
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -84,7 +89,7 @@ export default function UserProfile() {
   }, []);
 
   const userIdeaCount = idealist.filter(
-    (idea) => idea.authorId === userData.id
+    (idea) => idea?.authorId === userData?.id
   ).length;
 
   const goBack = () => {
@@ -100,7 +105,12 @@ export default function UserProfile() {
       <Container maxWidth="md" sx={{ py: 4 }}>
         <DashboardPaperCard sx={{ p: 5 }}>
           <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
-            <Skeleton variant="circular" width={60} height={60} sx={{ mr: 2.5 }} />
+            <Skeleton
+              variant="circular"
+              width={60}
+              height={60}
+              sx={{ mr: 2.5 }}
+            />
             <Box>
               <Skeleton variant="text" width={150} height={30} />
               <Skeleton variant="text" width={100} height={20} />
@@ -145,33 +155,70 @@ export default function UserProfile() {
     <ThemeProvider theme={theme}>
       <Container maxWidth="md" sx={{ py: 4 }}>
         <DashboardPaperCard sx={{ p: 5 }}>
-          <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
-            <Avatar
-              sx={{
-                width: 60,
-                height: 60,
-                bgcolor: "#4a4a5a",
-                mr: 2.5,
-              }}
-            />
-            <Box>
-              <Typography
-                variant="h6"
-                component="h1"
-                fontWeight="500"
-                color="secondary"
-              >
-                {userData.fullname}
-              </Typography>
-              <Typography
-                variant="body2"
-                color="primary.dark"
-                component="h1"
-                fontWeight="500"
-              >
-                {userData.role}
-              </Typography>
+          <Box
+            sx={{
+              mb: 5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              p: 2,
+            }}
+          >
+            <Box display="flex" alignItems="center">
+              <Avatar
+                sx={{
+                  width: 60,
+                  height: 60,
+                  bgcolor: "#4a4a5a",
+                  mr: 2.5,
+                }}
+              />
+              <Box>
+                <Typography
+                  variant="h6"
+                  component="h1"
+                  fontWeight="500"
+                  color="secondary"
+                >
+                  {userData?.fullname}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="primary.dark"
+                  component="h1"
+                  fontWeight="500"
+                >
+                  {userData?.role}
+                </Typography>
+              </Box>
             </Box>
+
+            {userData?.role === "STAFF" && (
+              <Chip
+                label={getStatusLabel(
+                  userData?.isBlocked,
+                  userData?.isDisabled
+                )}
+                size="small"
+                sx={{
+                  height: "20px",
+                  px: 1,
+                  backgroundColor: alpha(
+                    getStatusColor(
+                      userData?.isBlocked,
+                      userData?.isDisabled,
+                      theme
+                    ),
+                    0.2
+                  ),
+                  color: getStatusColor(
+                    userData?.isBlocked,
+                    userData?.isDisabled,
+                    theme
+                  ),
+                }}
+              />
+            )}
           </Box>
 
           <Box>

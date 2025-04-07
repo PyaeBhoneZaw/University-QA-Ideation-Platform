@@ -16,16 +16,13 @@ import {
   CircularProgress,
   SelectChangeEvent,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
-import DownloadIcon from "@mui/icons-material/Download";
 import { Category } from "../../types/category";
 import { Department } from "../../types/department";
 import {
   useManagerReport,
   FilterState,
 } from "../../hooks/reports/manager/useManagerReport";
-import { useIdeaStore } from "../../stores/useIdeaStore";
 import { CloudDownloadRounded } from "@mui/icons-material";
 
 interface IdeaListingFilterProps {

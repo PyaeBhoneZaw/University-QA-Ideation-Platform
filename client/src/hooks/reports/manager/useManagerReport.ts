@@ -71,10 +71,30 @@ export const useManagerReport = () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/ideas/download`, {
         withCredentials: true,
+        responseType: "blob",
       });
-      console.log("Downloaded ideas:", response.data);
+
+      const blob = new Blob([response.data], { type: "application/zip" });
+
+      const link = document.createElement("a");
+      const url = window.URL.createObjectURL(blob);
+      link.href = url;
+
+      // set file name
+      const contentDisposition = response.headers["content-disposition"];
+      const filenameMatch = contentDisposition?.match(/filename="?(.+\.zip)"?/);
+      const filename = filenameMatch?.[1] || "ideas-export.zip";
+
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      showSuccessMessage("Ideas and attachments downloaded!");
     } catch (error) {
-      console.error(error);
+      console.error("Download failed:", error);
       showErrorMessage(error);
     } finally {
       setExportInProgress(false);
