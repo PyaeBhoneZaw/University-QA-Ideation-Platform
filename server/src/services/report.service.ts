@@ -123,7 +123,6 @@ export async function getBrowserUsageStats() {
     };
   } catch (error) {
     logger.error(error, 'Error getting browser usage stats');
-    // Return sample data as fallback
     return {
       browserStats: [
         { browser: 'Chrome', count: 25, percentage: 50 },
