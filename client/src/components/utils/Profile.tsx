@@ -6,32 +6,31 @@ import {
   Avatar,
   Box,
   Container,
-  Paper,
   Typography,
-  ThemeProvider,
   useMediaQuery,
   Divider,
   Button,
   Skeleton,
-  Alert,
   Chip,
   alpha,
   useTheme,
 } from "@mui/material";
+
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import KeyIcon from "@mui/icons-material/Key";
 import theme from "../../theme/theme";
 import useAuth from "../../hooks/useAuth";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
 import { getStatusColor, getStatusLabel } from "../staff/StaffDetailInfo";
+import { ProfileField } from "./ProfileField";
 
-export const ProfileField = ({
-  label,
-  value,
+const SecurityFieldWithAction = ({
   isMobile,
+  onChangePassword,
 }: {
-  label: string;
-  value: string;
   isMobile: boolean;
+  onChangePassword: () => void;
 }) => {
   return (
     <>
@@ -40,25 +39,82 @@ export const ProfileField = ({
           display: "flex",
           flexDirection: isMobile ? "column" : "row",
           justifyContent: isMobile ? "flex-start" : "space-between",
-          alignItems: isMobile ? "start" : "center",
+          alignItems: isMobile ? "flex-start" : "center",
           p: 2,
+          gap: isMobile ? 1 : 0,
+          background: alpha(theme.palette.secondary.light, 0.05),
         }}
       >
-        <Typography
-          variant="body1"
-          color="text.primary"
-          fontWeight="bold"
-          sx={{ flex: 1, minWidth: "120px" }}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            minWidth: "120px",
+          }}
         >
-          {label}
-        </Typography>
-        <Typography
-          variant="body1"
-          color={theme.palette.grey[600]}
-          sx={{ flex: 2, textAlign: "right", paddingRight: 2 }}
-        >
-          {value}
-        </Typography>
+          <LockOutlinedIcon
+            sx={{ mr: 1, color: theme.palette.secondary.main, fontSize: 20 }}
+          />
+          <Typography variant="body1" color="text.primary" fontWeight="bold">
+            Password
+          </Typography>
+        </Box>
+
+        {isMobile ? (
+          <Box sx={{ width: "100%" }}>
+            <Typography
+              variant="body1"
+              color={theme.palette.grey[600]}
+              sx={{ mb: 1 }}
+            >
+              ••••••••
+            </Typography>
+            <Button
+              variant="contained"
+              color="warning"
+              size="small"
+              fullWidth
+              startIcon={<KeyIcon />}
+              onClick={onChangePassword}
+              sx={{
+                borderRadius: 2,
+                textTransform: "none",
+              }}
+            >
+              Change
+            </Button>
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "flex-end",
+              alignItems: "center",
+            }}
+          >
+            <Typography
+              variant="body1"
+              color={theme.palette.grey[600]}
+              sx={{ mr: 2 }}
+            >
+              ••••••••
+            </Typography>
+            <Button
+              variant="contained"
+              color="warning"
+              size="small"
+              startIcon={<KeyIcon />}
+              onClick={onChangePassword}
+              sx={{
+                borderRadius: 2,
+                textTransform: "none",
+                minWidth: "120px",
+              }}
+            >
+              Change
+            </Button>
+          </Box>
+        )}
       </Box>
       <Divider sx={{ borderColor: "#eee" }} />
     </>
@@ -69,9 +125,31 @@ export default function UserProfile() {
   const { authme } = useAuth();
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  // const [error, setError] = useState<string | null>(null);
   const { idealist } = useIdeaStore();
   const theme = useTheme();
+
+  // Password change states
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleOpenChangePassword = () => {
+    setChangePasswordOpen(true);
+    // Reset form fields and states
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError(null);
+    setPasswordSuccess(null);
+  };
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -79,8 +157,6 @@ export default function UserProfile() {
       const data = await authme();
       if (data) {
         setUserData(data.result);
-      } else {
-        setError("Failed to fetch user data");
       }
       setLoading(false);
     };
@@ -96,14 +172,14 @@ export default function UserProfile() {
     window.history.back();
   };
 
-  let notAdmin = userData?.role != "ADMIN";
-  let notManager = userData?.role != "QA_MANAGER";
+  let notAdmin = userData?.role !== "ADMIN";
+  let notManager = userData?.role !== "QA_MANAGER";
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   if (loading) {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
-        <DashboardPaperCard sx={{ p: 5 }}>
+        <DashboardPaperCard sx={{ p: 3 }}>
           <Box sx={{ mb: 5, display: "flex", alignItems: "center" }}>
             <Skeleton
               variant="circular"
@@ -132,43 +208,29 @@ export default function UserProfile() {
     );
   }
 
-  if (error) {
-    return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: "center" }}>
-        <DashboardPaperCard sx={{ p: 5 }}>
-          <Alert severity="error" sx={{ mb: 3 }}>
-            {error}
-          </Alert>
-          <Button
-            color="secondary"
-            variant="contained"
-            onClick={() => window.location.reload()}
-          >
-            Retry
-          </Button>
-        </DashboardPaperCard>
-      </Container>
-    );
-  }
-
   return (
-    <ThemeProvider theme={theme}>
+    <>
       <Container maxWidth="md" sx={{ py: 4 }}>
-        <DashboardPaperCard sx={{ p: 5 }}>
+        <DashboardPaperCard sx={{ p: { xs: 2, sm: 5 } }}>
           <Box
             sx={{
               mb: 5,
               display: "flex",
-              alignItems: "center",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "flex-start" : "center",
               justifyContent: "space-between",
-              p: 2,
+              px: 2,
             }}
           >
-            <Box display="flex" alignItems="center">
+            <Box
+              display="flex"
+              alignItems="center"
+              width={isMobile ? "100%" : "auto"}
+            >
               <Avatar
                 sx={{
-                  width: 60,
-                  height: 60,
+                  width: isMobile ? 50 : 60,
+                  height: isMobile ? 50 : 60,
                   bgcolor: "#4a4a5a",
                   mr: 2.5,
                 }}
@@ -203,6 +265,9 @@ export default function UserProfile() {
                 sx={{
                   height: "20px",
                   px: 1,
+                  alignSelf: isMobile ? "flex-start" : "center",
+                  mt: isMobile ? "2rem" : 0,
+                  //ml: isMobile ? "4.5rem" : 0,
                   backgroundColor: alpha(
                     getStatusColor(
                       userData?.isBlocked,
@@ -235,10 +300,10 @@ export default function UserProfile() {
             {userData.departmentId !== null && notAdmin && notManager && (
               <ProfileField
                 label="Department"
-                value={`${userData.department?.name}`}
+                value={userData.department?.name || ""}
                 isMobile={isMobile}
               />
-            )}{" "}
+            )}
             <ProfileField
               label="Phone No"
               value={userData.phone}
@@ -258,15 +323,22 @@ export default function UserProfile() {
                 isMobile={isMobile}
               />
             )}
+            {/* Password Change Field */}
+            <SecurityFieldWithAction
+              isMobile={isMobile}
+              onChangePassword={handleOpenChangePassword}
+            />
           </Box>
 
-          <Box display="flex" justifyContent="center" mt={2}>
+          <Box display="flex" justifyContent="center" mt={4}>
             <Button color="secondary" variant="contained" onClick={goBack}>
               BACK
             </Button>
           </Box>
         </DashboardPaperCard>
       </Container>
-    </ThemeProvider>
+
+      {/* Change Password Dialog */}
+    </>
   );
 }

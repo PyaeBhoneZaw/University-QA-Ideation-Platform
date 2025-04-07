@@ -16,7 +16,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 
 import { User } from "../../types/user";
-import { ProfileField } from "../utils/Profile";
+import { ProfileField } from "../utils/ProfileField";
 
 interface StaffDetailModalProps {
   open: boolean;
