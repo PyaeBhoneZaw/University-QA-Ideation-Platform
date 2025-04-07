@@ -27,8 +27,8 @@ export function buildApp() {
         // hardcoded for demo purposes
         'http://localhost:3000',
         'http://localhost:5173',
-        ...(process.env.FRONTEND_URL ?
-          process.env.FRONTEND_URL.split(' ')
+        ...(process.env.FRONTEND_URLS ?
+          process.env.FRONTEND_URLS.split(' ')
         : []),
       ],
       credentials: true,
