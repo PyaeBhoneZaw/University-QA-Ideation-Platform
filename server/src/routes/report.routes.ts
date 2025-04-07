@@ -5,6 +5,7 @@ import {
   getDepartmentDistributionHandler,
   getBrowserUsageStatsHandler,
   getAllAdminReportsHandler,
+  getAllManagerReportsHandler,
 } from '../handlers/report.handlers';
 
 const router = express.Router();
@@ -16,5 +17,7 @@ router.get('/admin/departments', getDepartmentDistributionHandler);
 router.get('/admin/browsers', getBrowserUsageStatsHandler);
 
 router.get('/admin/all', getAllAdminReportsHandler);
+
+router.get('/qa-manager/all', getAllManagerReportsHandler);
 
 export default router;

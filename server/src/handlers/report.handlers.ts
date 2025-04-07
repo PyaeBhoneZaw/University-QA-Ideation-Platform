@@ -4,6 +4,7 @@ import {
   getDepartmentDistribution,
   getBrowserUsageStats,
 } from '../services/report.service';
+import { getQAManagerReports } from '../services/qa-manager-report.service';
 
 export const getAdminSummaryStatsHandler = handler(async (req, res) => {
   const result = await getAdminSummaryStats();
@@ -44,5 +45,13 @@ export const getAllAdminReportsHandler = handler(async (req, res) => {
       departmentDistribution,
       browserUsageStats,
     },
+  });
+});
+
+export const getAllManagerReportsHandler = handler(async (req, res) => {
+  const result = await getQAManagerReports();
+  res.json({
+    success: true,
+    result,
   });
 });
