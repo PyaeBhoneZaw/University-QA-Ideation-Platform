@@ -18,6 +18,10 @@ router.get('/admin/browsers', getBrowserUsageStatsHandler);
 
 router.get('/admin/all', getAllAdminReportsHandler);
 
-router.get('/qa-manager/all', getAllManagerReportsHandler);
+router.get(
+  '/qa-manager/all',
+  authorize('qa-manager-reports:*'),
+  getAllManagerReportsHandler,
+);
 
 export default router;
