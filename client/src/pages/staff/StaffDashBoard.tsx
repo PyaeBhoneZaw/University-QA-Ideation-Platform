@@ -15,6 +15,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { FilterMenu } from "../../components/FilterMenu";
 import theme from "../../theme/theme";
+import { SortMenu } from "../../components/SortMenu";
 
 export interface Filters {
   departmentIds: number;
@@ -153,11 +154,15 @@ const StaffDashBoard: React.FC = () => {
               }
               filters={filters}
             />
-            <SortSharpIcon
+            <SortMenu
+              onApply={handleSortApply}
+              preselectedSort={filters?.orderStrategy}
+            />
+            {/* <SortSharpIcon
               fontSize="large"
               sx={{ cursor: "pointer", mr: 3 }}
               onClick={() => setShowSortDialog(true)}
-            />
+            /> */}
           </Box>
         </Box>
       </Box>
@@ -181,12 +186,12 @@ const StaffDashBoard: React.FC = () => {
         selectedDepartment={!!filters.departmentId && filters.departmentId}
       /> */}
 
-      <SortDialog
+      {/* <SortDialog
         open={showSortDialog}
         onClose={() => setShowSortDialog(false)}
         onApply={handleSortApply}
         preselectedSort={filters?.orderStrategy}
-      />
+      /> */}
     </React.Fragment>
   );
 };
