@@ -24,6 +24,8 @@ import { useIdeaStore } from "../../stores/useIdeaStore";
 import { DashboardPaperCard } from "../../styles/customStyles";
 import { getStatusColor, getStatusLabel } from "../staff/StaffDetailInfo";
 import { ProfileField } from "./ProfileField";
+import useUpdatePassword from "../../hooks/useUpdatePassword";
+import ChangePasswordDialog from "./ChangePasswordDialog";
 
 const SecurityFieldWithAction = ({
   isMobile,
@@ -129,24 +131,12 @@ export default function UserProfile() {
   const { idealist } = useIdeaStore();
   const theme = useTheme();
 
-  // Password change states
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
-
-  const handleOpenChangePassword = () => {
-    setChangePasswordOpen(true);
-    // Reset form fields and states
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setPasswordError(null);
-    setPasswordSuccess(null);
-  };
-
+  // Password change state
+  const {
+    changePasswordOpen,
+    handleOpenChangePassword,
+    handleCloseChangePassword,
+  } = useUpdatePassword();
   useEffect(() => {
     const fetchUserData = async () => {
       setLoading(true);
@@ -335,6 +325,10 @@ export default function UserProfile() {
       </Container>
 
       {/* Change Password Dialog */}
+      <ChangePasswordDialog
+        open={changePasswordOpen}
+        onClose={handleCloseChangePassword}
+      />
     </>
   );
 }

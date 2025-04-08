@@ -130,7 +130,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
         {headings.map((heading) => (
           <IconButton
             key={heading.level}
-            size="small"
+            //size="small"
             onClick={() =>
               editor
                 ?.chain()

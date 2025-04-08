@@ -134,7 +134,13 @@ export const FilterMenu = ({
                 color="secondary"
               >
                 {departments?.map((dept) => (
-                  <MenuItem key={dept.id} value={dept.id}>
+                  <MenuItem
+                    key={dept.id}
+                    value={dept.id}
+                    sx={{
+                      fontSize: isMobile ? 12 : "auto",
+                    }}
+                  >
                     {dept.name}
                   </MenuItem>
                 ))}
