@@ -64,6 +64,7 @@ export const rules: Record<Role, Permission[]> = {
     'comment:*',
     'academicYear:read',
     'reportedIdea:create',
+    'department:read',
   ],
   QA_COOR: [
     'staff:read',
