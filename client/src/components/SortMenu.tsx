@@ -10,18 +10,18 @@ import {
   Select,
   MenuItem,
   Box,
+  InputLabel,
+  useMediaQuery,
 } from "@mui/material";
 import SortSharpIcon from "@mui/icons-material/SortSharp";
+import theme from "../theme/theme";
 
 interface SortMenuProps {
   onApply: (sort: string) => void;
   preselectedSort?: string;
 }
 
-export const SortMenu = ({
-  onApply,
-  preselectedSort = "",
-}: SortMenuProps) => {
+export const SortMenu = ({ onApply, preselectedSort = "" }: SortMenuProps) => {
   const [selected, setSelected] = useState<string>(preselectedSort);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const selectOpenRef = useRef(false);
@@ -57,11 +57,12 @@ export const SortMenu = ({
   };
 
   const open = Boolean(anchorEl);
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   return (
     <Box>
       <IconButton onClick={handleClick} size="small">
-        <SortSharpIcon color="secondary"/>
+        <SortSharpIcon color="secondary" />
       </IconButton>
 
       <Popper open={open} anchorEl={anchorEl} placement="bottom-start">
@@ -79,16 +80,34 @@ export const SortMenu = ({
               Sort Options
             </Typography>
 
-            <FormControl fullWidth margin="normal" color="secondary">
+            <FormControl
+              fullWidth
+              margin="normal"
+              color="secondary"
+              size="small"
+            >
+              <InputLabel id="sort-label" color="secondary">
+                Sort Options
+              </InputLabel>
               <Select
                 value={selected}
                 onChange={handleChange}
                 onOpen={() => (selectOpenRef.current = true)}
                 onClose={() => (selectOpenRef.current = false)}
                 color="secondary"
+                labelId="sort-label"
+                label="Sort Options"
               >
                 {options.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
+                  <MenuItem
+                    key={option.value}
+                    value={option.value}
+                    sx={
+                      {
+                        //  fontSize: isMobile ? 12 : "auto",
+                      }
+                    }
+                  >
                     {option.label}
                   </MenuItem>
                 ))}

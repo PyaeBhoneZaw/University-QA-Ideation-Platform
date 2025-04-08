@@ -1,4 +1,11 @@
-import { Box, Typography, Chip, useMediaQuery } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Chip,
+  useMediaQuery,
+  alpha,
+  Alert,
+} from "@mui/material";
 import React from "react";
 import { useAuthStore } from "../../stores/useAuthStore";
 import IdeaLists from "../../components/ideas/IdeaLists";
@@ -7,34 +14,44 @@ import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { useCategory } from "../../hooks/categories/useCategory";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import IdeaSubmitBtn from "../../components/ideas/IdeaSubmitBtn";
-import { FilterDialog } from "../../components/FIlterDialog";
-import { SortDialog } from "../../components/SortDialog";
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
-import SortSharpIcon from "@mui/icons-material/SortSharp";
+// import { FilterDialog } from "../../components/FIlterDialog";
+// import { SortDialog } from "../../components/SortDialog";
+// import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
+// import SortSharpIcon from "@mui/icons-material/SortSharp";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { FilterMenu } from "../../components/FilterMenu";
 import theme from "../../theme/theme";
 import { SortMenu } from "../../components/SortMenu";
+import { useDepartmentStore } from "../../stores/useDepartmentsStore";
 
 export interface Filters {
-  departmentIds: number;
-  categoryIds?: number[];
+  departmentId: number;
+  categoryIds?: string;
   orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
 }
 
 const StaffDashBoard: React.FC = () => {
   const [showDialog, setShowDialog] = React.useState<boolean>(false);
-  const [showFilterDialog, setShowFilterDialog] =
-    React.useState<boolean>(false);
-  const [showSortDialog, setShowSortDialog] = React.useState<boolean>(false);
+  // const [showFilterDialog, setShowFilterDialog] =
+  //   React.useState<boolean>(false);
+  // const [showSortDialog, setShowSortDialog] = React.useState<boolean>(false);
   const [filters, setFilters] = React.useState<Filters>(null);
 
   const { user } = useAuthStore();
   const { clearIdea } = useIdeaStore();
-  const { debouncedFetchIdeas } = useIdeas();
+  const { debouncedFetchIdeas, idealist } = useIdeas();
   const { fetchCategories } = useCategory();
-  const { fetchDepartments } = useDepartment();
+
+  const { fetchDepartments, fetchDepartmentById } = useDepartment();
+
+  const { department } = useDepartmentStore();
+
+  React.useEffect(() => {
+    if (filters?.departmentId) {
+      fetchDepartmentById(filters?.departmentId);
+    }
+  }, [filters?.departmentId]);
 
   // Handle applying sort
   const handleSortApply = (sort: string) => {
@@ -45,17 +62,17 @@ const StaffDashBoard: React.FC = () => {
   };
 
   // Handle applying filters
-  const handleCategoryFilterApply = (selectedCategories: number[]) => {
+  const handleCategoryFilterApply = (selectedCategories: string) => {
     setFilters((prev) => ({
       ...prev,
-      categoryIds: selectedCategories,
+      categoryIds: JSON.stringify(selectedCategories),
     }));
   };
 
-  const handleDepartmentFilterApply = (departmentIds: number) => {
+  const handleDepartmentFilterApply = (departmentId: number) => {
     setFilters((prev) => ({
       ...prev,
-      departmentIds: departmentIds,
+      departmentId: departmentId,
     }));
   };
 
@@ -109,48 +126,20 @@ const StaffDashBoard: React.FC = () => {
           </Box>{" "}
           <IdeaSubmitBtn setShowDialog={setShowDialog} />
         </Box>
-
         <Box display="flex" justifyContent="flex-end" width="100%" mt={2}>
           <Box display="flex" alignItems="center" gap={1}>
-            {/* Filter Chip (only shows if categoryIds exist) */}
-            {/* {filters?.categoryIds?.length > 0 && (
-              <Chip
-                label="Filter by Category"
-                onDelete={handleRemoveFilter}
-                deleteIcon={<CloseIcon />}
-                sx={{
-                  backgroundColor: "info.main",
-                  color: "common.white",
-                  "& .MuiChip-deleteIcon": {
-                    color: "white",
-                  },
-                }}
-              />
-            )} */}
-            {/* Sort Chip (only shows if orderStrategy exists) */}
-            {/* {filters?.orderStrategy && (
-              <Chip
-                label={`Sort: ${filters.orderStrategy}`}
-                onDelete={handleRemoveSort}
-                deleteIcon={<CloseIcon />}
-                sx={{
-                  backgroundColor: "info.main",
-                  color: "common.white",
-                  "& .MuiChip-deleteIcon": {
-                    color: "white",
-                  },
-                }}
-              />
-            )} */}
-
             <FilterMenu
               onCategoryApply={handleCategoryFilterApply}
               onDepartmentApply={handleDepartmentFilterApply}
               preselectedCategories={
-                filters?.categoryIds ? filters?.categoryIds : []
+                Array.isArray(filters?.categoryIds)
+                  ? filters.categoryIds
+                  : filters?.categoryIds
+                  ? JSON.parse(filters.categoryIds)
+                  : []
               }
               preslectedDepartment={
-                filters?.departmentIds ? filters.departmentIds : null
+                filters?.departmentId ? filters.departmentId : null
               }
               filters={filters}
             />
@@ -164,6 +153,65 @@ const StaffDashBoard: React.FC = () => {
               onClick={() => setShowSortDialog(true)}
             /> */}
           </Box>
+        </Box>{" "}
+        {/* <Box mt={2} display="flex" gap={2}> */}
+        {/* Filter & Sort Chip (only shows if categoryIds exist) */}
+        {/* {filters?.categoryIds?.length > 0 && (
+            <Chip
+              label="Filter By: Category"
+              onDelete={handleRemoveFilter}
+              deleteIcon={<CloseIcon />}
+              sx={{
+                backgroundColor: alpha(theme.palette.secondary.light, 0.2),
+                color: theme.palette.secondary.dark,
+                "& .MuiChip-deleteIcon": {
+                  color: "secondary.main",
+                },
+              }}
+            />
+          )} */}
+        {/* {filters?.departmentId && (
+            <Chip
+              label="Filter By: Department"
+              onDelete={handleRemoveFilter}
+              deleteIcon={<CloseIcon />}
+              sx={{
+                backgroundColor: alpha(theme.palette.secondary.light, 0.2),
+                color: theme.palette.secondary.dark,
+                "& .MuiChip-deleteIcon": {
+                  color: "secondary.main",
+                },
+              }}
+            />
+          )} */}
+        {/* Sort Chip (only shows if orderStrategy exists) */}
+        {/* {filters?.orderStrategy && (
+            <Chip
+              label={`Sort: ${filters.orderStrategy}`}
+              onDelete={handleRemoveSort}
+              deleteIcon={<CloseIcon />}
+              sx={{
+                backgroundColor: alpha(theme.palette.secondary.light, 0.2),
+                color: theme.palette.secondary.dark,
+                "& .MuiChip-deleteIcon": {
+                  color: "secondary.main",
+                },
+              }}
+            />
+          )} */}
+        {/* </Box> */}
+        <Box mt={2}>
+          {filters?.departmentId && (
+            <Alert variant="standard" color="info" icon={false}>
+              {idealist?.length} ideas found from <b>{department?.name}</b>{" "}
+              Deparment
+            </Alert>
+          )}
+          {filters?.categoryIds?.length > 0 && (
+            <Alert variant="standard" color="info" icon={false}>
+              {idealist?.length} ideas found...
+            </Alert>
+          )}
         </Box>
       </Box>
 

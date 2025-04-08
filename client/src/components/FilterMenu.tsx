@@ -24,9 +24,9 @@ import { FilterAltOffOutlined, FilterAltOutlined } from "@mui/icons-material";
 import { Filters } from "../pages/staff/StaffDashBoard";
 
 interface FilterMenuProps {
-  onCategoryApply: (selectedCategories: number[]) => void;
-  onDepartmentApply: (departmentIds: number) => void;
-  preselectedCategories: number[];
+  onCategoryApply: (selectedCategories: string) => void;
+  onDepartmentApply: (departmentId: number) => void;
+  preselectedCategories: string | [];
   preslectedDepartment: number;
   filters: Filters;
 }
@@ -122,8 +122,15 @@ export const FilterMenu = ({
               Filter Options
             </Typography>
 
-            <FormControl fullWidth margin="normal" color="secondary">
-              <InputLabel id="department-label">Department</InputLabel>
+            <FormControl
+              fullWidth
+              margin="normal"
+              color="secondary"
+              size="small"
+            >
+              <InputLabel id="department-label" color="secondary">
+                Department
+              </InputLabel>
               <Select
                 labelId="department-label"
                 value={selectedDepartment}
@@ -137,9 +144,11 @@ export const FilterMenu = ({
                   <MenuItem
                     key={dept.id}
                     value={dept.id}
-                    sx={{
-                      fontSize: isMobile ? 12 : "auto",
-                    }}
+                    sx={
+                      {
+                        // fontSize: isMobile ? 12 : "auto",
+                      }
+                    }
                   >
                     {dept.name}
                   </MenuItem>
@@ -147,8 +156,13 @@ export const FilterMenu = ({
               </Select>
             </FormControl>
 
-            <FormControl fullWidth margin="dense" color="secondary">
-              <InputLabel id="category-multiple-chip-label">
+            <FormControl
+              fullWidth
+              margin="dense"
+              color="secondary"
+              size="small"
+            >
+              <InputLabel id="category-multiple-chip-label" color="secondary">
                 Categories
               </InputLabel>
               <Select
@@ -161,36 +175,39 @@ export const FilterMenu = ({
                 onChange={handleCategoryChange}
                 onOpen={() => (selectOpenRef.current = true)}
                 onClose={() => (selectOpenRef.current = false)}
-                renderValue={(selected) => (
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 0.5,
-                      maxHeight: 100,
-                      overflowY: "auto",
-                    }}
-                  >
-                    {(selected as number[]).map((value) => {
-                      const category = categories.find(
-                        (cat) => cat.id === value
-                      );
-                      return category ? (
-                        <Chip
-                          key={value}
-                          label={category.name}
-                          sx={{
-                            backgroundColor: alpha(
-                              theme.palette.info.main,
-                              0.2
-                            ),
-                            color: theme.palette.info.main,
-                          }}
-                        />
-                      ) : null;
-                    })}
-                  </Box>
-                )}
+                renderValue={(selected) => {
+                  console.log(typeof selected);
+                  return (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 0.5,
+                        maxHeight: 100,
+                        overflowY: "auto",
+                      }}
+                    >
+                      {selected.map((value) => {
+                        const category = categories.find(
+                          (cat) => cat.id === value
+                        );
+                        return category ? (
+                          <Chip
+                            key={value}
+                            label={category.name}
+                            sx={{
+                              backgroundColor: alpha(
+                                theme.palette.info.main,
+                                0.2
+                              ),
+                              color: theme.palette.info.main,
+                            }}
+                          />
+                        ) : null;
+                      })}
+                    </Box>
+                  );
+                }}
                 MenuProps={MenuProps}
               >
                 {categories.map(
@@ -200,7 +217,7 @@ export const FilterMenu = ({
                         key={category.id}
                         value={category.id}
                         sx={{
-                          fontSize: isMobile ? 12 : "auto",
+                          fontSize: isMobile ? 14 : "auto",
                           color: theme.palette.text.primary,
                           "&.Mui-selected": {
                             backgroundColor: theme.palette.info.main,

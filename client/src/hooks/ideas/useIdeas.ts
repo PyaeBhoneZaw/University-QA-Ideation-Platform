@@ -39,19 +39,29 @@ export const useIdeas = () => {
       console.log("fetchIdeas called");
       setIsFetchingIdeas(true);
       setIdeaListLoading(true);
+      // Check categoryIds directly
+      let categoryIds = filters?.categoryIds;
+      console.log("categoryIds:", categoryIds);
+      console.log("Is array?", Array.isArray(categoryIds));
+      console.log("Length:", categoryIds?.length);
+
       const params: any = {
         ...filters,
       };
 
-      if (filters?.categoryIds?.length > 0) {
-        params.categoryIds = filters.categoryIds;
+      if (typeof categoryIds === "string") {
+        try {
+          categoryIds = JSON.parse(categoryIds);
+        } catch (e) {
+          categoryIds = [];
+        }
       }
 
-      console.log("TYPE OF IN API:", typeof filters?.departmentIds);
-
-      console.log(filters?.categoryIds);
-      console.log(Array.isArray(filters?.categoryIds));
-
+      if (Array.isArray(categoryIds) && categoryIds.length > 0) {
+        params.categoryIds = `[${categoryIds.join(",")}]`;
+      } else {
+        delete params.categoryIds;
+      }
       try {
         const response = await axios.get(`${API_BASE_URL}/ideas`, {
           params,
