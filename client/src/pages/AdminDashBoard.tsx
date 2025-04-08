@@ -35,12 +35,12 @@ const AdminDashBoard = () => {
 
   return (
     <React.Fragment>
-      <Box display="flex" gap={1} mb={3} mt={2}>
+      <Box display="flex" gap={1}>
         <Typography variant="h5" color="secondary">
           Welcome back,
         </Typography>
         <Typography variant="h5" color="primary.dark">
-          {user?.fullname}
+          Admin
         </Typography>
       </Box>
 

@@ -12,9 +12,12 @@ import { SortDialog } from "../../components/SortDialog";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import SortSharpIcon from "@mui/icons-material/SortSharp";
 import CloseIcon from "@mui/icons-material/Close";
+import { useDepartment } from "../../hooks/departments/useDepartment";
+import { FilterMenu } from "../../components/FilterMenu";
 
-interface Filters {
-  categoryIds?: string;
+export interface Filters {
+  departmentIds: number;
+  categoryIds?: number[];
   orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
 }
 
@@ -23,12 +26,13 @@ const StaffDashBoard: React.FC = () => {
   const [showFilterDialog, setShowFilterDialog] =
     React.useState<boolean>(false);
   const [showSortDialog, setShowSortDialog] = React.useState<boolean>(false);
-  const [filters, setFilters] = React.useState<Filters>({});
+  const [filters, setFilters] = React.useState<Filters>(null);
 
   const { user } = useAuthStore();
   const { clearIdea } = useIdeaStore();
   const { debouncedFetchIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
+  const { fetchDepartments } = useDepartment();
 
   // Handle applying sort
   const handleSortApply = (sort: string) => {
@@ -39,10 +43,17 @@ const StaffDashBoard: React.FC = () => {
   };
 
   // Handle applying filters
-  const handleFilterApply = (selectedCategories: number[]) => {
+  const handleCategoryFilterApply = (selectedCategories: number[]) => {
     setFilters((prev) => ({
       ...prev,
-      categoryIds: JSON.stringify(selectedCategories),
+      categoryIds: selectedCategories,
+    }));
+  };
+
+  const handleDepartmentFilterApply = (departmentIds: number) => {
+    setFilters((prev) => ({
+      ...prev,
+      departmentIds: departmentIds,
     }));
   };
 
@@ -62,17 +73,16 @@ const StaffDashBoard: React.FC = () => {
     }));
   };
 
-  // Fetch ideas whenever filters change
   React.useEffect(() => {
     debouncedFetchIdeas(filters);
     console.log("From here!");
   }, [filters]);
 
-  // Initial fetch for ideas and categories
   React.useEffect(() => {
     console.log("It's me!");
     debouncedFetchIdeas();
     fetchCategories();
+    fetchDepartments();
     clearIdea();
   }, []);
 
@@ -88,9 +98,12 @@ const StaffDashBoard: React.FC = () => {
           </Typography>
         </Box>
         <Box display="flex" justifyContent="flex-end" width="100%" mt={3}>
+          <IdeaSubmitBtn setShowDialog={setShowDialog} />
+        </Box>
+        <Box display="flex" justifyContent="flex-end" width="100%" mt={4}>
           <Box display="flex" alignItems="center" gap={1}>
             {/* Filter Chip (only shows if categoryIds exist) */}
-            {filters.categoryIds && (
+            {/* {filters?.categoryIds?.length > 0 && (
               <Chip
                 label="Filter by Category"
                 onDelete={handleRemoveFilter}
@@ -103,9 +116,9 @@ const StaffDashBoard: React.FC = () => {
                   },
                 }}
               />
-            )}
+            )} */}
             {/* Sort Chip (only shows if orderStrategy exists) */}
-            {filters.orderStrategy && (
+            {/* {filters?.orderStrategy && (
               <Chip
                 label={`Sort: ${filters.orderStrategy}`}
                 onDelete={handleRemoveSort}
@@ -118,22 +131,28 @@ const StaffDashBoard: React.FC = () => {
                   },
                 }}
               />
-            )}
+            )} */}
 
-            <FilterAltOutlinedIcon
-              fontSize="large"
-              sx={{ cursor: "pointer", mr: 3 }}
-              onClick={() => setShowFilterDialog(true)}
+            <FilterMenu
+              onCategoryApply={handleCategoryFilterApply}
+              onDepartmentApply={handleDepartmentFilterApply}
+              preselectedCategories={
+                filters?.categoryIds ? filters?.categoryIds : []
+              }
+              preslectedDepartment={
+                filters?.departmentIds ? filters.departmentIds : null
+              }
+              filters={filters}
             />
             <SortSharpIcon
               fontSize="large"
               sx={{ cursor: "pointer", mr: 3 }}
               onClick={() => setShowSortDialog(true)}
             />
-            <IdeaSubmitBtn setShowDialog={setShowDialog} />
           </Box>
         </Box>
       </Box>
+
       <IdeaLists />
       <IdeaSubmissionDialog
         showDialog={showDialog}
@@ -142,19 +161,22 @@ const StaffDashBoard: React.FC = () => {
       />
 
       {/* Pass preselected filters and sorts to dialogs */}
-      <FilterDialog
+      {/* <FilterDialog
         open={showFilterDialog}
         onClose={() => setShowFilterDialog(false)}
-        onApply={handleFilterApply}
+        categoryApply={handleCategoryFilterApply}
+        departmentApply={handleDepartmentFilterApply}
         preselectedCategories={
           filters.categoryIds ? JSON.parse(filters.categoryIds) : []
         }
-      />
+        selectedDepartment={!!filters.departmentId && filters.departmentId}
+      /> */}
+
       <SortDialog
         open={showSortDialog}
         onClose={() => setShowSortDialog(false)}
         onApply={handleSortApply}
-        preselectedSort={filters.orderStrategy}
+        preselectedSort={filters?.orderStrategy}
       />
     </React.Fragment>
   );

@@ -25,24 +25,36 @@ export const useIdeas = () => {
 
   const fetchIdeas = useCallback(
     async (filters?: {
-      isAnonymous?: boolean;
-      noComments?: boolean;
-      categoryIds?: string;
+      // isAnonymous?: boolean;
+      // noComments?: boolean;
+      categoryIds?: number[];
       orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
-      departmentId?: number;
+      departmentIds?: number;
     }) => {
       if (isFetchingIdeas) {
         console.log("fetchIdeas already running - skipping");
         return;
       }
 
-      console.log("fetchIdeas called"); // Debugging
+      console.log("fetchIdeas called");
       setIsFetchingIdeas(true);
       setIdeaListLoading(true);
+      const params: any = {
+        ...filters,
+      };
+
+      if (filters?.categoryIds?.length > 0) {
+        params.categoryIds = filters.categoryIds;
+      }
+
+      console.log("TYPE OF IN API:", typeof filters?.departmentIds);
+
+      console.log(filters?.categoryIds);
+      console.log(Array.isArray(filters?.categoryIds));
 
       try {
         const response = await axios.get(`${API_BASE_URL}/ideas`, {
-          params: filters, // Pass filters (can be undefined)
+          params,
           withCredentials: true,
         });
 

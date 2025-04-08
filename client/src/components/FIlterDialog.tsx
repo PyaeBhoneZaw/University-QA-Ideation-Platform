@@ -13,12 +13,15 @@ import {
 } from "@mui/material";
 import theme from "../theme/theme";
 import { useCategoryStore } from "../stores/useCategoriesStore";
+import { useDepartmentStore } from "../stores/useDepartmentsStore";
 
 interface FilterDialogProps {
   open: boolean;
   onClose: () => void;
-  onApply: (selectedCategories: number[]) => void;
+  categoryApply: (selectedCategories: number[]) => void;
+  departmentApply: (departmentId: number) => void;
   preselectedCategories: number[];
+  selectedDepartment: number;
 }
 
 const ITEM_HEIGHT = 48;
@@ -35,24 +38,29 @@ const MenuProps = {
 export const FilterDialog = ({
   open,
   onClose,
-  onApply,
+  categoryApply,
+  departmentApply,
   preselectedCategories,
+  selectedDepartment,
 }: FilterDialogProps) => {
-  const [selected, setSelected] = React.useState<number[]>(preselectedCategories);
+  const [selectedCategories, setSelectedCategories] = React.useState<number[]>(
+    preselectedCategories
+  );
 
   React.useEffect(() => {
-    setSelected(preselectedCategories);
+    setSelectedCategories(preselectedCategories);
   }, [open, preselectedCategories]);
 
   const { categories } = useCategoryStore();
+  const { departments } = useDepartmentStore();
 
   const handleChange = (event: any) => {
     console.log(event.target.value);
-    setSelected(event.target.value);
+    setSelectedCategories(event.target.value);
   };
 
   const handleApply = () => {
-    onApply(selected);
+    categoryApply(selectedCategories);
     onClose();
   };
 
@@ -65,7 +73,7 @@ export const FilterDialog = ({
             labelId="category-multiple-chip-label"
             id="category-multiple-chip"
             multiple
-            value={selected}
+            value={selectedCategories}
             color="secondary"
             onChange={handleChange}
             renderValue={(selected) => (
