@@ -21,21 +21,13 @@ const CoordinatorDashBoard = () => {
   };
 
   return (
-    <Box display="flex" gap={1}>
-      <Typography variant="h5" color="secondary">
+    <Box display="flex" gap={1} mb={3} mt={2}>
+      <Typography variant={"h5"} color="secondary">
         Welcome back,
       </Typography>
-      <Typography variant="h5" color="primary.dark">
+      <Typography variant={"h5"} color="primary.dark">
         {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
       </Typography>
-      <Button
-        variant="contained"
-        color="error"
-        onClick={handleLogout}
-        sx={{ textTransform: "none", borderRadius: 2 }}
-      >
-        Logout
-      </Button>
     </Box>
   );
 };

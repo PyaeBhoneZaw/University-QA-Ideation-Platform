@@ -1,4 +1,4 @@
-import { Box, Typography, Chip } from "@mui/material";
+import { Box, Typography, Chip, useMediaQuery } from "@mui/material";
 import React from "react";
 import { useAuthStore } from "../../stores/useAuthStore";
 import IdeaLists from "../../components/ideas/IdeaLists";
@@ -14,6 +14,7 @@ import SortSharpIcon from "@mui/icons-material/SortSharp";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { FilterMenu } from "../../components/FilterMenu";
+import theme from "../../theme/theme";
 
 export interface Filters {
   departmentIds: number;
@@ -86,21 +87,29 @@ const StaffDashBoard: React.FC = () => {
     clearIdea();
   }, []);
 
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   return (
     <React.Fragment>
-      <Box mx={{ xs: 2, sm: 6, md: 10 }}>
-        <Box display="flex" gap={1}>
-          <Typography variant="h5" color="secondary">
-            Welcome back,
-          </Typography>
-          <Typography variant="h5" color="primary.dark">
-            {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
-          </Typography>
-        </Box>
-        <Box display="flex" justifyContent="flex-end" width="100%" mt={3}>
+      <Box mx={{ xs: 2, sm: 6, md: 10 }} mt={2}>
+        <Box
+          display="flex"
+          flexDirection={isMobile ? "column" : "row"}
+          justifyContent={isMobile ? "flex-start" : "space-between"}
+          alignItems={isMobile ? "start" : "center"}
+          gap={isMobile ? 2 : 0}
+        >
+          <Box display="flex" gap={1}>
+            <Typography variant="h5" color="secondary">
+              Welcome back,
+            </Typography>
+            <Typography variant="h5" color="primary.dark">
+              {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
+            </Typography>
+          </Box>{" "}
           <IdeaSubmitBtn setShowDialog={setShowDialog} />
         </Box>
-        <Box display="flex" justifyContent="flex-end" width="100%" mt={4}>
+
+        <Box display="flex" justifyContent="flex-end" width="100%" mt={2}>
           <Box display="flex" alignItems="center" gap={1}>
             {/* Filter Chip (only shows if categoryIds exist) */}
             {/* {filters?.categoryIds?.length > 0 && (

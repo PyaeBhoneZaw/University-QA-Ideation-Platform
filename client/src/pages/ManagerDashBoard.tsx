@@ -65,9 +65,11 @@ const ManagerDashboard: React.FC = () => {
   const { idealist, ideaListLoading } = useIdeaStore();
   const { categories } = useCategoryStore();
   const { exportIdeas, exportInProgress } = useManagerReport();
-  const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas()
+  const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
 
-  const pendingReportCount = reports.filter(report => report.status.toLowerCase() === "pending").length;
+  const pendingReportCount = reports.filter(
+    (report) => report.status.toLowerCase() === "pending"
+  ).length;
 
   useEffect(() => {
     fetchReportedIdeas();
@@ -88,11 +90,11 @@ const ManagerDashboard: React.FC = () => {
   return (
     <React.Fragment>
       <Box display="flex" gap={1} mb={3} mt={2}>
-        <Typography variant="h5" color="secondary">
+        <Typography variant={"h5"} color="secondary">
           Welcome back,
         </Typography>
-        <Typography variant="h5" color="primary.dark">
-          {user?.fullname}
+        <Typography variant={"h5"} color="primary.dark">
+          {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
         </Typography>
       </Box>
 
@@ -212,8 +214,9 @@ const ManagerDashboard: React.FC = () => {
           />
           <Tab
             icon={<ReportIcon />}
-            label={`Reported Ideas ${pendingReportCount > 0 ? `(${pendingReportCount})` : ""
-              }`}
+            label={`Reported Ideas ${
+              pendingReportCount > 0 ? `(${pendingReportCount})` : ""
+            }`}
             iconPosition="start"
             sx={{
               "& .MuiTab-iconWrapper": {

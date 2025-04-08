@@ -105,21 +105,9 @@ export const FilterMenu = ({
   return (
     <Box>
       <IconButton onClick={handleClick} size="small">
-        <FilterAltOutlined />
+        <FilterAltOutlined color="secondary" />
       </IconButton>
-      <Popper
-        open={open}
-        anchorEl={anchorEl}
-        placement={"bottom-start"}
-        modifiers={[
-          {
-            name: "offset",
-            options: {
-              offset: [0, 8],
-            },
-          },
-        ]}
-      >
+      <Popper open={open} anchorEl={anchorEl} placement={"bottom-start"}>
         <ClickAwayListener onClickAway={handleClose}>
           <Paper
             sx={{
@@ -206,6 +194,7 @@ export const FilterMenu = ({
                         key={category.id}
                         value={category.id}
                         sx={{
+                          fontSize: isMobile ? 12 : "auto",
                           color: theme.palette.text.primary,
                           "&.Mui-selected": {
                             backgroundColor: theme.palette.info.main,
