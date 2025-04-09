@@ -30,6 +30,21 @@ export async function login({ email, password }: LoginSchema, req: any) {
     throw new InvalidCredentialsError();
   }
 
+    // Update login info first
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isFirstLogin: false,
+        lastLogin: new Date()
+      },
+      omit: {
+        password: true
+      },
+      include: {
+        department: true
+      }
+    });
+    
   const token = generateSessionToken();
   const session = await prisma.session.create({
     data: {

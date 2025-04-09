@@ -17,6 +17,7 @@ import commentRoutes from './routes/comment.routes';
 import academicYearRoutes from './routes/academic-year.routes';
 import reportRoutes from './routes/report.routes';
 import reportedIdeasRoutes from './routes/reported-ideas.routes';
+import qaCoordinatorRoutes from './routes/report-qa-coordinator.routes';
 
 export function buildApp() {
   const app = express();
@@ -53,6 +54,7 @@ export function buildApp() {
   app.use('/academic-years', academicYearRoutes);
   app.use('/reports', reportRoutes);
   app.use('/reported-ideas', reportedIdeasRoutes);
+  app.use('/reports', qaCoordinatorRoutes)
 
   app.use('*', errorHandler);
   return app;

@@ -46,3 +46,4 @@ export const getAllAdminReportsHandler = handler(async (req, res) => {
     },
   });
 });
+

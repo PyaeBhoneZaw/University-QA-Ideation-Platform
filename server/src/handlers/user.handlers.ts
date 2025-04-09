@@ -5,6 +5,7 @@ import {
   editUser,
   getUserById,
   getUsers,
+  updateUserLoginInfo,
 } from '../services/user.service';
 import { handler } from '../utils/handler.utils';
 
@@ -54,5 +55,17 @@ export const deleteUserHandler = handler(async (req, res) => {
   res.json({
     success: true,
     result: null,
+  });
+});
+
+// Add this new handler
+export const updateUserLoginHandler = handler(async (req, res) => {
+  const { id } = req.params as { id: string };
+  const user = await updateUserLoginInfo(+id);
+  res.json({
+    success: true,
+    result: {
+      user,
+    },
   });
 });

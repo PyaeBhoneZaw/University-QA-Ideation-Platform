@@ -18,3 +18,4 @@ router.get('/admin/browsers', getBrowserUsageStatsHandler);
 router.get('/admin/all', getAllAdminReportsHandler);
 
 export default router;
+

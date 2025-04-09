@@ -5,10 +5,11 @@ import {
   editUserHandler,
   getUserByIdHandler,
   getUserHandler,
+  updateUserLoginHandler,
 } from '../handlers/user.handlers';
 import { authenticate } from '../middlewares/authenticate.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import { createUserSchema, getUsersSchema } from '../schemas/user.schemas';
+import { createUserSchema, getUsersSchema, updateUserLoginSchema } from '../schemas/user.schemas';
 import { authorize } from '../middlewares/authorize.middleware';
 const userRoutes = Router();
 
@@ -48,4 +49,11 @@ userRoutes.delete(
   deleteUserHandler,
 );
 
+userRoutes.patch(
+  '/:id/login',
+  authenticate,
+  validate('body', updateUserLoginSchema),
+  updateUserLoginHandler
+);
 export default userRoutes;
+
