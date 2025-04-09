@@ -10,6 +10,7 @@ import { pinoLogger } from '../utils/logger';
 import { CommentNotFoundError } from '../errors/comment.errors';
 import { EmailOptions, emailService } from './email.service';
 import { generateTemplateString } from '../lib/hbs';
+import { AppError } from '../utils/errors.utils';
 
 type DbComment = Prisma.CommentGetPayload<{
   include: {
@@ -58,7 +59,11 @@ export const createComment = async (
 };
 
 export const getComments = async (query: GetCommentsSchema) => {
-  const where: Prisma.CommentWhereInput = {};
+  const where: Prisma.CommentWhereInput = {
+    author: {
+      isDisabled: false,
+    },
+  };
   if (query.ideaId) {
     where.ideaId = query.ideaId;
   }

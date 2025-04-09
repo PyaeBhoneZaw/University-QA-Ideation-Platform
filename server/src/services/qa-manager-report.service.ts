@@ -1,0 +1,244 @@
+import prisma from '../prisma';
+import { pinoLogger } from '../utils/logger';
+
+const logger = pinoLogger.child({ context: 'qa-manager-report-service' });
+
+async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
+  const ideasByDepartment: {
+    id: number;
+    name: string;
+    ideasCount: number;
+  }[] = await prisma.$queryRaw`
+   SELECT
+    d.id as id,
+    d.name AS name,
+    COUNT(i.id)::int AS "ideasCount"
+  FROM
+    "departments" d
+  LEFT JOIN
+    "users" u ON d.id = u.department_id
+  LEFT JOIN
+    "ideas" i ON u.id = i."Author_Id"
+  WHERE
+    i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+  GROUP BY d.id;
+  `;
+  if (!ideasByDepartment.length) {
+    logger.error('Ideas by department not found');
+    return [];
+  }
+  return ideasByDepartment;
+}
+
+async function getContributorsByDepartment(startDate: Date, finalDate: Date) {
+  const contributorsByDepartment: {
+    departmentName: string;
+    totalMember: number;
+    contributors: number;
+    idea: number;
+    comments: number;
+    contributionRate: number;
+  }[] = await prisma.$queryRaw`
+    WITH department_contributions AS (
+      SELECT 
+        d.id AS department_id,
+        d.name AS department_name,
+        COUNT(DISTINCT u.id)::INT AS total_member,
+        COUNT(DISTINCT i.id)::INT AS total_ideas,
+        COUNT(DISTINCT c.id)::INT AS total_comments,
+        COUNT(DISTINCT i.id) + COUNT(DISTINCT c.id) AS total_contributions
+      FROM departments d
+      LEFT JOIN users u ON d.id = u.department_id
+      LEFT JOIN ideas i ON u.id = i."Author_Id" AND i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      LEFT JOIN "Comment" c ON u.id = c.author_id AND c.time BETWEEN ${startDate} AND ${finalDate}
+      GROUP BY d.id
+    ),
+    total_contributions_summary AS (
+      SELECT SUM(total_contributions) AS all_contributions
+      FROM department_contributions
+    )
+    SELECT 
+      dc.department_name AS "departmentName",
+      dc.total_member::INT AS "totalMember",
+      dc.total_contributions::INT AS "contributors",
+      dc.total_ideas::INT AS "idea",
+      dc.total_comments::INT AS "comments",
+      CASE 
+        WHEN tcs.all_contributions = 0 THEN 0
+        ELSE ROUND((dc.total_contributions::DECIMAL / tcs.all_contributions) * 100, 2)
+      END AS "contributionRate"
+    FROM department_contributions dc
+    CROSS JOIN total_contributions_summary tcs
+    ORDER BY dc.department_name;
+  `;
+  if (!contributorsByDepartment.length) {
+    logger.error('Contributors by department not found');
+    return [];
+  }
+  return contributorsByDepartment;
+}
+
+async function getCategoryDistribution(startDate: Date, finalDate: Date) {
+  const categoryDistribution: {
+    id: number;
+    name: string;
+    ideaCount: number;
+  }[] = await prisma.$queryRaw`
+    SELECT c.id AS id, c.name AS name, COUNT(ic.idea_id)::INT AS "ideaCount"
+    FROM categories c
+    JOIN idea_categories ic ON c.id = ic.category_id
+    JOIN ideas i ON ic.idea_id = i.id
+    WHERE i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+    GROUP BY c.id
+  `;
+  if (!categoryDistribution.length) {
+    logger.error('Category distribution not found');
+    return [];
+  }
+  return categoryDistribution;
+}
+
+/**
+ * Get QA Manager Reports
+ * Includes total ideas submitted, active departments, categories, ideas without comments,
+ * anonymous ideas, pending review, closure date, and final closure date.
+ */
+export async function getQAManagerReports() {
+  try {
+    const activeAcademicYear = await prisma.academicYear.findFirst({
+      where: {
+        isActive: true,
+      },
+      select: {
+        startDate: true,
+        finalDate: true,
+      },
+    });
+
+    if (!activeAcademicYear) {
+      throw new Error('No active academic year found');
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
+
+    const [
+      totalIdeas,
+      activeDepartments,
+      categories,
+      ideasWithoutComments,
+      anonymousIdeas,
+      pendingReviewIdeas,
+      closureDates,
+      ideasByDepartment,
+      contributorsByDepartment,
+      categoryDistribution,
+    ] = await Promise.all([
+      prisma.idea.count(),
+      prisma.department.count(),
+      prisma.category.count(),
+      prisma.idea.count({
+        where: {
+          comments: {
+            none: {},
+          },
+        },
+      }),
+      prisma.idea.count({
+        where: {
+          isAnonymous: true,
+        },
+      }),
+      prisma.reportedIdeas.count({
+        where: {
+          status: 'PENDING',
+        },
+      }),
+      prisma.academicYear.findFirst({
+        where: {
+          isActive: true,
+        },
+        select: {
+          closureDate: true,
+          finalDate: true,
+        },
+      }),
+      getIdeasByDepartment(startDate, finalDate),
+      getContributorsByDepartment(startDate, finalDate),
+      getCategoryDistribution(startDate, finalDate),
+    ]);
+
+    return {
+      totalIdeas,
+      activeDepartments,
+      categories,
+      ideasWithoutComments,
+      anonymousIdeas,
+      pendingReviewIdeas,
+      closureDate: closureDates?.closureDate || null,
+      finalClosureDate: closureDates?.finalDate || null,
+      ideasByDepartment,
+      contributorsByDepartment,
+      categoryDistribution,
+    };
+  } catch (error) {
+    logger.error(error, 'Error generating QA Manager reports');
+    throw error;
+  }
+}
+
+export async function getIdeaListings(startDate: Date, finalDate: Date) {
+  const ideaListings: {
+    ideaId: number;
+    title: string;
+    authorName: string;
+    departmentName: string;
+    departmentId: number;
+    categories: string[];
+    engagementPercentage: number;
+  }[] = await prisma.$queryRaw`
+    WITH idea_engagements AS (
+      SELECT 
+        i.id AS idea_id,
+        i.title,
+        u.fullname AS author_name,
+        d.name AS department_name,
+        d.id AS department_id,
+        ARRAY_AGG(c.name) AS categories,
+        COUNT(DISTINCT v.id) + COUNT(DISTINCT cm.id) AS total_engagements
+      FROM ideas i
+      LEFT JOIN users u ON i."Author_Id" = u.id
+      LEFT JOIN departments d ON u.department_id = d.id
+      LEFT JOIN idea_categories ic ON i.id = ic.idea_id
+      LEFT JOIN categories c ON ic.category_id = c.id
+      LEFT JOIN "Vote" v ON i.id = v.idea_id
+      LEFT JOIN "Comment" cm ON i.id = cm.idea_id
+      WHERE i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      GROUP BY i.id, u.fullname, d.name, d.id
+    ),
+    total_engagements_summary AS (
+      SELECT SUM(total_engagements) AS all_engagements
+      FROM idea_engagements
+    )
+    SELECT 
+      ie.idea_id AS "ideaId",
+      ie.title,
+      ie.author_name AS "authorName",
+      ie.department_name AS "departmentName",
+      ie.department_id AS "departmentId",
+      ie.categories,
+      ie.total_engagements AS "totalEngagements",
+      tes.all_engagements AS "allEngagements",
+      CASE 
+        WHEN tes.all_engagements = 0 THEN 0
+        ELSE ROUND((ie.total_engagements::DECIMAL / tes.all_engagements) * 100, 2)
+      END AS "engagementPercentage"
+    FROM idea_engagements ie
+    CROSS JOIN total_engagements_summary tes
+    ORDER BY "engagementPercentage" DESC;
+  `;
+  if (!ideaListings.length) {
+    logger.error('No ideas found for the given date range');
+    return [];
+  }
+  return ideaListings;
+}
