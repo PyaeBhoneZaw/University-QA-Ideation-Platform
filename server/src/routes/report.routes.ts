@@ -12,7 +12,7 @@ import { authenticate } from '../middlewares/authenticate.middleware';
 
 const router = express.Router();
 
-// router.use(authenticate);
+router.use(authenticate);
 
 router.use('/admin', authorize('admin-reports:*'));
 
