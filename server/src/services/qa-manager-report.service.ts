@@ -32,21 +32,44 @@ async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
 
 async function getContributorsByDepartment(startDate: Date, finalDate: Date) {
   const contributorsByDepartment: {
-    id: number;
-    name: string;
-    contributorCount: number;
+    departmentName: string;
+    totalMember: number;
+    contributors: number;
+    idea: number;
+    comments: number;
+    contributionRate: number;
   }[] = await prisma.$queryRaw`
-    WITH user_ideas AS (
-      select u.id as user_id, u.department_id as department_id
-      from users u
-      left join ideas i on u.id = i."Author_Id"
-      where i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+    WITH department_contributions AS (
+      SELECT 
+        d.id AS department_id,
+        d.name AS department_name,
+        COUNT(DISTINCT u.id)::INT AS total_member,
+        COUNT(DISTINCT i.id)::INT AS total_ideas,
+        COUNT(DISTINCT c.id)::INT AS total_comments,
+        COUNT(DISTINCT i.id) + COUNT(DISTINCT c.id) AS total_contributions
+      FROM departments d
+      LEFT JOIN users u ON d.id = u.department_id
+      LEFT JOIN ideas i ON u.id = i."Author_Id" AND i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      LEFT JOIN "Comment" c ON u.id = c.author_id AND c.time BETWEEN ${startDate} AND ${finalDate}
+      GROUP BY d.id
+    ),
+    total_contributions_summary AS (
+      SELECT SUM(total_contributions) AS all_contributions
+      FROM department_contributions
     )
-    SELECT d.id AS id, d.name AS name, COUNT(DISTINCT ui.user_id)::INT AS "contributorCount"
-    FROM departments d
-    LEFT JOIN user_ideas ui ON d.id = ui.department_id
-    GROUP BY d.id
-    ORDER BY d.id
+    SELECT 
+      dc.department_name AS "departmentName",
+      dc.total_member::INT AS "totalMember",
+      dc.total_contributions::INT AS "contributors",
+      dc.total_ideas::INT AS "idea",
+      dc.total_comments::INT AS "comments",
+      CASE 
+        WHEN tcs.all_contributions = 0 THEN 0
+        ELSE ROUND((dc.total_contributions::DECIMAL / tcs.all_contributions) * 100, 2)
+      END AS "contributionRate"
+    FROM department_contributions dc
+    CROSS JOIN total_contributions_summary tcs
+    ORDER BY dc.department_name;
   `;
   if (!contributorsByDepartment.length) {
     logger.error('Contributors by department not found');
