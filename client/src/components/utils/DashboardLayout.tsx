@@ -18,6 +18,7 @@ import {
   Button,
   Drawer,
   ListItem,
+  CircularProgress,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
@@ -40,7 +41,7 @@ import useAdmin from "../../hooks/useAdmin";
 import { useDepartment } from "../../hooks/departments/useDepartment";
 import { useDepartmentStore } from "../../stores/useDepartmentsStore";
 import { useUserStore } from "../../stores/useUserStore";
-import { NavItemBtn, NavList } from "../../styles/customStyles";
+import { LoadingOverlay, NavItemBtn, NavList } from "../../styles/customStyles";
 import { CancelOutlined, CancelRounded, Close } from "@mui/icons-material";
 
 //const drawerWidth = 220;
@@ -55,19 +56,26 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(
     null
   );
+  const [isLoading, setIsLoading] = useState(false);
   const showProfileMenu = Boolean(anchorEl);
   const { user } = useAuthStore();
   const { logout } = useAuth();
   const theme = useTheme();
 
   const handleLogout = async (event: React.FormEvent) => {
+    setIsLoading(true);
     event.preventDefault();
 
     try {
       await logout();
       navigate("/login");
+      await new Promise((res) => setTimeout(res, 3000));
+      console.log("Logging out...");
     } catch (err: any) {
       console.log(err);
+    } finally {
+      setIsLoading(false);
+      console.log("Logged out...");
     }
   };
 
@@ -80,10 +88,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
   const handleClose = () => {
     setAnchorEl(null);
-  };
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
   };
 
   const navigate = useNavigate();
@@ -257,7 +261,14 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           </Toolbar>
         </AppBar>
         <Box mt={8} py={4} width="100%">
-          <Container>{children}</Container>
+          <Container>
+            {children}{" "}
+            {isLoading && (
+              <LoadingOverlay>
+                <CircularProgress color="primary" />
+              </LoadingOverlay>
+            )}
+          </Container>
         </Box>
 
         <Box component="nav">
