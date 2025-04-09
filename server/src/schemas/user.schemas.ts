@@ -32,3 +32,9 @@ export const getUsersSchema = paginationSchema.transform(
 );
 
 export type GetUsersSchema = z.infer<typeof getUsersSchema>;
+
+// Add this new schema for login updates
+export const updateUserLoginSchema = z.object({
+  isFirstLogin: z.boolean().optional(),
+  lastLogin: z.date().optional(),
+});

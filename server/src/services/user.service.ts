@@ -15,6 +15,34 @@ const userValidator = Prisma.validator<Prisma.UserDefaultArgs>()({
   },
 });
 
+// Add this new function to update login info
+export const updateUserLoginInfo = async (userId: number) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  const updateData: Prisma.UserUpdateInput = {
+    lastLogin: new Date(),
+  };
+
+  if (user.isFirstLogin) {
+    updateData.isFirstLogin = false;
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: { id: userId },
+    data: updateData,
+    ...userValidator,
+  });
+
+  return updatedUser;
+};
+
+
 export const getUsers = async (
   query: GetUsersSchema,
   user: { departmentId: number; role: Role },
@@ -105,6 +133,7 @@ export const createUser = async (data: CreateUserSchema) => {
       phone: data.phone,
       role: data.role,
       password: hashedPassword,
+      isFirstLogin: true, // explicitly set to true
     },
   });
   const { password: _1, ...rest } = user;

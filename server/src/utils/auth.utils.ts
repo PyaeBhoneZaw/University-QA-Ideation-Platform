@@ -24,7 +24,8 @@ export type Resource =
   | 'manager-reports'
   | 'admin-reports'
   | 'reportedIdea'
-  | 'qa-manager-reports';
+  | 'qa-manager-reports'
+  | 'qa-reports';
 
 export type Permission = `${Resource}:${Action}`;
 
@@ -72,6 +73,7 @@ export const rules: Record<Role, Permission[]> = {
     'idea:delete',
     'category:read',
     'academicYear:read',
+    'qa-reports:*',
   ],
 };
 

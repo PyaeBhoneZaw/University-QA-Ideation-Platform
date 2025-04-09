@@ -31,3 +31,4 @@ router.get(
 router.get('/qa-manager/idea-listings', getManagerIdeaListingsHandler);
 
 export default router;
+
