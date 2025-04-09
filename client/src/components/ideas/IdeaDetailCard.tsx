@@ -31,6 +31,7 @@ import {
 import { DisplayIdea } from "../../types/idea";
 import timeAgo, { formatFileName } from "../../utils/helperFunctions";
 import {
+  ArrowBackIosNewOutlined,
   Attachment,
   ChatBubbleOutlineSharp,
   Send,
@@ -44,6 +45,7 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { useComment } from "../../hooks/comments/useComment";
 import { useCommentStore } from "../../stores/useCommentStore";
 import Comments from "../comments/CommentDisplay";
+import { Link } from "react-router-dom";
 
 interface IdeaDetailCardProps {
   idea: DisplayIdea;
@@ -120,7 +122,28 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
 
   return (
     <React.Fragment>
-      <DashboardPaperCard sx={{ pt: 3, px: 4, mb: 1 }}>
+      <Box
+        mt={4}
+        display="flex"
+        alignItems="center"
+        component={Link}
+        to={user?.role === "STAFF" ? "/" : "/ideas"}
+        gap={2}
+        sx={{ cursor: "pointer", textDecoration: "none" }}
+      >
+        <IconButton>
+          <ArrowBackIosNewOutlined />
+        </IconButton>
+        <Typography
+          color="secondary"
+          variant="subtitle1"
+          fontWeight="medium"
+          fontStyle="italic"
+        >
+          Back to ideas
+        </Typography>
+      </Box>
+      <DashboardPaperCard sx={{ pt: 3, px: 4, mb: 1, mt: 3 }}>
         {/* Header: User info and more icon */}
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
@@ -140,9 +163,11 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={(event) => setAnchorEl(event.currentTarget)}>
-            <MoreVertIcon />
-          </IconButton>
+          {user?.role === "STAFF" && (
+            <IconButton onClick={(event) => setAnchorEl(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
+          )}
           <Menu
             anchorEl={anchorEl}
             open={moreIconOpen}
@@ -193,7 +218,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                     <CategoryChip key={index}>
                       <Typography
                         variant="caption"
-                        color={theme.palette.text.secondary}
+                        color={theme.palette.info.main}
                       >
                         {item.category.name}
                       </Typography>

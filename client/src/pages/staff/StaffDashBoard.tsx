@@ -24,6 +24,7 @@ import { FilterMenu } from "../../components/FilterMenu";
 import theme from "../../theme/theme";
 import { SortMenu } from "../../components/SortMenu";
 import { useDepartmentStore } from "../../stores/useDepartmentsStore";
+import { SortFilterChip } from "../../styles/customStyles";
 
 export interface Filters {
   departmentId: number;
@@ -40,7 +41,7 @@ const StaffDashBoard: React.FC = () => {
 
   const { user } = useAuthStore();
   const { clearIdea } = useIdeaStore();
-  const { debouncedFetchIdeas, idealist } = useIdeas();
+  const { debouncedFetchIdeas, idealist, isFetchingIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
 
   const { fetchDepartments, fetchDepartmentById } = useDepartment();
@@ -97,6 +98,14 @@ const StaffDashBoard: React.FC = () => {
     console.log("From here!");
   }, [filters]);
 
+  const clearFilters = () => {
+    setFilters((prev) => ({
+      ...prev,
+      categoryIds: undefined,
+      departmentId: undefined,
+    }));
+  };
+
   React.useEffect(() => {
     console.log("It's me!");
     debouncedFetchIdeas();
@@ -141,11 +150,12 @@ const StaffDashBoard: React.FC = () => {
               preslectedDepartment={
                 filters?.departmentId ? filters.departmentId : null
               }
-              filters={filters}
+              clearFilters={clearFilters}
             />
             <SortMenu
               onApply={handleSortApply}
               preselectedSort={filters?.orderStrategy}
+              clearSort={handleRemoveSort}
             />
             {/* <SortSharpIcon
               fontSize="large"
@@ -201,17 +211,45 @@ const StaffDashBoard: React.FC = () => {
           )} */}
         {/* </Box> */}
         <Box mt={2}>
-          {filters?.departmentId && (
-            <Alert variant="standard" color="info" icon={false}>
-              {idealist?.length} ideas found from <b>{department?.name}</b>{" "}
-              Deparment
-            </Alert>
-          )}
-          {filters?.categoryIds?.length > 0 && (
-            <Alert variant="standard" color="info" icon={false}>
-              {idealist?.length} ideas found...
-            </Alert>
-          )}
+          {idealist?.length > 0 &&
+            !isFetchingIdeas &&
+            (filters?.departmentId ||
+              filters?.categoryIds?.length > 0 ||
+              filters?.orderStrategy) && (
+              <Alert variant="standard" color="info" icon={false}>
+                {idealist.length} ideas found
+                {filters?.departmentId && (
+                  <>
+                    {" "}
+                    from <b>{department?.name}</b> Department
+                  </>
+                )}
+                <Box display="flex" flexWrap="wrap">
+                  {(typeof filters?.categoryIds === "string"
+                    ? JSON.parse(filters?.categoryIds)?.length > 0
+                    : filters?.categoryIds?.length > 0) && (
+                    <>
+                      <br />
+                      <SortFilterChip
+                        sx={{ mt: 2 }}
+                        label="Filter By: Category"
+                        onDelete={handleRemoveFilter}
+                        deleteIcon={<CloseIcon />}
+                      />
+                    </>
+                  )}
+
+                  {filters?.orderStrategy && (
+                    <SortFilterChip
+                      sx={{ mt: 2, ml: isMobile ? 0 : 1 }}
+                      label={`Sort by: ${filters?.orderStrategy}`}
+                      onDelete={handleRemoveSort}
+                      deleteIcon={<CloseIcon />}
+                    />
+                  )}
+                </Box>
+              </Alert>
+            )}
         </Box>
       </Box>
 

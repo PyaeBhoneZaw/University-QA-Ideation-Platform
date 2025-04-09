@@ -348,24 +348,25 @@ export const EngagementChip = styled(Chip)(({ theme }) => ({
   },
 }));
 
-export const ReportStatusChip = styled(Chip)<{ status: string }>(({ theme, status }) => ({
-  fontWeight: 500,
-  fontSize: "0.75rem",
-  backgroundColor:
-    status.toLowerCase() === "approved"
-      ? alpha(theme.palette.success.main, 0.2)
-      : status.toLowerCase() === "rejected"
+export const ReportStatusChip = styled(Chip)<{ status: string }>(
+  ({ theme, status }) => ({
+    fontWeight: 500,
+    fontSize: "0.75rem",
+    backgroundColor:
+      status.toLowerCase() === "approved"
+        ? alpha(theme.palette.success.main, 0.2)
+        : status.toLowerCase() === "rejected"
         ? alpha(theme.palette.error.main, 0.2)
         : alpha(theme.palette.warning.main, 0.2),
-  color:
-    status.toLowerCase() === "approved"
-      ? theme.palette.success.dark
-      : status.toLowerCase() === "rejected"
+    color:
+      status.toLowerCase() === "approved"
+        ? theme.palette.success.dark
+        : status.toLowerCase() === "rejected"
         ? theme.palette.error.dark
         : theme.palette.warning.dark,
-  height: 24,
-}))
-
+    height: 24,
+  })
+);
 
 export const ReportedIdeaDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiPaper-root": {
@@ -375,7 +376,7 @@ export const ReportedIdeaDialog = styled(Dialog)(({ theme }) => ({
     boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
     overflow: "hidden",
   },
-}))
+}));
 
 export const ReportedIdeaSectionLabel = styled(Typography)(({ theme }) => ({
   fontSize: "0.75rem",
@@ -384,7 +385,7 @@ export const ReportedIdeaSectionLabel = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(1),
   textTransform: "uppercase",
   letterSpacing: "0.5px",
-}))
+}));
 
 export const ReportedIdeaCard = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(3),
@@ -393,4 +394,13 @@ export const ReportedIdeaCard = styled(Paper)(({ theme }) => ({
   border: `1px solid ${theme.palette.mode === "dark" ? "#2D3748" : "#E2E8F0"}`,
   marginBottom: theme.spacing(3),
   marginTop: theme.spacing(1),
-}))
+}));
+
+export const SortFilterChip = styled(Chip)(({ theme }) => ({
+  fontWeight: "bold",
+  backgroundColor: alpha(theme.palette.secondary.light, 0.2),
+  color: theme.palette.secondary.dark,
+  "& .MuiChip-deleteIcon": {
+    color: "secondary.main",
+  },
+}));

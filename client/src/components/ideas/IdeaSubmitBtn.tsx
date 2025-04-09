@@ -6,14 +6,14 @@ interface IdeaSubtmiBtnProps {
 
 const IdeaSubmitBtn = ({ setShowDialog }: IdeaSubtmiBtnProps) => {
   return (
-      <Button
-        variant="contained"
-        color="secondary"
-        startIcon={<AddIcon />}
-        onClick={() => setShowDialog(true)}
-      >
-        Post an idea
-      </Button>
+    <Button
+      variant="contained"
+      color="secondary"
+      startIcon={<AddIcon />}
+      onClick={() => setShowDialog(true)}
+    >
+      Post idea
+    </Button>
   );
 };
 

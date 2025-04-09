@@ -19,9 +19,14 @@ import theme from "../theme/theme";
 interface SortMenuProps {
   onApply: (sort: string) => void;
   preselectedSort?: string;
+  clearSort: () => void;
 }
 
-export const SortMenu = ({ onApply, preselectedSort = "" }: SortMenuProps) => {
+export const SortMenu = ({
+  onApply,
+  preselectedSort = "mostRecent",
+  clearSort,
+}: SortMenuProps) => {
   const [selected, setSelected] = useState<string>(preselectedSort);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const selectOpenRef = useRef(false);
@@ -46,10 +51,6 @@ export const SortMenu = ({ onApply, preselectedSort = "" }: SortMenuProps) => {
   const handleApply = () => {
     onApply(selected);
     handleClose();
-  };
-
-  const handleClear = () => {
-    setSelected(preselectedSort);
   };
 
   const handleChange = (event: any) => {
@@ -120,7 +121,7 @@ export const SortMenu = ({ onApply, preselectedSort = "" }: SortMenuProps) => {
               justifyContent="space-between"
               alignItems="center"
             >
-              <Button variant="outlined" onClick={handleClear} color="error">
+              <Button variant="outlined" onClick={clearSort} color="error">
                 Clear
               </Button>
               <Button

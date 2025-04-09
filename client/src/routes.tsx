@@ -98,7 +98,7 @@ export const getRoutes = (
   {
     path: "/ideas",
     element: <IdeaSubmissions />,
-    allowedRoles: ["ADMIN", "QA_COOR", "QA_MANAGER"],
+    allowedRoles: ["QA_COOR", "QA_MANAGER"],
   },
 
   {

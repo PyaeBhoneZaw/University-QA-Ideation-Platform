@@ -28,7 +28,7 @@ interface FilterMenuProps {
   onDepartmentApply: (departmentId: number) => void;
   preselectedCategories: string | [];
   preslectedDepartment: number;
-  filters: Filters;
+  clearFilters: () => void;
 }
 
 const ITEM_HEIGHT = 48;
@@ -47,7 +47,7 @@ export const FilterMenu = ({
   onDepartmentApply,
   preselectedCategories,
   preslectedDepartment,
-  filters,
+  clearFilters,
 }: FilterMenuProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<null | number>(
@@ -88,11 +88,6 @@ export const FilterMenu = ({
     handleClose();
     onCategoryApply(selectedCategories);
     onDepartmentApply(selectedDepartment);
-  };
-
-  const clearFilters = () => {
-    setSelectedCategories(preselectedCategories);
-    setSelectedDepartment(preslectedDepartment);
   };
 
   React.useEffect(() => {

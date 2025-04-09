@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
+import type React from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -13,48 +13,58 @@ import {
   useMediaQuery,
   useTheme,
   Typography,
-} from "@mui/material"
-import { useReport } from "../hooks/ideas/useReport"
+} from "@mui/material";
+import { useReport } from "../hooks/ideas/useReport";
 
 interface ReportDialogProps {
-  open: boolean
-  onClose: () => void
-  ideaId: number
+  open: boolean;
+  onClose: () => void;
+  ideaId: number;
 }
 
-const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) => {
-  const [reason, setReason] = useState("")
-  const theme = useTheme()
-  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"))
-  const { isReporting, reportIdea } = useReport()
+const ReportDialog: React.FC<ReportDialogProps> = ({
+  open,
+  onClose,
+  ideaId,
+}) => {
+  const [reason, setReason] = useState("");
+  const theme = useTheme();
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
+  const { isReporting, reportIdea } = useReport();
 
   const handleSubmit = async () => {
-    if (!reason.trim()) return
+    if (!reason.trim()) return;
 
-    console.log("Reporting idea with reason:", reason, "ideaId:", ideaId)
+    console.log("Reporting idea with reason:", reason, "ideaId:", ideaId);
 
-    const success = await reportIdea(ideaId, reason)
+    const success = await reportIdea(ideaId, reason);
 
     if (success) {
-      setReason("")
-      onClose()
+      setReason("");
+      onClose();
     }
-  }
+  };
 
   const handleCancel = () => {
-    setReason("")
-    onClose()
-  }
+    setReason("");
+    onClose();
+  };
 
   return (
-    <Dialog open={open} onClose={handleCancel} fullWidth maxWidth="sm" fullScreen={fullScreen}>
-      <DialogTitle bgcolor={theme.palette?.secondary.main} color={theme.palette?.text.secondary}>
+    <Dialog
+      open={open}
+      onClose={handleCancel}
+      fullWidth
+      maxWidth="sm"
+      fullScreen={fullScreen}
+    >
+      <DialogTitle
+        bgcolor={theme.palette?.secondary.main}
+        color={theme.palette?.text.secondary}
+      >
         Report Idea
       </DialogTitle>
       <DialogContent dividers>
-        <Typography variant="h5" color="text.primary" sx={{ mb: 2 }}>
-          Please provide a reason for reporting.
-        </Typography>
         <Box
           sx={{
             backgroundColor: "#fff",
@@ -62,6 +72,14 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
             borderRadius: 1,
           }}
         >
+          <Typography
+            variant="body1"
+            color="text.primary"
+            fontWeight="bold"
+            sx={{ mb: 2 }}
+          >
+            Report Reason
+          </Typography>
           <TextField
             autoFocus
             multiline
@@ -74,7 +92,8 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
             color="secondary"
             size="small"
             required
-            sx={{ mb: 2 }}/>
+            sx={{ mb: 2 }}
+          />
         </Box>
       </DialogContent>
       <DialogActions>
@@ -104,8 +123,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose, ideaId }) =>
         </Button>
       </DialogActions>
     </Dialog>
-  )
-}
+  );
+};
 
-export default ReportDialog
-
+export default ReportDialog;

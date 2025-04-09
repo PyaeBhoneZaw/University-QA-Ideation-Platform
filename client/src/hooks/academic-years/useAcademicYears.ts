@@ -37,6 +37,7 @@ const useAcademicYears = () => {
   React.useEffect(() => {
     console.log("Terms data:", terms);
     getActiveTerm();
+    refreshAcademicYears();
   }, [terms, refreshAcademicYears]);
 
   const createAcademicYear = async (data: Omit<AcademicTermUpdate, "id">) => {

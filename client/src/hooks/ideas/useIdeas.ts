@@ -220,6 +220,7 @@ export const useIdeas = () => {
     debouncedFetchIdeas,
     ideaListLoading,
     ideaLoading,
+    isFetchingIdeas,
     voteLoading,
     upVoteIdeaInList,
     downVoteIdeaInList,

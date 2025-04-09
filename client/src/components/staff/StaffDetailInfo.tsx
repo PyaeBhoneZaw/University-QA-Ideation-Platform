@@ -97,16 +97,21 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
           sx={{
             mb: 5,
             display: "flex",
-            alignItems: "center",
+            flexDirection: isMobile ? "column" : "row",
+            alignItems: isMobile ? "flex-start" : "center",
             justifyContent: "space-between",
-            p: 2,
+            px: 2,
           }}
         >
-          <Box display="flex" alignItems="center">
+          <Box
+            display="flex"
+            alignItems="center"
+            width={isMobile ? "100%" : "auto"}
+          >
             <Avatar
               sx={{
-                width: 60,
-                height: 60,
+                width: isMobile ? 50 : 60,
+                height: isMobile ? 50 : 60,
                 bgcolor: "#4a4a5a",
                 mr: 2.5,
               }}
@@ -131,49 +136,57 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
             </Box>
           </Box>
 
-          <Chip
-            label={getStatusLabel(staff?.isBlocked, staff?.isDisabled)}
-            size="small"
-            sx={{
-              height: "20px",
-              px: 1,
-              backgroundColor: alpha(
-                getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
-                0.2
-              ),
-              color: getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
-            }}
-          />
+          {staff?.role === "STAFF" && (
+            <Chip
+              label={getStatusLabel(staff?.isBlocked, staff?.isDisabled)}
+              size="small"
+              sx={{
+                height: "20px",
+                px: 1,
+                alignSelf: isMobile ? "flex-start" : "center",
+                mt: isMobile ? "2rem" : 0,
+                //ml: isMobile ? "4.5rem" : 0,
+                backgroundColor: alpha(
+                  getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
+                  0.2
+                ),
+                color: getStatusColor(
+                  staff?.isBlocked,
+                  staff?.isDisabled,
+                  theme
+                ),
+              }}
+            />
+          )}
         </Box>
 
         <Box>
           <ProfileField
             label="Name"
-            value={staff?.fullname}
+            value={staff.fullname}
             isMobile={isMobile}
           />
-          <ProfileField
-            label="Email"
-            value={staff?.email}
-            isMobile={isMobile}
-          />
-          {staff?.departmentId !== null && (
+          <ProfileField label="Email" value={staff.email} isMobile={isMobile} />
+          {staff.departmentId !== null && (
             <ProfileField
               label="Department"
-              value={`${staff?.department?.name}`}
+              value={staff.department?.name || ""}
               isMobile={isMobile}
             />
-          )}{" "}
+          )}
           <ProfileField
             label="Phone No"
-            value={staff?.phone}
+            value={staff.phone}
             isMobile={isMobile}
           />
-          <ProfileField
-            label="Last Login"
-            value="sample date"
-            isMobile={isMobile}
-          />
+
+          {staff?.lastlogin && (
+            <ProfileField
+              label="Last Login"
+              value="sample date"
+              isMobile={isMobile}
+            />
+          )}
         </Box>
       </DialogContent>
     </Dialog>

@@ -8,7 +8,7 @@ import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import WidgetsIcon from "@mui/icons-material/Widgets";
 import DescriptionIcon from "@mui/icons-material/Description";
 import ApartmentIcon from "@mui/icons-material/Apartment";
-import { SvgIconComponent } from "@mui/icons-material";
+import { LightbulbCircleRounded, SvgIconComponent } from "@mui/icons-material";
 
 type NavItem = {
   icon: SvgIconComponent;
@@ -41,7 +41,7 @@ export const adminNavItems: NavItem[] = [
 
 export const managerNavItems: NavItem[] = [
   {
-    icon: DashboardIcon,
+    icon: HomeIcon,
     text: "Dashboard",
     link: "/",
   },
@@ -62,11 +62,17 @@ export const managerNavItems: NavItem[] = [
     text: "Staff",
     link: "/staff",
   },
+
+  {
+    icon: LightbulbCircleRounded,
+    text: "Ideas",
+    link: "/ideas",
+  },
 ];
 
 export const coordinatorNavItems: NavItem[] = [
   {
-    icon: DashboardIcon,
+    icon: HomeIcon,
     text: "Dashboard",
     link: "/",
   },
@@ -79,6 +85,11 @@ export const coordinatorNavItems: NavItem[] = [
     icon: WorkspacesIcon,
     text: "Staff List",
     link: "/staff",
+  },
+  {
+    icon: LightbulbCircleRounded,
+    text: "Ideas",
+    link: "/ideas",
   },
 ];
 
