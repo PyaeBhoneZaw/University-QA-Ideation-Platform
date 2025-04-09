@@ -185,3 +185,60 @@ export async function getQAManagerReports() {
     throw error;
   }
 }
+
+export async function getIdeaListings(startDate: Date, finalDate: Date) {
+  const ideaListings: {
+    ideaId: number;
+    title: string;
+    authorName: string;
+    departmentName: string;
+    departmentId: number;
+    categories: string[];
+    engagementPercentage: number;
+  }[] = await prisma.$queryRaw`
+    WITH idea_engagements AS (
+      SELECT 
+        i.id AS idea_id,
+        i.title,
+        u.fullname AS author_name,
+        d.name AS department_name,
+        d.id AS department_id,
+        ARRAY_AGG(c.name) AS categories,
+        COUNT(DISTINCT v.id) + COUNT(DISTINCT cm.id) AS total_engagements
+      FROM ideas i
+      LEFT JOIN users u ON i."Author_Id" = u.id
+      LEFT JOIN departments d ON u.department_id = d.id
+      LEFT JOIN idea_categories ic ON i.id = ic.idea_id
+      LEFT JOIN categories c ON ic.category_id = c.id
+      LEFT JOIN "Vote" v ON i.id = v.idea_id
+      LEFT JOIN "Comment" cm ON i.id = cm.idea_id
+      WHERE i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      GROUP BY i.id, u.fullname, d.name, d.id
+    ),
+    total_engagements_summary AS (
+      SELECT SUM(total_engagements) AS all_engagements
+      FROM idea_engagements
+    )
+    SELECT 
+      ie.idea_id AS "ideaId",
+      ie.title,
+      ie.author_name AS "authorName",
+      ie.department_name AS "departmentName",
+      ie.department_id AS "departmentId",
+      ie.categories,
+      ie.total_engagements AS "totalEngagements",
+      tes.all_engagements AS "allEngagements",
+      CASE 
+        WHEN tes.all_engagements = 0 THEN 0
+        ELSE ROUND((ie.total_engagements::DECIMAL / tes.all_engagements) * 100, 2)
+      END AS "engagementPercentage"
+    FROM idea_engagements ie
+    CROSS JOIN total_engagements_summary tes
+    ORDER BY "engagementPercentage" DESC;
+  `;
+  if (!ideaListings.length) {
+    logger.error('No ideas found for the given date range');
+    return [];
+  }
+  return ideaListings;
+}
