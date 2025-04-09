@@ -52,7 +52,7 @@ export const useManagerReport = () => {
   React.useEffect(() => {
     debouncedFetchIdeas();
     fetchCategories();
-    fetchDepartments();
+    //fetchDepartments();
   }, []);
 
   const setFilterValue = <K extends keyof FilterState>(
@@ -102,7 +102,7 @@ export const useManagerReport = () => {
   };
 
   const fetchAllUsers = async () => {
-    setStaffLoading(true);
+    setStaffsLoading(true);
     try {
       const response = await axios.get(`${API_BASE_URL}/user`, {
         withCredentials: true,
@@ -114,7 +114,7 @@ export const useManagerReport = () => {
       console.error(error);
       showErrorMessage(error);
     } finally {
-      setStaffLoading(false);
+      setStaffsLoading(false);
     }
   };
 
@@ -222,10 +222,6 @@ export const useManagerReport = () => {
       setStaffLoading(false);
     }
   };
-
-  React.useEffect(() => {
-    fetchAllUsers();
-  }, []);
 
   const userActions = {
     fetchAllUsers,

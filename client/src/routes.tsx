@@ -17,6 +17,7 @@ import StaffListing from "./pages/manager/StaffListing";
 import { UserRole } from "./types/user";
 import DepartmentPage from "./pages/DepartmentPage";
 import Profile from "./components/utils/Profile";
+import StaffListings from "./pages/manager/StaffListings";
 
 // Route definition type
 export interface AppRoute {
@@ -68,8 +69,9 @@ export const getRoutes = (
   },
   {
     path: "/staff",
-    element: <StaffListing />,
-    requiredRole: "QA_MANAGER",
+    // element: <StaffListing />,
+    element: <StaffListings />,
+    allowedRoles: ["QA_MANAGER", "QA_COOR"],
   },
   {
     path: "/departments",

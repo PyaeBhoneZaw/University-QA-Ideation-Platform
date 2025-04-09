@@ -76,11 +76,7 @@ export const coordinatorNavItems: NavItem[] = [
     text: "Dashboard",
     link: "/",
   },
-  {
-    icon: AnnouncementIcon,
-    text: "Announcement",
-    link: "/announcement",
-  },
+
   {
     icon: WorkspacesIcon,
     text: "Staff List",
