@@ -46,6 +46,7 @@ import { useComment } from "../../hooks/comments/useComment";
 import { useCommentStore } from "../../stores/useCommentStore";
 import Comments from "../comments/CommentDisplay";
 import { Link } from "react-router-dom";
+import ReportDialog from "../ReportDialog";
 
 interface IdeaDetailCardProps {
   idea: DisplayIdea;
@@ -70,6 +71,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   const { setIdea, ideaOnFeed, setIdeaOnFeed } = useIdeaStore();
   const [showDialog, setShowDialog] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+  const [reportDialogOpen, setReportDialogOpen] = useState(false);
 
   const [sendMenuAnchorEl, setSendMenuAnchorEl] = useState<null | HTMLElement>(
     null
@@ -189,7 +191,13 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             }}
           >
             {currentUserId !== ideaOnFeed?.authorId && (
-              <MenuItem onClick={() => setAnchorEl(null)}>Report</MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setReportDialogOpen(true);
+                  setAnchorEl(null);
+                }}>
+                Report
+              </MenuItem>
             )}
             {currentUserId === ideaOnFeed?.authorId && (
               <MenuItem onClick={() => showDialogEdit(idea)}>Edit</MenuItem>
@@ -296,7 +304,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 disabled={votesLoading || isReadOnly}
               >
                 {ideaOnFeed?.userVote != null &&
-                ideaOnFeed?.userVote?.type === "UP" ? (
+                  ideaOnFeed?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -322,7 +330,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 disabled={votesLoading || isReadOnly}
               >
                 {ideaOnFeed?.userVote != null &&
-                ideaOnFeed?.userVote?.type === "DOWN" ? (
+                  ideaOnFeed?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -509,6 +517,11 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
         editIdea={idea}
         showDialog={showDialog}
         setShowDialog={setShowDialog}
+      />
+      <ReportDialog
+        open={reportDialogOpen}
+        onClose={() => setReportDialogOpen(false)}
+        ideaId={idea.id}
       />
     </React.Fragment>
   );
