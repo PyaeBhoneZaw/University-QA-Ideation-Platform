@@ -13,7 +13,6 @@ import Planning from "./components/admin/Planning";
 import TermsForm from "./components/terms/TermsForm";
 import IdeaSubmissions from "./pages/IdeaSubmissions";
 import StaffListPage from "./pages/StaffListPage";
-import StaffListing from "./pages/manager/StaffListing";
 import { UserRole } from "./types/user";
 import DepartmentPage from "./pages/DepartmentPage";
 import Profile from "./components/utils/Profile";

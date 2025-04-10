@@ -134,9 +134,16 @@ export default function UserProfile() {
   // Password change state
   const {
     changePasswordOpen,
+    password,
+    passwordShow,
+    isSubmitting,
     handleOpenChangePassword,
     handleCloseChangePassword,
+    handleChangePassword,
+    handlePasswordOnChange,
+    handleShowPasswordOnChange,
   } = useUpdatePassword();
+
   useEffect(() => {
     const fetchUserData = async () => {
       setLoading(true);
@@ -328,6 +335,12 @@ export default function UserProfile() {
       <ChangePasswordDialog
         open={changePasswordOpen}
         onClose={handleCloseChangePassword}
+        password={password}
+        passwordShow={passwordShow}
+        isSubmitting={isSubmitting}
+        onChange={handlePasswordOnChange}
+        onTogglePasswordVisibility={handleShowPasswordOnChange}
+        onSubmit={handleChangePassword}
       />
     </>
   );

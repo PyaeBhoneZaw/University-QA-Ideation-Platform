@@ -20,15 +20,13 @@ const useUpdatePassword = () => {
 
   const handleOpenChangePassword = () => {
     setChangePasswordOpen(true);
-    // Reset form fields and states
-    setPassword({
-      oldPassword: "",
-      newPassword: "",
-      confirmPassword: "",
+    setPassword((prev) => {
+      return { ...prev, oldPassword: "", newPassword: "", confirmPassword: "" };
     });
   };
 
   const handleCloseChangePassword = () => {
+    setPassword({ oldPassword: "", newPassword: "", confirmPassword: "" });
     setChangePasswordOpen(false);
   };
 
@@ -56,7 +54,7 @@ const useUpdatePassword = () => {
     return true;
   };
 
-  const handleChangePassword = async () => {
+  const handleChangePassword = async (onSuccess?: () => void) => {
     if (!validatePasswords()) {
       return;
     }
@@ -65,10 +63,11 @@ const useUpdatePassword = () => {
 
     try {
       const response = await axios.post(
-        API_BASE_URL + "/user/password",
+        API_BASE_URL + "/auth/update-password",
         {
           oldPassword: password.oldPassword,
           newPassword: password.newPassword,
+          confirmPassword: password.confirmPassword,
         },
         { withCredentials: true }
       );
@@ -76,8 +75,11 @@ const useUpdatePassword = () => {
       console.log(response?.data);
       showSuccessMessage("Password changed successfully");
       setTimeout(() => {
-        handleCloseChangePassword();
-      }, 2000);
+        if (onSuccess) {
+          resetPassword();
+          onSuccess();
+        }
+      }, 0);
     } catch (error: any) {
       showErrorMessage(error);
     } finally {
@@ -96,6 +98,14 @@ const useUpdatePassword = () => {
       [field]: !prev[field],
     }));
   };
+
+  const resetPassword = () => {
+    setPassword({ oldPassword: "", newPassword: "", confirmPassword: "" });
+  };
+
+  React.useEffect(() => {
+    resetPassword();
+  }, [changePasswordOpen]);
 
   return {
     password,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Box,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -19,7 +20,7 @@ import {
 import React from "react";
 import useAdmin from "../../hooks/useAdmin";
 import { CustomTextField, PasswordField } from "../../styles/customStyles";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { Visibility, VisibilityOff, LockReset } from "@mui/icons-material";
 import { useUserStore } from "../../stores/useUserStore";
 import { User } from "../../types/user";
 
@@ -43,12 +44,15 @@ const StaffDialog = ({
   departments,
 }: StaffDialogProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
+  const [resetPasswordMode, setResetPasswordMode] = React.useState(false);
 
   const {
     createNewStaff,
     handleUserFieldOnChange,
     phoneNumError,
     updateStaff,
+    resetPassword,
+    resetProcessing,
   } = useAdmin();
   const { staffLoading, user, setUser } = useUserStore();
 
@@ -62,6 +66,7 @@ const StaffDialog = ({
   useEffect(() => {
     if (mode === "edit" && staffData) {
       setUser(staffData);
+      setResetPasswordMode(false);
     } else if (mode === "add") {
       setUser({
         fullname: "",
@@ -87,10 +92,14 @@ const StaffDialog = ({
 
     if (mode === "add") {
       await createNewStaff(onClose);
-    } else if (mode === "edit" && user) {
+    } else {
       await updateStaff(user.id, user, onClose);
     }
     onSave();
+  };
+
+  const handleResetPassword = (staff: User) => {
+    resetPassword(staff, onClose);
   };
 
   return (
@@ -109,7 +118,6 @@ const StaffDialog = ({
       }}
     >
       <DialogTitle
-        //fontFamily={theme.typography.fontFamily[1]}
         sx={{
           fontWeight: "bold",
           color: "#fff",
@@ -208,14 +216,16 @@ const StaffDialog = ({
                   error={phoneNumError}
                 />
               </Box>
-              {mode === "add" && (
+              {(mode === "add" || resetPasswordMode) && (
                 <Box
                   display="flex"
                   flexDirection="column"
                   gap={1}
                   width={{ xs: "100%" }}
                 >
-                  <label htmlFor="password"> Password *</label>
+                  <label htmlFor="password">
+                    {mode === "add" ? "Password *" : "New Password *"}
+                  </label>
                   <PasswordField
                     required
                     type={showPassword ? "text" : "password"}
@@ -237,6 +247,7 @@ const StaffDialog = ({
                 </Box>
               )}
             </Box>
+
             <Box
               display="flex"
               flexDirection={{
@@ -298,6 +309,33 @@ const StaffDialog = ({
                   </Select>
                 </Box>
               )}
+
+              {mode === "edit" && !resetPasswordMode && (
+                <Box display="flex" justifyContent="flex-end" mt={1} mb={2}>
+                  <Button
+                    disabled={resetProcessing}
+                    startIcon={
+                      resetProcessing ? (
+                        <CircularProgress size={20} />
+                      ) : (
+                        <LockReset />
+                      )
+                    }
+                    onClick={() => handleResetPassword(staffData)}
+                    variant="contained"
+                    size="small"
+                    sx={{
+                      borderRadius: 2,
+                      backgroundColor: "#ff9800",
+                      "&:hover": {
+                        backgroundColor: "#ed8c00",
+                      },
+                    }}
+                  >
+                    Reset Password
+                  </Button>
+                </Box>
+              )}
             </Box>
           </Box>
         </Box>
@@ -312,7 +350,13 @@ const StaffDialog = ({
           variant="contained"
           disabled={loading}
         >
-          {loading ? "Saving..." : mode === "add" ? "Register" : "Update"}
+          {loading
+            ? "Saving..."
+            : mode === "add"
+            ? "Register"
+            : resetPasswordMode
+            ? "Update Password"
+            : "Update"}
         </Button>
         <Button
           sx={{

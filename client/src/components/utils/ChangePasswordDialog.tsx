@@ -25,24 +25,26 @@ type Password = {
 interface ChangePasswordDialogProps {
   open: boolean;
   onClose: () => void;
+  password: Password;
+  passwordShow: { current: boolean; new: boolean; confirm: boolean };
+  isSubmitting: boolean;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onTogglePasswordVisibility: (field: "current" | "new" | "confirm") => void;
+  onSubmit: (onClose: () => void) => void;
 }
 
 const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
   open,
   onClose,
+  password,
+  passwordShow,
+  onChange,
+  onTogglePasswordVisibility,
+  onSubmit,
+  isSubmitting,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
-  const {
-    password,
-    changePasswordOpen,
-    passwordShow,
-    isSubmitting,
-    handleChangePassword,
-    handlePasswordOnChange,
-    handleShowPasswordOnChange,
-  } = useUpdatePassword();
 
   return (
     <Dialog open={open} onClose={onClose} fullScreen={isMobile} fullWidth>
@@ -68,7 +70,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           color="secondary"
           name="oldPassword"
           value={password?.oldPassword}
-          onChange={handlePasswordOnChange}
+          onChange={onChange}
           sx={{ mb: 2 }}
           slotProps={{
             inputLabel: {
@@ -80,7 +82,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    onClick={() => handleShowPasswordOnChange("current")}
+                    onClick={() => onTogglePasswordVisibility("current")}
                     edge="end"
                   >
                     {passwordShow?.current ? (
@@ -102,7 +104,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           type={passwordShow?.new ? "text" : "password"}
           fullWidth
           value={password?.newPassword}
-          onChange={handlePasswordOnChange}
+          onChange={onChange}
           sx={{
             mb: 2,
           }}
@@ -116,7 +118,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    onClick={() => handleShowPasswordOnChange("new")}
+                    onClick={() => onTogglePasswordVisibility("new")}
                     edge="end"
                   >
                     {passwordShow?.new ? (
@@ -145,7 +147,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           type={passwordShow?.confirm ? "text" : "password"}
           fullWidth
           value={password?.confirmPassword}
-          onChange={handlePasswordOnChange}
+          onChange={onChange}
           slotProps={{
             inputLabel: {
               sx: {
@@ -156,7 +158,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    onClick={() => handleShowPasswordOnChange("confirm")}
+                    onClick={() => onTogglePasswordVisibility("confirm")}
                     edge="end"
                   >
                     {passwordShow?.confirm ? (
@@ -176,7 +178,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           Cancel
         </Button>
         <Button
-          onClick={handleChangePassword}
+          onClick={() => onSubmit(onClose)}
           color="secondary"
           variant="contained"
           disabled={isSubmitting}

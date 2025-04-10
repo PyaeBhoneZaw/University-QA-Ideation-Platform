@@ -13,6 +13,7 @@ const useAdmin = () => {
     useUserStore();
   const [loading, setLoading] = React.useState<boolean>(false);
   const [phoneNumError, setPhoneNumError] = React.useState(false);
+  const [resetProcessing, setResetProcessing] = React.useState(false);
   // Retrieve all team members
   const getAllMembers = async () => {
     setLoading(true);
@@ -150,13 +151,38 @@ const useAdmin = () => {
     //console.log("NEW USER DATA:", useUserStore.getState().user);
   };
 
+  const resetPassword = async (staff: User, onSuccess?: () => void) => {
+    setResetProcessing(true);
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/reset/${staff?.id}`,
+        {},
+        {
+          withCredentials: true,
+        }
+      );
+      if (response.data.success) {
+        console.log(response?.data);
+        showSuccessMessage(`Password reset for ${staff?.fullname}`);
+        if (onSuccess) onSuccess();
+      }
+    } catch (error: any) {
+      console.log(error);
+      showErrorMessage(error);
+    } finally {
+      setResetProcessing(false);
+    }
+  };
+
   return {
     members,
+    resetProcessing,
     getAllMembers,
     createNewStaff,
     updateStaff,
     deleteStaff,
     handleUserFieldOnChange,
+    resetPassword,
     loading,
     phoneNumError,
   };
