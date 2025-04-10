@@ -63,8 +63,16 @@ const ManagerDashboard: React.FC = () => {
 
   const { departments } = useDepartmentStore();
   const { categories } = useCategoryStore();
-  const { exportIdeas, exportInProgress, ideaListLoading, ideaListings } =
-    useManagerReport();
+  const {
+    exportIdeas,
+    exportInProgress,
+    ideaListLoading,
+    filteredIdeas, // Use filteredIdeas instead
+    filters,
+    setFilterValue,
+    resetFilters,
+  } = useManagerReport();
+
   const { fetchDepartments } = useDepartment();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
 
@@ -87,6 +95,12 @@ const ManagerDashboard: React.FC = () => {
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
+  };
+
+  // Handler for filter changes from the IdeaListingFilter component
+  const handleFilterChange = (newFilters) => {
+    // This function is now optional since filters are managed in the hook
+    console.log("Filters changed:", newFilters);
   };
 
   return (
@@ -250,12 +264,17 @@ const ManagerDashboard: React.FC = () => {
           downloadLoading={exportInProgress}
           departments={departments}
           categories={categories}
-          onFilterChange={() => {
-            console.log("Filter changes");
-          }}
+          onFilterChange={handleFilterChange}
           onDownload={exportIdeas}
+          filters={filters}
+          setFilterValue={setFilterValue}
+          resetFilters={resetFilters}
         />
-        <IdeaListings loading={ideaListLoading} ideas={ideaListings} />
+        <IdeaListings
+          loading={ideaListLoading}
+          ideas={filteredIdeas}
+          categoryFilter={filters?.categoryName}
+        />
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>

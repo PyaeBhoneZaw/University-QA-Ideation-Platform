@@ -1,3 +1,4 @@
+// Updated useManagerReport.tsx with name-based filtering
 import React from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../../utils/apiConfig";
@@ -8,22 +9,25 @@ import {
 import { useCategory } from "../../categories/useCategory";
 import { useUserStore } from "../../../stores/useUserStore";
 import { User } from "../../../types/user";
+import { ReportIdeaListing } from "../../../types/idea";
 
 export interface FilterState {
-  categoryIds?: string;
-  departmentId?: number;
+  categoryName?: string;
+  departmentName?: string;
 }
 
 const defaultFilters: FilterState = {
-  categoryIds: "",
-  departmentId: undefined,
+  categoryName: "",
+  departmentName: "",
 };
 
 export const useManagerReport = () => {
   const { fetchCategories } = useCategory();
 
   const [filters, setFilters] = React.useState<FilterState>(defaultFilters);
-  const [ideaListings, setIdeaListings] = React.useState([]);
+  const [ideaListings, setIdeaListings] = React.useState<ReportIdeaListing[]>(
+    []
+  );
   const [ideaListLoading, setIdeaListLoading] = React.useState(false);
   const [exportInProgress, setExportInProgress] = React.useState(false);
 
@@ -52,10 +56,40 @@ export const useManagerReport = () => {
         setIdeaListings(response?.data?.result);
       }
     } catch (error) {
+      console.error("Error fetching idea listings:", error);
     } finally {
       setIdeaListLoading(false);
     }
   };
+
+  // Get filtered ideas based on current filters using names instead of IDs
+  const filteredIdeas = React.useMemo(() => {
+    return ideaListings.filter((idea) => {
+      // Filter by department name if selected
+      if (filters.departmentName && filters.departmentName !== "") {
+        if (
+          idea.departmentName.toLowerCase() !==
+          filters.departmentName.toLowerCase()
+        ) {
+          return false;
+        }
+      }
+
+      // Filter by category name if selected
+      if (filters.categoryName && filters.categoryName !== "") {
+        // Check if idea has the selected category
+        const hasCategory = idea.categories.some(
+          (category) =>
+            category.toLowerCase() === filters.categoryName.toLowerCase()
+        );
+        if (!hasCategory) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [ideaListings, filters.departmentName, filters.categoryName]);
 
   const setFilterValue = <K extends keyof FilterState>(
     key: K,
@@ -68,6 +102,7 @@ export const useManagerReport = () => {
     setFilters(defaultFilters);
   };
 
+  // Rest of your code remains the same
   const exportIdeas = async () => {
     setExportInProgress(true);
     try {
@@ -126,7 +161,6 @@ export const useManagerReport = () => {
       const response = await axios.post(
         `${API_BASE_URL}/user/${user?.id}/block`,
         {},
-
         {
           withCredentials: true,
         }
@@ -242,7 +276,9 @@ export const useManagerReport = () => {
     exportIdeas,
     exportInProgress,
     ideaListings,
+    filteredIdeas,
     ideaListLoading,
     userActions,
+    fetchIdeaListings,
   };
 };

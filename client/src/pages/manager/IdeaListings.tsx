@@ -36,9 +36,14 @@ import { ReportIdeaListing } from "../../types/idea";
 interface IdeaListingsProps {
   loading: boolean;
   ideas: ReportIdeaListing[];
+  categoryFilter?: string;
 }
 
-const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
+const IdeaListings: React.FC<IdeaListingsProps> = ({
+  loading,
+  ideas,
+  categoryFilter = "",
+}) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const navigate = useNavigate();
@@ -95,19 +100,19 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
     }));
   };
 
-  const getDisplayCategories = (
-    categories: string[],
-    selectedCategory: string | null
-  ) => {
-    if (!selectedCategory) return categories;
-    const matchIndex = categories.findIndex((cat) => cat === selectedCategory);
-    if (matchIndex === -1) return categories;
+  const getReorderedCategories = (categories: string[], filter?: string) => {
+    if (!filter || filter === "") return categories;
 
-    const newOrder = [
-      categories[matchIndex],
-      ...categories.filter((cat, idx) => idx !== matchIndex),
+    const filterIndex = categories.findIndex(
+      (cat) => cat.toLowerCase() === filter.toLowerCase()
+    );
+
+    if (filterIndex === -1) return categories;
+
+    return [
+      categories[filterIndex],
+      ...categories.filter((_, idx) => idx !== filterIndex),
     ];
-    return newOrder;
   };
 
   const CustomSortIcon = ({
@@ -119,9 +124,9 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
   }) => {
     if (!active) return <ArrowDownward sx={{ fontSize: 18, color: "gray" }} />;
     return direction === "asc" ? (
-      <ArrowUpward sx={{ fontSize: 18, color: "primary.dark" }} />
-    ) : (
       <ArrowDownward sx={{ fontSize: 18, color: "primary.dark" }} />
+    ) : (
+      <ArrowUpward sx={{ fontSize: 18, color: "primary.dark" }} />
     );
   };
 
@@ -222,63 +227,76 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
               </TableHead>
 
               <TableBody>
-                {paginatedIdeas?.map((idea) => (
-                  <TableRow key={idea.ideaId}>
-                    <BodyTableCell
-                      sx={{
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        maxWidth: 170,
-                      }}
-                    >
-                      {idea.title}
-                    </BodyTableCell>
-                    <BodyTableCell>{idea.authorName}</BodyTableCell>
-                    <BodyTableCell
-                      sx={{
-                        maxWidth: 180,
-                      }}
-                    >
-                      {idea.departmentName}
-                    </BodyTableCell>
+                {paginatedIdeas?.map((idea) => {
+                  // Reorder categories if a category filter is applied
+                  const orderedCategories = getReorderedCategories(
+                    idea.categories,
+                    categoryFilter
+                  );
 
-                    <BodyTableCell sx={{ maxWidth: "250px" }}>
-                      <Tooltip
-                        title={idea.categories.map((cat) => cat).join(", ")}
+                  return (
+                    <TableRow key={idea.ideaId}>
+                      <BodyTableCell
+                        sx={{
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          maxWidth: 170,
+                        }}
                       >
-                        <CategoryChip size={isMobile ? "small" : "medium"}>
-                          {idea.categories[0]}
-                        </CategoryChip>
-                        {idea?.categories?.length > 1 && (
+                        {idea.title}
+                      </BodyTableCell>
+                      <BodyTableCell>{idea.authorName}</BodyTableCell>
+                      <BodyTableCell
+                        sx={{
+                          maxWidth: 180,
+                        }}
+                      >
+                        {idea.departmentName}
+                      </BodyTableCell>
+
+                      <BodyTableCell sx={{ maxWidth: "250px" }}>
+                        <Tooltip title={orderedCategories.join(", ")}>
                           <CategoryChip size={isMobile ? "small" : "medium"}>
-                            +{idea.categories.length - 1}
+                            {orderedCategories[0]}
                           </CategoryChip>
+                        </Tooltip>
+                        {orderedCategories.length > 1 && (
+                          <Tooltip
+                            title={orderedCategories.slice(1).join(", ")}
+                          >
+                            <CategoryChip size={isMobile ? "small" : "medium"}>
+                              +{orderedCategories.length - 1}
+                            </CategoryChip>
+                          </Tooltip>
                         )}
-                      </Tooltip>
-                    </BodyTableCell>
+                      </BodyTableCell>
 
-                    <BodyTableCell align="center">
-                      <EngagementChip
-                        label={`${idea.engagementPercentage}%`}
-                        size="small"
-                      />
-                    </BodyTableCell>
-
-                    <BodyTableCell align="center">
-                      <Tooltip title="View Details">
-                        <IconButton
+                      <BodyTableCell align="center">
+                        <EngagementChip
+                          label={`${idea.engagementPercentage}%`}
                           size="small"
-                          onClick={() => navigate(`/ideas/${idea.ideaId}`)}
-                        >
-                          <Visibility
-                            sx={{ color: "gray", fontSize: isMobile ? 16 : 20 }}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                    </BodyTableCell>
-                  </TableRow>
-                ))}
+                        />
+                      </BodyTableCell>
+
+                      <BodyTableCell align="center">
+                        <Tooltip title="View Details">
+                          <IconButton
+                            size="small"
+                            onClick={() => navigate(`/ideas/${idea.ideaId}`)}
+                          >
+                            <Visibility
+                              sx={{
+                                color: "gray",
+                                fontSize: isMobile ? 16 : 20,
+                              }}
+                            />
+                          </IconButton>
+                        </Tooltip>
+                      </BodyTableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableContainer>

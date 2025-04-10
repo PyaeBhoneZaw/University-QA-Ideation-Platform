@@ -1,3 +1,4 @@
+// Updated IdeaListingFilter.tsx for name-based filtering
 import React from "react";
 import {
   Box,
@@ -16,10 +17,7 @@ import {
 import ClearIcon from "@mui/icons-material/Clear";
 import { Category } from "../../types/category";
 import { Department } from "../../types/department";
-import {
-  useManagerReport,
-  FilterState,
-} from "../../hooks/reports/manager/useManagerReport";
+import { FilterState } from "../../hooks/reports/manager/useManagerReport";
 import { CloudDownloadRounded } from "@mui/icons-material";
 
 interface IdeaListingFilterProps {
@@ -28,6 +26,12 @@ interface IdeaListingFilterProps {
   onFilterChange: (filters: FilterState) => void;
   onDownload: () => void;
   downloadLoading: boolean;
+  filters: FilterState;
+  setFilterValue: <K extends keyof FilterState>(
+    key: K,
+    value: FilterState[K]
+  ) => void;
+  resetFilters: () => void;
 }
 
 const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
@@ -36,27 +40,27 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
   onFilterChange,
   onDownload,
   downloadLoading,
+  filters,
+  setFilterValue,
+  resetFilters,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { filters, setFilterValue, resetFilters } = useManagerReport();
 
   const handleSelectChange = (event: SelectChangeEvent<string>) => {
     const { name, value } = event.target;
-    const parsedValue = name === "departmentId" ? Number(value) : value;
-    setFilterValue(name as keyof FilterState, parsedValue);
+    setFilterValue(name as keyof FilterState, value);
 
-    // This is now optional since the filtering is handled in the hook
-    // but we'll keep it for backward compatibility
-    onFilterChange({ ...filters, [name]: parsedValue });
+    // Optional callback for backward compatibility
+    onFilterChange({ ...filters, [name]: value });
   };
 
   const handleClearFilters = () => {
     resetFilters();
     // Optional callback for backward compatibility
     onFilterChange({
-      categoryIds: "",
-      departmentId: undefined,
+      categoryName: "",
+      departmentName: "",
     });
   };
 
@@ -81,7 +85,7 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
         sx={{ flexGrow: 1, mb: isMobile ? 2 : 0 }}
         alignItems="center"
       >
-        {/* Department Filter */}
+        {/* Department Filter - Using department names */}
         <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
           <InputLabel
             sx={{ color: theme.palette.grey[400] }}
@@ -93,12 +97,8 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
           <Select
             onChange={handleSelectChange}
             id="department-filter"
-            name="departmentId"
-            value={
-              filters.departmentId !== undefined
-                ? String(filters.departmentId)
-                : ""
-            }
+            name="departmentName"
+            value={filters.departmentName || ""}
             label="Department"
             color="secondary"
           >
@@ -106,14 +106,14 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
               <em>All Departments</em>
             </MenuItem>
             {departments.map((department) => (
-              <MenuItem key={department.id} value={department.id}>
+              <MenuItem key={department.id} value={department.name}>
                 {department.name}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
-        {/* Category Filter */}
+        {/* Category Filter - Using category names */}
         <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
           <InputLabel
             sx={{ color: theme.palette.grey[400] }}
@@ -125,8 +125,8 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
           <Select
             labelId="category-filter-label"
             id="category-filter"
-            name="categoryIds"
-            value={filters.categoryIds || ""}
+            name="categoryName"
+            value={filters.categoryName || ""}
             label="Category"
             onChange={handleSelectChange}
             color="secondary"
@@ -135,7 +135,7 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
               <em>All Categories</em>
             </MenuItem>
             {categories.map((category) => (
-              <MenuItem key={category.id} value={category.id}>
+              <MenuItem key={category.id} value={category.name}>
                 {category.name}
               </MenuItem>
             ))}
