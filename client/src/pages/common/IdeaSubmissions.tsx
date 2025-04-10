@@ -16,7 +16,7 @@ interface Filters {
 
 const IdeaSubmissions = () => {
   const { user } = useAuthStore();
-  const [departmentId, setDepartmentId] = React.useState(user?.departmentId);
+  //const [departmentId, setDepartmentId] = React.useState(user?.departmentId);
 
   const [showFilterDialog, setShowFilterDialog] =
     React.useState<boolean>(false);
@@ -66,7 +66,7 @@ const IdeaSubmissions = () => {
 
   // Initial fetch for ideas and categories
   React.useEffect(() => {
-    //fetchIdeas();
+    fetchIdeas();
     fetchCategories();
     clearIdea();
   }, []);

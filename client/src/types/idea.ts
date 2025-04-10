@@ -35,6 +35,18 @@ export interface DisplayIdea {
   downvoted?: boolean; // current user downvoted
 }
 
+export interface ReportIdeaListing {
+  ideaId: number;
+  title: string;
+  authorName: string;
+  departmentName: string;
+  departmentId: number;
+  categories: string[];
+  totalEngagements: number;
+  allEngagements: number;
+  engagementPercentage: number;
+}
+
 export interface IdeaAndCategory {
   ideaId: number;
   categoryId: number;
@@ -46,27 +58,26 @@ export interface Vote {
   type: string;
 }
 
-
 // Types
 interface ReportedIdea {
-  id: number
-  title: string
-  description: string
+  id: number;
+  title: string;
+  description: string;
 }
 
 interface ReportUser {
-  id: number
-  fullname: string
-  email: string
+  id: number;
+  fullname: string;
+  email: string;
 }
 
 export interface ReportedIdeaInfo {
-  id: number
-  ideaId: number
-  reportedByUserId: number
-  reason: string
-  createdAt: string
-  status: string
-  idea: ReportedIdea
-  reportedByUser: ReportUser
+  id: number;
+  ideaId: number;
+  reportedByUserId: number;
+  reason: string;
+  createdAt: string;
+  status: string;
+  idea: ReportedIdea;
+  reportedByUser: ReportUser;
 }

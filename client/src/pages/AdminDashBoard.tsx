@@ -20,9 +20,7 @@ import useAdminReport from "../hooks/reports/admin/useAdminReport";
 import { DashboardPaperCard } from "../styles/customStyles";
 
 const AdminDashBoard = () => {
-  const { user } = useAuthStore();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const {
     loading,
@@ -33,9 +31,11 @@ const AdminDashBoard = () => {
     activeTerm,
   } = useAdminReport();
 
+  const { user } = useAuthStore();
+
   return (
     <React.Fragment>
-      <Box display="flex" gap={1}>
+      <Box display="flex" gap={1} mb={2}>
         <Typography variant="h5" color="secondary">
           Welcome back,
         </Typography>

@@ -11,10 +11,8 @@ export interface User {
   departmentId: number;
   isBlocked: boolean;
   isDisabled: boolean;
-  department: {
-    id: number;
-    name: string;
-  };
+  isFirstLogin: boolean;
+  lastLogin: string;
 }
 
 export interface NewStaff {

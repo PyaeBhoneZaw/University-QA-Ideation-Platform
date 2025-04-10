@@ -18,6 +18,8 @@ export default function BasicPie({ data, title }: BasicPieProps) {
   const isTablet = useMediaQuery(theme?.breakpoints?.down("lg"));
   const isMobile = useMediaQuery(theme?.breakpoints?.down("md"));
 
+  console.log(data);
+
   // const colors = [
   //   "#E63946", // Bold Red
   //   "#F4A261", // Vivid Orange
@@ -35,6 +37,10 @@ export default function BasicPie({ data, title }: BasicPieProps) {
     theme?.palette?.error?.main,
     theme?.palette?.secondary?.main,
     theme?.palette?.primary?.dark,
+    theme?.palette?.info?.dark,
+    theme?.palette?.error?.dark,
+    theme?.palette?.warning?.dark,
+    theme?.palette?.secondary?.light,
   ];
 
   return (

@@ -1,59 +1,61 @@
 import React from "react";
 import axios from "axios";
-import { useIdeas } from "../../ideas/useIdeas";
-import { useIdeaStore } from "../../../stores/useIdeaStore";
 import { API_BASE_URL } from "../../../utils/apiConfig";
 import {
   showErrorMessage,
   showSuccessMessage,
 } from "../../../utils/toastUtils";
 import { useCategory } from "../../categories/useCategory";
-import { useDepartment } from "../../departments/useDepartment";
 import { useUserStore } from "../../../stores/useUserStore";
 import { User } from "../../../types/user";
 
 export interface FilterState {
   categoryIds?: string;
   departmentId?: number;
-  orderStrategy?: "mostComments" | "mostRecent" | "popular" | "mostViewed";
-  searchQuery?: string;
 }
 
 const defaultFilters: FilterState = {
   categoryIds: "",
   departmentId: undefined,
-  orderStrategy: "mostRecent",
-  searchQuery: "",
 };
 
 export const useManagerReport = () => {
-  const { debouncedFetchIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
-  const { fetchDepartments } = useDepartment();
-  const { ideaListLoading } = useIdeaStore();
 
   const [filters, setFilters] = React.useState<FilterState>(defaultFilters);
+  const [ideaListings, setIdeaListings] = React.useState([]);
+  const [ideaListLoading, setIdeaListLoading] = React.useState(false);
   const [exportInProgress, setExportInProgress] = React.useState(false);
 
   const {
-    setUser,
     setUsers,
     updateUserList,
-    clearUser,
     staffLoading,
     setStaffLoading,
     setStaffsLoading,
   } = useUserStore();
 
   React.useEffect(() => {
-    debouncedFetchIdeas(filters);
-  }, [filters]);
-
-  React.useEffect(() => {
-    debouncedFetchIdeas();
     fetchCategories();
-    //fetchDepartments();
+    fetchIdeaListings();
   }, []);
+
+  const fetchIdeaListings = async () => {
+    setIdeaListLoading(true);
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}/reports/qa-manager/idea-listings`,
+        { withCredentials: true }
+      );
+      console.log("Idea Listings:", response?.data);
+      if (response?.data?.success) {
+        setIdeaListings(response?.data?.result);
+      }
+    } catch (error) {
+    } finally {
+      setIdeaListLoading(false);
+    }
+  };
 
   const setFilterValue = <K extends keyof FilterState>(
     key: K,
@@ -239,6 +241,7 @@ export const useManagerReport = () => {
     resetFilters,
     exportIdeas,
     exportInProgress,
+    ideaListings,
     ideaListLoading,
     userActions,
   };

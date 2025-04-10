@@ -5,13 +5,10 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  TextField,
-  InputAdornment,
   Button,
   Stack,
   useTheme,
   useMediaQuery,
-  IconButton,
   Tooltip,
   CircularProgress,
   SelectChangeEvent,
@@ -42,27 +39,25 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { filters, setFilterValue } = useManagerReport();
+  const { filters, setFilterValue, resetFilters } = useManagerReport();
 
   const handleSelectChange = (event: SelectChangeEvent<string>) => {
     const { name, value } = event.target;
     const parsedValue = name === "departmentId" ? Number(value) : value;
     setFilterValue(name as keyof FilterState, parsedValue);
+
+    // This is now optional since the filtering is handled in the hook
+    // but we'll keep it for backward compatibility
     onFilterChange({ ...filters, [name]: parsedValue });
   };
 
-  const clearFilters = () => {
-    const resetFilters: FilterState = {
+  const handleClearFilters = () => {
+    resetFilters();
+    // Optional callback for backward compatibility
+    onFilterChange({
       categoryIds: "",
       departmentId: undefined,
-      orderStrategy: "mostRecent",
-      //searchQuery: "",
-    };
-    setFilterValue("categoryIds", "");
-    setFilterValue("departmentId", undefined);
-    setFilterValue("orderStrategy", "mostRecent");
-    //setFilterValue("searchQuery", "");
-    onFilterChange(resetFilters);
+    });
   };
 
   return (
@@ -107,6 +102,9 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             label="Department"
             color="secondary"
           >
+            <MenuItem value="">
+              <em>All Departments</em>
+            </MenuItem>
             {departments.map((department) => (
               <MenuItem key={department.id} value={department.id}>
                 {department.name}
@@ -133,9 +131,9 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
             onChange={handleSelectChange}
             color="secondary"
           >
-            {/* <MenuItem value="">
+            <MenuItem value="">
               <em>All Categories</em>
-            </MenuItem> */}
+            </MenuItem>
             {categories.map((category) => (
               <MenuItem key={category.id} value={category.id}>
                 {category.name}
@@ -144,25 +142,7 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
           </Select>
         </FormControl>
       </Stack>
-      {/* Search Field */}
-      {/* <TextField
-          color="secondary"
-          size="small"
-          name="searchQuery"
-          value={filters.searchQuery || ""}
-          onChange={handleSearchQueryChange}
-          placeholder="Search ideas"
-          sx={{ flex: 2 }}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
-            },
-          }}
-        /> */}
+
       <Stack
         direction={isMobile ? "column" : "row"}
         spacing={2}
@@ -194,7 +174,7 @@ const IdeaListingFilter: React.FC<IdeaListingFilterProps> = ({
           color="error"
           size="small"
           startIcon={<ClearIcon />}
-          onClick={clearFilters}
+          onClick={handleClearFilters}
           sx={{ minWidth: 120 }}
         >
           Clear All

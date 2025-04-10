@@ -31,11 +31,11 @@ import {
 } from "../../styles/customStyles";
 import { useNavigate } from "react-router-dom";
 import SkeletonTable from "../../components/utils/SkeletonTable";
-import { DisplayIdea } from "../../types/idea";
+import { ReportIdeaListing } from "../../types/idea";
 
 interface IdeaListingsProps {
   loading: boolean;
-  ideas: DisplayIdea[];
+  ideas: ReportIdeaListing[];
 }
 
 const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
@@ -57,17 +57,17 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
 
   const sortedIdeas = useMemo(() => {
     return [...ideas].sort((a, b) => {
-      let valueA: string, valueB: string;
+      let valueA: string | number, valueB: string | number;
 
       if (sortConfig.field === "title") {
         valueA = a.title.toLowerCase().trim();
         valueB = b.title.toLowerCase().trim();
       } else if (sortConfig.field === "author") {
-        valueA = a.author.fullname.toLowerCase().trim();
-        valueB = b.author.fullname.toLowerCase().trim();
+        valueA = a.authorName.toLowerCase().trim();
+        valueB = b.authorName.toLowerCase().trim();
       } else if (sortConfig.field === "engagement") {
-        valueA = a.engagement;
-        valueB = b.engagement;
+        valueA = parseFloat(String(a.engagementPercentage).replace("%", ""));
+        valueB = parseFloat(String(b.engagementPercentage).replace("%", ""));
       } else {
         return 0;
       }
@@ -93,6 +93,21 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
           ? "desc"
           : "asc",
     }));
+  };
+
+  const getDisplayCategories = (
+    categories: string[],
+    selectedCategory: string | null
+  ) => {
+    if (!selectedCategory) return categories;
+    const matchIndex = categories.findIndex((cat) => cat === selectedCategory);
+    if (matchIndex === -1) return categories;
+
+    const newOrder = [
+      categories[matchIndex],
+      ...categories.filter((cat, idx) => idx !== matchIndex),
+    ];
+    return newOrder;
   };
 
   const CustomSortIcon = ({
@@ -208,26 +223,44 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
 
               <TableBody>
                 {paginatedIdeas?.map((idea) => (
-                  <TableRow key={idea.id}>
-                    <BodyTableCell>{idea.title}</BodyTableCell>
-                    <BodyTableCell>{idea.author.fullname}</BodyTableCell>
-                    <BodyTableCell>{idea.author.departmentId}</BodyTableCell>
+                  <TableRow key={idea.ideaId}>
+                    <BodyTableCell
+                      sx={{
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        maxWidth: 170,
+                      }}
+                    >
+                      {idea.title}
+                    </BodyTableCell>
+                    <BodyTableCell>{idea.authorName}</BodyTableCell>
+                    <BodyTableCell
+                      sx={{
+                        maxWidth: 180,
+                      }}
+                    >
+                      {idea.departmentName}
+                    </BodyTableCell>
 
                     <BodyTableCell sx={{ maxWidth: "250px" }}>
                       <Tooltip
-                        title={idea.categories
-                          .map((cat) => cat.category.name)
-                          .join(", ")}
+                        title={idea.categories.map((cat) => cat).join(", ")}
                       >
                         <CategoryChip size={isMobile ? "small" : "medium"}>
-                          {idea.categories[0]?.category.name}
+                          {idea.categories[0]}
                         </CategoryChip>
+                        {idea?.categories?.length > 1 && (
+                          <CategoryChip size={isMobile ? "small" : "medium"}>
+                            +{idea.categories.length - 1}
+                          </CategoryChip>
+                        )}
                       </Tooltip>
                     </BodyTableCell>
 
                     <BodyTableCell align="center">
                       <EngagementChip
-                        label={`${idea.engagement}%`}
+                        label={`${idea.engagementPercentage}%`}
                         size="small"
                       />
                     </BodyTableCell>
@@ -236,7 +269,7 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({ loading, ideas }) => {
                       <Tooltip title="View Details">
                         <IconButton
                           size="small"
-                          onClick={() => navigate(`/ideas/${idea.id}`)}
+                          onClick={() => navigate(`/ideas/${idea.ideaId}`)}
                         >
                           <Visibility
                             sx={{ color: "gray", fontSize: isMobile ? 16 : 20 }}

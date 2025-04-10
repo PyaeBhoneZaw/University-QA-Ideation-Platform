@@ -46,6 +46,7 @@ const useAdminReport = () => {
 
   React.useEffect(() => {
     if (departmentStats && departmentStats.length > 0) {
+      console.log(departmentStats);
       const transformedData = departmentStats
         .filter((dept) => dept.staffCount > 0)
         .map((dept) => ({
@@ -60,6 +61,7 @@ const useAdminReport = () => {
           : prev
       );
     }
+    console.log("PieData", depPieData);
   }, [departmentStats]);
 
   React.useEffect(() => {

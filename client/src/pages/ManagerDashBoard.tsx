@@ -31,12 +31,12 @@ import IdeaListings from "./manager/IdeaListings";
 import IdeaListingFilter from "./manager/IdeaListingFilter";
 import ReportedIdeaListings from "./manager/ReportedIdeaListings";
 import { useDepartmentStore } from "../stores/useDepartmentsStore";
-import { useIdeaStore } from "../stores/useIdeaStore";
 import { useCategoryStore } from "../stores/useCategoriesStore";
 import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
 import useReportedIdeas from "../hooks/ideas/useReportedIdeas";
+import { useDepartment } from "../hooks/departments/useDepartment";
 
-// Mock data - would be fetched from API in real implementation
+// Mock data
 const dashboardData = {
   totalIdeas: 127,
   totalDepartments: 8,
@@ -62,9 +62,10 @@ const ManagerDashboard: React.FC = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const { departments } = useDepartmentStore();
-  const { idealist, ideaListLoading } = useIdeaStore();
   const { categories } = useCategoryStore();
-  const { exportIdeas, exportInProgress } = useManagerReport();
+  const { exportIdeas, exportInProgress, ideaListLoading, ideaListings } =
+    useManagerReport();
+  const { fetchDepartments } = useDepartment();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
 
   const pendingReportCount = reports.filter(
@@ -73,6 +74,7 @@ const ManagerDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchReportedIdeas();
+    fetchDepartments();
   }, []);
 
   useEffect(() => {
@@ -253,7 +255,7 @@ const ManagerDashboard: React.FC = () => {
           }}
           onDownload={exportIdeas}
         />
-        <IdeaListings loading={ideaListLoading} ideas={idealist} />
+        <IdeaListings loading={ideaListLoading} ideas={ideaListings} />
       </TabPanel>
 
       <TabPanel value={tabValue} index={1}>
