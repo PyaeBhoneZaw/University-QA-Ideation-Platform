@@ -203,7 +203,7 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
         u.fullname AS author_name,
         d.name AS department_name,
         d.id AS department_id,
-        ARRAY_AGG(c.name) AS categories,
+        ARRAY_AGG(DISTINCT c.name) AS categories,
         COUNT(DISTINCT v.id) + COUNT(DISTINCT cm.id) AS total_engagements
       FROM ideas i
       LEFT JOIN users u ON i."Author_Id" = u.id
@@ -226,8 +226,8 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
       ie.department_name AS "departmentName",
       ie.department_id AS "departmentId",
       ie.categories,
-      ie.total_engagements AS "totalEngagements",
-      tes.all_engagements AS "allEngagements",
+      ie.total_engagements::INT AS "totalEngagements",
+      tes.all_engagements::INT AS "allEngagements",
       CASE 
         WHEN tes.all_engagements = 0 THEN 0
         ELSE ROUND((ie.total_engagements::DECIMAL / tes.all_engagements) * 100, 2)

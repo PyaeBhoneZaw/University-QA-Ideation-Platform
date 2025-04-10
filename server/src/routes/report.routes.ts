@@ -28,7 +28,10 @@ router.get(
   getAllManagerReportsHandler,
 );
 
-router.get('/qa-manager/idea-listings', getManagerIdeaListingsHandler);
+router.get(
+  '/qa-manager/idea-listings',
+  authorize('qa-manager-reports:*'),
+  getManagerIdeaListingsHandler,
+);
 
 export default router;
-
