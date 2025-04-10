@@ -32,66 +32,71 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
 
   const lastLoginFormatted = user.lastLogin ? timeAgo(user.lastLogin) : "N/A";
 
-  const getRoleMessage = (role: string) => {
-    switch (role) {
-      case "STAFF":
-        return "Submit ideas and track their progress";
-      case "QA_COORDINATOR":
-        return "Manage department submissions and reporting";
-      case "QA_MANAGER":
-        return "Overview of all quality assurance activities";
-      case "ADMIN":
-        return "System administration and user management";
-      default:
-        return "Access the QA submission platform";
-    }
-  };
-
   return (
     <Dialog
       open={open}
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: { borderRadius: 2 },
+      slotProps={{
+        paper: {
+          sx: { borderRadius: 2 },
+        },
       }}
     >
       <DialogTitle>
         <Box display="flex" alignItems="center" gap={1}>
           <Avatar
             sx={{
-              bgcolor: user.isFirstLogin
-                ? theme.palette.success.main
-                : theme.palette.info.main,
+              bgcolor: "transparent",
             }}
           >
-            {user.isFirstLogin ? <LightbulbIcon /> : <AccessTimeIcon />}
+            {user.isFirstLogin ? (
+              <LightbulbIcon color="success" />
+            ) : (
+              <AccessTimeIcon color="info" />
+            )}
           </Avatar>
-          <Typography variant="h6">
-            {user.isFirstLogin ? "Welcome to QA Platform" : "Welcome Back"}
+          <Typography
+            variant="h6"
+            color="text.primary"
+            sx={{ fontWeight: 600 }}
+          >
+            {user.isFirstLogin ? "Welcome aboard!" : "Welcome back!"}
           </Typography>
         </Box>
       </DialogTitle>
 
       <DialogContent>
-        <Typography sx={{ mb: 2 }}>Hello, {user.fullname}</Typography>
-
-        <Typography variant="body2" color="text.secondary">
-          {getRoleMessage(user.role)}
+        <Typography
+          sx={{ mb: 1 }}
+          variant="subtitle1"
+          fontWeight="bold"
+          color="text.primary"
+        >
+          Hello, {user.fullname}
         </Typography>
 
-        {!user.isFirstLogin && (
-          <Box sx={{ mt: 2, p: 1, bgcolor: "grey.100", borderRadius: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Last login: {lastLoginFormatted}
-            </Typography>
-          </Box>
+        {user.isFirstLogin ? (
+          <Typography variant="body2" color="secondary.light">
+            We're excited to have you here on QA Ideation Platform.
+            <br /> Explore, Engage and Submit your creative ideas!
+          </Typography>
+        ) : (
+          <Typography variant="body2" color="secondary.light">
+            Good to see you again.{" "}
+            {!user.isFirstLogin && `Your last login was ${lastLoginFormatted}`}
+          </Typography>
         )}
       </DialogContent>
 
-      <DialogActions>
-        <Button onClick={onClose} variant="contained" size="small">
+      <DialogActions sx={{ mt: 0, mb: 1 }}>
+        <Button
+          onClick={onClose}
+          variant="contained"
+          size="small"
+          color={user?.isFirstLogin ? "success" : "secondary"}
+        >
           {user.isFirstLogin ? "Get Started" : "Continue"}
         </Button>
       </DialogActions>

@@ -35,6 +35,7 @@ import { useCategoryStore } from "../stores/useCategoriesStore";
 import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
 import useReportedIdeas from "../hooks/ideas/useReportedIdeas";
 import { useDepartment } from "../hooks/departments/useDepartment";
+import WelcomeDialog from "./common/WelcomeDialog";
 
 // Mock data
 const dashboardData = {
@@ -75,6 +76,15 @@ const ManagerDashboard: React.FC = () => {
 
   const { fetchDepartments } = useDepartment();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
+
+  const [openDialog, setOpenDialog] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user && !sessionStorage.getItem("welcome_shown")) {
+      setOpenDialog(true);
+      sessionStorage.setItem("welcome_shown", "true");
+    }
+  }, [user]);
 
   const pendingReportCount = reports.filter(
     (report) => report.status.toLowerCase() === "pending"
@@ -292,6 +302,11 @@ const ManagerDashboard: React.FC = () => {
           </Typography>
         </Paper>
       </TabPanel>
+      <WelcomeDialog
+        onClose={() => setOpenDialog(false)}
+        open={openDialog}
+        user={user}
+      />
     </React.Fragment>
   );
 };

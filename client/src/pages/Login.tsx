@@ -6,6 +6,7 @@ import {
   CircularProgress,
   InputAdornment,
   IconButton,
+  useMediaQuery,
 } from "@mui/material";
 import backgroundImage from "../assets/images/login_background.jpg";
 import { useNavigate } from "react-router-dom";
@@ -49,6 +50,8 @@ const Login = () => {
     setShowPassword(!showPassword);
   };
 
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
   return (
     <LoginContainer backgroundImage={backgroundImage}>
       {/* Background Overlay */}
@@ -74,7 +77,7 @@ const Login = () => {
           </Box>
           <Typography
             mt={1}
-            variant="h1"
+            variant={isMobile ? "h2" : "h1"}
             color="black"
             textAlign="center"
             fontFamily={theme?.typography?.fontFamily[1]}

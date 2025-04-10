@@ -3,32 +3,35 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { useAuthStore } from "../stores/useAuthStore";
+import WelcomeDialog from "./common/WelcomeDialog";
 
 const CoordinatorDashBoard = () => {
-  const navigate = useNavigate();
-  const { logout } = useAuth();
   const { user } = useAuthStore();
 
-  const handleLogout = async (event: React.FormEvent) => {
-    event.preventDefault();
-
-    try {
-      await logout();
-      navigate("/login");
-    } catch (err: any) {
-      console.log(err);
+  const [openDialog, setOpenDialog] = React.useState(false);
+  React.useEffect(() => {
+    if (user && !sessionStorage.getItem("welcome_shown")) {
+      setOpenDialog(true);
+      sessionStorage.setItem("welcome_shown", "true");
     }
-  };
+  }, [user]);
 
   return (
-    <Box display="flex" gap={1} mb={3} mt={2}>
-      <Typography variant={"h5"} color="secondary">
-        Welcome back,
-      </Typography>
-      <Typography variant={"h5"} color="primary.dark">
-        {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
-      </Typography>
-    </Box>
+    <React.Fragment>
+      <Box display="flex" gap={1} mb={3} mt={2}>
+        <Typography variant={"h5"} color="secondary">
+          Welcome back,
+        </Typography>
+        <Typography variant={"h5"} color="primary.dark">
+          {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
+        </Typography>
+      </Box>
+      <WelcomeDialog
+        onClose={() => setOpenDialog(false)}
+        open={openDialog}
+        user={user}
+      />
+    </React.Fragment>
   );
 };
 

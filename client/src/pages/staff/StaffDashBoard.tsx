@@ -25,6 +25,7 @@ import theme from "../../theme/theme";
 import { SortMenu } from "../../components/SortMenu";
 import { useDepartmentStore } from "../../stores/useDepartmentsStore";
 import { SortFilterChip } from "../../styles/customStyles";
+import WelcomeDialog from "../common/WelcomeDialog";
 
 export interface Filters {
   departmentId: number;
@@ -34,9 +35,6 @@ export interface Filters {
 
 const StaffDashBoard: React.FC = () => {
   const [showDialog, setShowDialog] = React.useState<boolean>(false);
-  // const [showFilterDialog, setShowFilterDialog] =
-  //   React.useState<boolean>(false);
-  // const [showSortDialog, setShowSortDialog] = React.useState<boolean>(false);
   const [filters, setFilters] = React.useState<Filters>(null);
 
   const { user } = useAuthStore();
@@ -47,6 +45,16 @@ const StaffDashBoard: React.FC = () => {
   const { fetchDepartments, fetchDepartmentById } = useDepartment();
 
   const { department } = useDepartmentStore();
+
+  //Welcome Message
+  const [openDialog, setOpenDialog] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user && !sessionStorage.getItem("welcome_shown")) {
+      setOpenDialog(true);
+      sessionStorage.setItem("welcome_shown", "true");
+    }
+  }, [user]);
 
   React.useEffect(() => {
     if (filters?.departmentId) {
@@ -278,6 +286,11 @@ const StaffDashBoard: React.FC = () => {
         onApply={handleSortApply}
         preselectedSort={filters?.orderStrategy}
       /> */}
+      <WelcomeDialog
+        onClose={() => setOpenDialog(false)}
+        open={openDialog}
+        user={user}
+      />
     </React.Fragment>
   );
 };

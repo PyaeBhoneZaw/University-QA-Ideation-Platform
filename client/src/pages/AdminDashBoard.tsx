@@ -18,6 +18,7 @@ import { formatDateRangeSuper } from "../utils/helperFunctions";
 import BasicPie from "../components/charts/PieChart";
 import useAdminReport from "../hooks/reports/admin/useAdminReport";
 import { DashboardPaperCard } from "../styles/customStyles";
+import WelcomeDialog from "./common/WelcomeDialog";
 
 const AdminDashBoard = () => {
   const theme = useTheme();
@@ -32,6 +33,14 @@ const AdminDashBoard = () => {
   } = useAdminReport();
 
   const { user } = useAuthStore();
+  const [openDialog, setOpenDialog] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user && !sessionStorage.getItem("welcome_shown")) {
+      setOpenDialog(true);
+      sessionStorage.setItem("welcome_shown", "true");
+    }
+  }, [user]);
 
   return (
     <React.Fragment>
@@ -110,6 +119,12 @@ const AdminDashBoard = () => {
           </Grid>
         </Grid>
       )}
+
+      <WelcomeDialog
+        onClose={() => setOpenDialog(false)}
+        open={openDialog}
+        user={user}
+      />
     </React.Fragment>
   );
 };
