@@ -7,6 +7,7 @@ import {
 import {
   getIdeaListings,
   getQAManagerReports,
+  getContributionTrends,
 } from '../services/qa-manager-report.service';
 import { ApplicationState } from '../app-state';
 
@@ -78,5 +79,24 @@ export const getManagerIdeaListingsHandler = handler(async (req, res) => {
   res.json({
     success: true,
     result: ideaListings,
+  });
+});
+
+export const getContributionTrendsHandler = handler(async (req, res) => {
+  const { academicYearId } = req.params;
+
+  if (!academicYearId) {
+    res.status(400).json({
+      success: false,
+      message: 'Academic year ID is required',
+    });
+    return;
+  }
+
+  const trends = await getContributionTrends(Number(academicYearId));
+
+  res.json({
+    success: true,
+    result: trends,
   });
 });

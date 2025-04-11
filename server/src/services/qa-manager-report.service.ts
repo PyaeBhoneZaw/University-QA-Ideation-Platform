@@ -1,5 +1,6 @@
 import prisma from '../prisma';
 import { pinoLogger } from '../utils/logger';
+import { Prisma } from '@prisma/client';
 
 const logger = pinoLogger.child({ context: 'qa-manager-report-service' });
 
@@ -241,4 +242,60 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
     return [];
   }
   return ideaListings;
+}
+
+export async function getContributionTrends(academicYearId: number) {
+  const academicYear = await prisma.academicYear.findUnique({
+    where: { id: academicYearId },
+    select: { startDate: true, finalDate: true },
+  });
+
+  if (!academicYear) {
+    throw new Error('Academic year not found');
+  }
+
+  const { startDate, finalDate } = academicYear;
+
+  logger.info(
+    { startDate, finalDate },
+    'Fetching contribution trends for academic year',
+  );
+
+  const dailyContributions: {
+    date: Date;
+    ideaCount: number;
+    commentCount: number;
+  }[] = await prisma.$queryRaw`
+    WITH date_series AS (
+      SELECT generate_series(${startDate}, ${finalDate}, '1 day'::interval) AS date
+    ),
+    daily_ideas AS (
+      SELECT 
+        DATE(i."Created_Time") AS date,
+        COUNT(i.id)::INT AS idea_count
+      FROM ideas i
+      WHERE i."Created_Time"::date BETWEEN ${startDate}::date AND ${finalDate}::date
+      GROUP BY DATE(i."Created_Time")
+    ),
+    daily_comments AS (
+      SELECT 
+        DATE(c.time) AS date,
+        COUNT(c.id)::INT AS comment_count
+      FROM "Comment" c
+      WHERE c.time::date BETWEEN ${startDate}::date AND ${finalDate}::date
+      GROUP BY DATE(c.time)
+    )
+    SELECT 
+      ds.date::date,
+      COALESCE(di.idea_count, 0) AS "ideaCount",
+      COALESCE(dc.comment_count, 0) AS "commentCount"
+    FROM date_series ds
+    LEFT JOIN daily_ideas di ON ds.date = di.date
+    LEFT JOIN daily_comments dc ON ds.date = dc.date
+    ORDER BY ds.date;
+  `;
+
+  logger.info({ dailyContributions }, 'Fetched daily contributions');
+
+  return dailyContributions;
 }
