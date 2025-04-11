@@ -25,7 +25,6 @@ authRoutes.post(
 authRoutes.post(
   '/update-password',
   authenticate,
-  authorize('password:*'),
   validate('body', updatePasswordSchema),
   updatePasswordHandler,
 );

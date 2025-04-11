@@ -109,10 +109,11 @@ export async function getUserById(id: number) {
 }
 
 export async function resetPassword(userId: number, newPassword: string) {
+  const hashedPassword = await hashPassword(newPassword);
   await prisma.user.update({
     where: { id: userId },
     data: {
-      password: newPassword,
+      password: hashedPassword,
     },
   });
   return;
