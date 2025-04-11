@@ -1,8 +1,16 @@
 import { LoginSchema } from '../schemas/auth.schemas';
-import { InvalidCredentialsError } from '../errors/auth.errors';
-import { comparePassword, generateSessionToken } from '../utils/auth.utils';
+import {
+  InvalidCredentialsError,
+  UnableToLoginError,
+} from '../errors/auth.errors';
+import {
+  comparePassword,
+  generateSessionToken,
+  hashPassword,
+} from '../utils/auth.utils';
 import prisma from '../prisma';
 import UAParser from 'ua-parser-js';
+import { AppError } from '../utils/errors.utils';
 
 async function trackUserAgent(userId: number, userAgentString: string) {
   try {
@@ -30,6 +38,24 @@ export async function login({ email, password }: LoginSchema, req: any) {
     throw new InvalidCredentialsError();
   }
 
+  if (user.isDisabled) {
+    throw new UnableToLoginError();
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      isFirstLogin: false,
+      lastLogin: new Date(),
+    },
+    omit: {
+      password: true,
+    },
+    include: {
+      department: true,
+    },
+  });
+
   const token = generateSessionToken();
   const session = await prisma.session.create({
     data: {
@@ -56,6 +82,9 @@ export async function findSessionByToken(token: string) {
         omit: {
           password: true,
         },
+        include: {
+          department: true,
+        },
       },
     },
   });
@@ -77,4 +106,41 @@ export async function getUserById(id: number) {
   return prisma.user.findFirst({
     where: { id },
   });
+}
+
+export async function resetPassword(userId: number, newPassword: string) {
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      password: newPassword,
+    },
+  });
+  return;
+}
+
+export async function updatePassword(
+  userId: number,
+  oldPassword: string,
+  newPassword: string,
+) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId },
+  });
+  if (!user || !(await comparePassword(user.password, oldPassword))) {
+    throw new InvalidCredentialsError();
+  }
+
+  if (user.isDisabled) {
+    throw new AppError('Unable to update password', 403);
+  }
+
+  const hashedPassword = await hashPassword(newPassword);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      password: hashedPassword,
+    },
+  });
+  return;
 }

@@ -4,6 +4,11 @@ import {
   getDepartmentDistribution,
   getBrowserUsageStats,
 } from '../services/report.service';
+import {
+  getIdeaListings,
+  getQAManagerReports,
+} from '../services/qa-manager-report.service';
+import { ApplicationState } from '../app-state';
 
 export const getAdminSummaryStatsHandler = handler(async (req, res) => {
   const result = await getAdminSummaryStats();
@@ -44,5 +49,34 @@ export const getAllAdminReportsHandler = handler(async (req, res) => {
       departmentDistribution,
       browserUsageStats,
     },
+  });
+});
+
+export const getAllManagerReportsHandler = handler(async (req, res) => {
+  const result = await getQAManagerReports();
+  res.json({
+    success: true,
+    result,
+  });
+});
+
+export const getManagerIdeaListingsHandler = handler(async (req, res) => {
+  const currentAcademicYear = (
+    await ApplicationState.getInstance()
+  ).getCurrentAcademicYear();
+  if (!currentAcademicYear) {
+    res.status(400).json({
+      success: false,
+      message: 'No active academic year found',
+    });
+    return;
+  }
+  const ideaListings = await getIdeaListings(
+    currentAcademicYear.startDate,
+    currentAcademicYear.finalDate,
+  );
+  res.json({
+    success: true,
+    result: ideaListings,
   });
 });

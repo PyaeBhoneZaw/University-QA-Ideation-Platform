@@ -3,7 +3,15 @@ import { compare, hash } from 'bcrypt';
 import crypto from 'crypto';
 import type { User } from '@prisma/client';
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | 'download' | '*';
+export type Action =
+  | 'create'
+  | 'read'
+  | 'update'
+  | 'delete'
+  | 'download'
+  | 'block'
+  | 'disable'
+  | '*';
 export type Resource =
   | 'staff'
   | 'department'
@@ -15,7 +23,10 @@ export type Resource =
   | 'all'
   | 'manager-reports'
   | 'admin-reports'
-  | 'reportedIdea';
+  | 'reportedIdea'
+  | 'qa-manager-reports'
+  | 'qa-reports'
+  | 'password';
 
 export type Permission = `${Resource}:${Action}`;
 
@@ -29,6 +40,12 @@ export const rules: Record<Role, Permission[]> = {
     'idea:download',
     'manager-reports:*',
     'reportedIdea:*',
+    'department:read',
+    'staff:read',
+    'comment:read',
+    'staff:block',
+    'staff:disable',
+    'qa-manager-reports:*',
   ],
   ADMIN: [
     'idea:read',
@@ -39,6 +56,7 @@ export const rules: Record<Role, Permission[]> = {
     'academicYear:update',
     'department:*',
     'admin-reports:*',
+    'password:*',
   ],
   STAFF: [
     'idea:create',
@@ -49,6 +67,7 @@ export const rules: Record<Role, Permission[]> = {
     'comment:*',
     'academicYear:read',
     'reportedIdea:create',
+    'department:read',
   ],
   QA_COOR: [
     'staff:read',
@@ -56,6 +75,8 @@ export const rules: Record<Role, Permission[]> = {
     'idea:delete',
     'category:read',
     'academicYear:read',
+    'qa-reports:*',
+    'department:read',
   ],
 };
 

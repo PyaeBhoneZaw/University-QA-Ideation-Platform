@@ -5,9 +5,14 @@ import {
   getDepartmentDistributionHandler,
   getBrowserUsageStatsHandler,
   getAllAdminReportsHandler,
+  getAllManagerReportsHandler,
+  getManagerIdeaListingsHandler,
 } from '../handlers/report.handlers';
+import { authenticate } from '../middlewares/authenticate.middleware';
 
 const router = express.Router();
+
+router.use(authenticate);
 
 router.use('/admin', authorize('admin-reports:*'));
 
@@ -16,5 +21,17 @@ router.get('/admin/departments', getDepartmentDistributionHandler);
 router.get('/admin/browsers', getBrowserUsageStatsHandler);
 
 router.get('/admin/all', getAllAdminReportsHandler);
+
+router.get(
+  '/qa-manager/all',
+  authorize('qa-manager-reports:*'),
+  getAllManagerReportsHandler,
+);
+
+router.get(
+  '/qa-manager/idea-listings',
+  authorize('qa-manager-reports:*'),
+  getManagerIdeaListingsHandler,
+);
 
 export default router;

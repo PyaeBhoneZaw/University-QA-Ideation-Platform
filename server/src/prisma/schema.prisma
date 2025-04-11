@@ -46,6 +46,8 @@ model User {
   isBlocked                 Boolean              @default(false) @map("is_blocked")
   isDisabled                Boolean              @default(false) @map("is_disabled")
   ReportedIdeas             ReportedIdeas[]
+  isFirstLogin              Boolean              @default(true) @map("is_first_login")
+  lastLogin                 DateTime?            @map("last_login") @db.Timestamp(6)
 
   @@map("users")
 }

@@ -15,6 +15,7 @@ import {
   getCommentsHandler,
 } from '../handlers/comment.handlers';
 import { checkClosureDate } from '../middlewares/check-closure-date.middleware';
+import { checkBlockedUser } from '../middlewares/check-block-user.middleware';
 
 const commentRoutes = Router();
 
@@ -22,6 +23,7 @@ commentRoutes.post(
   '/',
   authenticate,
   authorize('comment:create'),
+  checkBlockedUser('comments'),
   checkClosureDate({
     dateType: 'closureDate',
     error: 'The operations are closed for this academic year',
@@ -49,6 +51,7 @@ commentRoutes.put(
   '/:id',
   authenticate,
   authorize('comment:update'),
+  checkBlockedUser('comments'),
   checkClosureDate({
     dateType: 'closureDate',
     error: 'The operations are closed for this academic year',

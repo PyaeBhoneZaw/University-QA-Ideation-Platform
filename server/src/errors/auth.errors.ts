@@ -6,9 +6,14 @@ export class InvalidCredentialsError extends AppError {
   }
 }
 export class UnauthorizedError extends Error {
-  constructor(message = "Unauthorized access") {
+  constructor(message = 'Unauthorized access') {
     super(message);
-    this.name = "UnauthorizedError";
+    this.name = 'UnauthorizedError';
   }
 }
 
+export class UnableToLoginError extends AppError {
+  constructor() {
+    super('Unable to login', 403);
+  }
+}

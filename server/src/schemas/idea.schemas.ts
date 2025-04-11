@@ -36,7 +36,7 @@ export const getIdeasSchema = paginationSchema
         .enum(['mostComments', 'mostRecent', 'popular', 'mostViewed'])
         .default('mostRecent')
         .optional(),
-      departmentId: z.number().optional(),
+      departmentId: z.coerce.number().optional(), 
     }),
   )
   .transform(transformPaginationSchema);
