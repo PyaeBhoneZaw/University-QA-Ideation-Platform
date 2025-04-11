@@ -7,6 +7,7 @@ import { useIdeas } from "../../hooks/ideas/useIdeas";
 import { Typography } from "@mui/material";
 import { useAuthStore } from "../../stores/useAuthStore";
 import PreivewIdeasSkeleton from "../utils/PreivewIdeasSkeleton";
+import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
 const IdeaLists = () => {
   const { idealist, ideaListLoading } = useIdeas();
   const { user } = useAuthStore();
@@ -19,6 +20,7 @@ const IdeaLists = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+  const { recentTerm, refreshAcademicYears } = useAcademicYears();
 
   return (
     <ContentContainer>

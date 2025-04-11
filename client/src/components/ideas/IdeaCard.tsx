@@ -44,6 +44,7 @@ interface IdeaCardProps {
 
 const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
+  const { recentFinalDate, refreshAcademicYears } = useAcademicYears();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -54,14 +55,16 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const [showAll, setShowAll] = React.useState(false);
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
 
-  const { activeTerm } = useAcademicYears();
-
-  console.log("Active Term:", activeTerm);
-
   //ReadOnly
   const { user } = useAuthStore();
   const restrictedRoles = ["QA_MANAGER", "QA_COOR", "ADMIN"];
   const isReadOnly = user && restrictedRoles.includes(user.role);
+
+  React.useEffect(() => {
+    refreshAcademicYears();
+  }, []);
+
+  const isEngagementAllowed = new Date(recentFinalDate) > new Date();
 
   const showDialogEdit = (selectedIdea: any) => {
     setIdea({
@@ -263,10 +266,17 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
             <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
-                disabled={votesLoading || isReadOnly}
+                sx={{
+                  cursor:
+                    votesLoading || isReadOnly || !isEngagementAllowed
+                      ? "not-allowed"
+                      : "pointer",
+                }}
+                disabled={votesLoading || isReadOnly || !isEngagementAllowed}
                 onClick={() =>
                   !isReadOnly &&
                   !votesLoading &&
+                  !isEngagementAllowed &&
                   upVoteIdeaInList(currentIdea?.id)
                 }
               >
@@ -296,10 +306,17 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
 
               {/* Downvote */}
               <VoteIconBox
-                disabled={votesLoading || isReadOnly}
+                sx={{
+                  cursor:
+                    votesLoading || isReadOnly || !isEngagementAllowed
+                      ? "not-allowed"
+                      : "pointer",
+                }}
+                disabled={votesLoading || isReadOnly || !isEngagementAllowed}
                 onClick={() =>
                   !isReadOnly &&
                   !votesLoading &&
+                  !isEngagementAllowed &&
                   downVoteIdeaInList(currentIdea?.id)
                 }
               >

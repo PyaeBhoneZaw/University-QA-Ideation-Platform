@@ -47,6 +47,7 @@ import { useCommentStore } from "../../stores/useCommentStore";
 import Comments from "../comments/CommentDisplay";
 import { Link } from "react-router-dom";
 import ReportDialog from "../ReportDialog";
+import useAcademicYears from "../../hooks/academic-years/useAcademicYears";
 
 interface IdeaDetailCardProps {
   idea: DisplayIdea;
@@ -64,6 +65,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   const { upVoteIdea, downVoteIdea, votesLoading } = interactions;
   const { addNewComment, newComment, setNewComment, commentLoading } =
     useComment();
+  const { recentFinalDate, refreshAcademicYears } = useAcademicYears();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -121,6 +123,12 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
     setIdeaOnFeed(idea);
     console.log("Idea On Feed:", idea);
   }, []);
+
+  React.useEffect(() => {
+    refreshAcademicYears();
+  }, []);
+
+  const isEngagementAllowed = new Date(recentFinalDate) > new Date();
 
   return (
     <React.Fragment>
@@ -195,7 +203,8 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
                 onClick={() => {
                   setReportDialogOpen(true);
                   setAnchorEl(null);
-                }}>
+                }}
+              >
                 Report
               </MenuItem>
             )}
@@ -300,11 +309,19 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
             <Box display="flex" alignItems="center" gap={0}>
               {/* Upvote */}
               <VoteIconBox
-                onClick={() => !isReadOnly && upVoteIdea(idea?.id)}
-                disabled={votesLoading || isReadOnly}
+                sx={{
+                  cursor:
+                    votesLoading || isReadOnly || !isEngagementAllowed
+                      ? "not-allowed"
+                      : "pointer",
+                }}
+                disabled={votesLoading || isReadOnly || !isEngagementAllowed}
+                onClick={() =>
+                  (!isReadOnly || !isEngagementAllowed) && upVoteIdea(idea?.id)
+                }
               >
                 {ideaOnFeed?.userVote != null &&
-                  ideaOnFeed?.userVote?.type === "UP" ? (
+                ideaOnFeed?.userVote?.type === "UP" ? (
                   <ThumbUpIcon
                     fontSize="small"
                     color="info"
@@ -326,11 +343,20 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
 
               {/* Downvote */}
               <VoteIconBox
-                onClick={() => !isReadOnly && downVoteIdea(idea?.id)}
-                disabled={votesLoading || isReadOnly}
+                sx={{
+                  cursor:
+                    votesLoading || isReadOnly || !isEngagementAllowed
+                      ? "not-allowed"
+                      : "pointer",
+                }}
+                onClick={() =>
+                  (!isReadOnly || !isEngagementAllowed) &&
+                  downVoteIdea(idea?.id)
+                }
+                disabled={votesLoading || isReadOnly || !isEngagementAllowed}
               >
                 {ideaOnFeed?.userVote != null &&
-                  ideaOnFeed?.userVote?.type === "DOWN" ? (
+                ideaOnFeed?.userVote?.type === "DOWN" ? (
                   <ThumbDownIcon
                     fontSize="small"
                     sx={{ marginRight: 1 }}
@@ -374,7 +400,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
         </CardContent>
 
         <Box py={3}>
-          {!isReadOnly && (
+          {!isReadOnly && isEngagementAllowed && (
             <Box
               sx={{
                 display: "flex",
@@ -443,7 +469,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               </Box>
             </Box>
           )}
-          {!isReadOnly && <Divider sx={{ my: 3 }} />}
+          {!isReadOnly && isEngagementAllowed && <Divider sx={{ my: 3 }} />}
           <Box
             py={1}
             overflow="auto"

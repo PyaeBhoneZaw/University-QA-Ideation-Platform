@@ -214,6 +214,7 @@ export const useIdeas = () => {
     debounce((filters?: any) => fetchIdeas(filters), 300),
     [fetchIdeas]
   );
+
   return {
     idealist,
     fetchIdeas,

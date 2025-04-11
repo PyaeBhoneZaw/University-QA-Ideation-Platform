@@ -6,7 +6,8 @@ import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
 const useAcademicYears = () => {
   const [terms, setTerms] = useState<AcademicTerm[]>([]);
   const [loading, setLoading] = useState(false);
-  const [activeTerm, setActiveTerm] = useState<AcademicTerm>(null);
+
+  const [recentFinalDate, setRecentFinalDate] = useState<string | null>("");
 
   const refreshAcademicYears = useCallback(async () => {
     setLoading(true);
@@ -15,6 +16,7 @@ const useAcademicYears = () => {
         withCredentials: true,
       });
       if (response.data.success) {
+        setRecentFinalDate(response.data?.result[0]?.finalDate);
         const formattedTerms = response.data.result.map((term: any) => ({
           ...term,
           startDate: new Date(term.startDate),
@@ -33,12 +35,6 @@ const useAcademicYears = () => {
       setLoading(false);
     }
   }, []);
-
-  React.useEffect(() => {
-    console.log("Terms data:", terms);
-    getActiveTerm();
-    refreshAcademicYears();
-  }, [terms, refreshAcademicYears]);
 
   const createAcademicYear = async (data: Omit<AcademicTermUpdate, "id">) => {
     try {
@@ -80,14 +76,8 @@ const useAcademicYears = () => {
     }
   };
 
-  const getActiveTerm = () => {
-    const activeTerm = terms.find((term) => term?.isActive);
-    console.log("Active Term:", activeTerm);
-    setActiveTerm(activeTerm);
-  };
-
   return {
-    activeTerm,
+    recentFinalDate,
     terms,
     loading,
     refreshAcademicYears,

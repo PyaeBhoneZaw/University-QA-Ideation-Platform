@@ -93,12 +93,17 @@ const IdeaSubmission: React.FC = () => {
 
   React.useEffect(() => {
     debouncedFetchIdeas(filters);
-    console.log("From here!");
   }, [filters]);
 
   React.useEffect(() => {
-    console.log("It's me!");
-    debouncedFetchIdeas();
+    if (user?.role === "QA_COOR" && user?.departmentId) {
+      setFilters((prev) => ({
+        ...prev,
+        departmentId: user.departmentId,
+      }));
+    } else {
+      debouncedFetchIdeas();
+    }
     fetchCategories();
     fetchDepartments();
     clearIdea();
