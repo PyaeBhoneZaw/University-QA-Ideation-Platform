@@ -32,6 +32,7 @@ import {
   BodyTableCell,
   EngagementChip,
   CategoryChip,
+  DashboardPaperCard,
 } from "../../styles/customStyles";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
@@ -39,14 +40,13 @@ import SkeletonTable from "../../components/utils/SkeletonTable";
 import { formatDate } from "../../utils/dateUtils";
 import { reportContributionStaff } from "../../types/user";
 
-
 interface StaffContributionReportProps {
   staffs: reportContributionStaff[];
   staffLoading: boolean;
 }
 
-const StaffContributionReport: React.FC<StaffContributionReportProps> = ({ 
-  staffs = [], 
+const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
+  staffs = [],
   staffLoading = false,
 }) => {
   const theme = useTheme();
@@ -114,14 +114,15 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
   };
 
   const handleSort = (field: "name" | "email" | "contributionPercentage") => {
-    setSortConfig(prev => ({
+    setSortConfig((prev) => ({
       field,
-      direction: prev.field === field && prev.direction === "asc" ? "desc" : "asc"
+      direction:
+        prev.field === field && prev.direction === "asc" ? "desc" : "asc",
     }));
   };
 
   return (
-    <>
+    <DashboardPaperCard sx={{ p: 3, mt: 2 }}>
       {/* Title and Filters */}
       <Box sx={{ mb: 2 }}>
         <Box
@@ -134,12 +135,18 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
           }}
         >
           <Typography variant="h6" gutterBottom>
-            Contribution Report by Staff
+            Idea Contribution Report
           </Typography>
 
           <Box>
             <FormControl size="small">
-              <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary" id="filter-label">Filter</InputLabel>
+              <InputLabel
+                sx={{ color: theme.palette.grey[400] }}
+                color="secondary"
+                id="filter-label"
+              >
+                Filter
+              </InputLabel>
               <Select
                 labelId="filter-label"
                 color="secondary"
@@ -173,9 +180,9 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                       direction={sortConfig.direction}
                       onClick={() => handleSort("name")}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "name"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "name"}
+                          direction={sortConfig.direction}
                         />
                       )}
                       sx={{
@@ -205,9 +212,9 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                         },
                       }}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "email"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "email"}
+                          direction={sortConfig.direction}
                         />
                       )}
                     >
@@ -229,9 +236,9 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                       direction={sortConfig.direction}
                       onClick={() => handleSort("contributionPercentage")}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "contributionPercentage"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "contributionPercentage"}
+                          direction={sortConfig.direction}
                         />
                       )}
                       sx={{
@@ -261,8 +268,12 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                       </Stack>
                     </BodyTableCell>
                     <BodyTableCell>{staff.email}</BodyTableCell>
-                    <BodyTableCell align="center">{staff.ideaCount}</BodyTableCell>
-                    <BodyTableCell align="center">{staff.commentCount}</BodyTableCell>
+                    <BodyTableCell align="center">
+                      {staff.ideaCount}
+                    </BodyTableCell>
+                    <BodyTableCell align="center">
+                      {staff.commentCount}
+                    </BodyTableCell>
                     <BodyTableCell align="center">
                       <EngagementChip
                         label={`${Math.round(staff.contributionPercentage)}%`}
@@ -290,7 +301,7 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
           </Stack>
         </>
       )}
-    </>
+    </DashboardPaperCard>
   );
 };
 

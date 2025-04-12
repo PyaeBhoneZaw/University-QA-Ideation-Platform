@@ -510,7 +510,13 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               ))}
             {!commentListLoading &&
               commentList?.map((cmmt) => {
-                return <Comments comment={cmmt} key={cmmt.id} />;
+                return (
+                  <Comments
+                    comment={cmmt}
+                    key={cmmt.id}
+                    isEngagementAllowed={isEngagementAllowed}
+                  />
+                );
               })}{" "}
           </Box>
           {/* Anonymous comment option */}

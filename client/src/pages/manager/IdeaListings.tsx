@@ -16,6 +16,7 @@ import {
   useTheme,
   Stack,
   Pagination,
+  alpha,
 } from "@mui/material";
 import {
   ArrowDownward,
@@ -32,6 +33,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import SkeletonTable from "../../components/utils/SkeletonTable";
 import { ReportIdeaListing } from "../../types/idea";
+import { getIdeaEngagementColorVariant } from "../../utils/chipHelpers";
 
 interface IdeaListingsProps {
   loading: boolean;
@@ -140,7 +142,7 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({
             component={Paper}
             sx={{ marginTop: 2, boxShadow: 1, borderRadius: 2 }}
           >
-            <Table stickyHeader size="small" sx={{ minWidth: 1024 }}>
+            <Table stickyHeader size="small" sx={{ minWidth: 1200 }}>
               <TableHead>
                 <TableRow>
                   <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
@@ -228,7 +230,10 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({
 
               <TableBody>
                 {paginatedIdeas?.map((idea) => {
-                  // Reorder categories if a category filter is applied
+                  const variant = getIdeaEngagementColorVariant(
+                    idea.engagementPercentage
+                  );
+                  // Reorder categories
                   const orderedCategories = getReorderedCategories(
                     idea.categories,
                     categoryFilter
@@ -274,6 +279,10 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({
 
                       <BodyTableCell align="center">
                         <EngagementChip
+                          sx={{
+                            bgcolor: alpha(theme.palette[variant]?.main, 0.2),
+                            color: theme.palette[variant]?.main,
+                          }}
                           label={`${idea.engagementPercentage}%`}
                           size="small"
                         />

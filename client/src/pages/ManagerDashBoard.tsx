@@ -41,6 +41,7 @@ import { formatDate } from "../utils/dateUtils";
 import BasicPie from "../components/charts/PieChart";
 import DepartmentContribution from "./manager/DepartmentContribution";
 import LineChart from "../components/charts/LineChart";
+import { useCategory } from "../hooks/categories/useCategory";
 
 const ManagerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -72,9 +73,13 @@ const ManagerDashboard: React.FC = () => {
     departmentPieData,
     departmentContribution,
     contributionTrend,
+    fetchIdeaListings,
+    getAllManagerStats,
+    getContributionTrend,
   } = useManagerReport();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
   const { fetchDepartments } = useDepartment();
+  const { fetchCategories } = useCategory();
   const [openDialog, setOpenDialog] = React.useState(false);
 
   React.useEffect(() => {
@@ -89,6 +94,10 @@ const ManagerDashboard: React.FC = () => {
   ).length;
 
   useEffect(() => {
+    getAllManagerStats();
+    getContributionTrend();
+    fetchCategories();
+    fetchIdeaListings();
     fetchReportedIdeas();
     fetchDepartments();
   }, []);

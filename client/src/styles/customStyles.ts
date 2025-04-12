@@ -334,18 +334,6 @@ export const EngagementChip = styled(Chip)(({ theme }) => ({
   fontWeight: "bold",
   height: 24,
   fontSize: "0.75rem",
-  "&.high": {
-    backgroundColor: alpha(theme.palette.success.main, 0.2),
-    color: theme.palette.success.dark,
-  },
-  "&.medium": {
-    backgroundColor: alpha(theme.palette.warning.main, 0.2),
-    color: theme.palette.warning.dark,
-  },
-  "&.low": {
-    backgroundColor: alpha(theme.palette.error.main, 0.2),
-    color: theme.palette.error.dark,
-  },
 }));
 
 export const ReportStatusChip = styled(Chip)<{ status: string }>(

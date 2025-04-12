@@ -40,7 +40,7 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   // Status options
-  const statuses = ["Active", "Blocked", "Disabled"];
+  const statuses = ["Active", "Disabled"];
 
   const handleSelectChange = (event: SelectChangeEvent) => {
     const { name, value } = event.target;

@@ -35,8 +35,6 @@ const StaffListings: React.FC = () => {
       isLoading={staffsLoading}
       isActionLoading={false}
       title={"Staff Listings"}
-      onBlockUser={userActions?.blockUser}
-      onUnblockUser={userActions?.unblockUser}
       onDisableUser={userActions?.disableUser}
       onEnableUser={userActions?.enableUser}
     />

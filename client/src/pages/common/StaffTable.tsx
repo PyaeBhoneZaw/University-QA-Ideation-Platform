@@ -34,8 +34,6 @@ interface StaffTableProps {
   departments: Department[];
   isLoading: boolean;
   isActionLoading: boolean;
-  onBlockUser?: (user: User) => void;
-  onUnblockUser?: (user: User) => void;
   onDisableUser?: (user: User) => void;
   onEnableUser?: (user: User) => void;
   title?: string;
@@ -46,8 +44,6 @@ const StaffTable: React.FC<StaffTableProps> = ({
   departments,
   isLoading,
   isActionLoading,
-  onBlockUser,
-  onUnblockUser,
   onDisableUser,
   onEnableUser,
   title = "Staff Listings",

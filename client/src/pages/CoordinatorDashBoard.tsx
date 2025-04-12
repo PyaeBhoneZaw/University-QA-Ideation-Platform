@@ -129,7 +129,7 @@ const CoordinatorDashBoard = () => {
                 <DashboardPaperCard>
                   <BasicPie
                     data={categoryPieData != null && categoryPieData}
-                    title="Categories Used (%)"
+                    title="Categories Distribution (%)"
                   />
                 </DashboardPaperCard>
               </Grid>

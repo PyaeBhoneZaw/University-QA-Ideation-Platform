@@ -20,6 +20,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  alpha,
 } from "@mui/material";
 import {
   ArrowDownward,
@@ -38,15 +39,15 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import SkeletonTable from "../../components/utils/SkeletonTable";
 import { formatDate } from "../../utils/dateUtils";
 import { reportContributionDepartment } from "../../types/user";
-
+import { getDepEngagementColor } from "../../utils/chipHelpers";
 
 interface DepartmentContributionProps {
   data: reportContributionDepartment[];
   loading: boolean;
 }
 
-const DepartmentContribution: React.FC<DepartmentContributionProps> = ({ 
-  data = [], 
+const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
+  data = [],
   loading = false,
 }) => {
   const theme = useTheme();
@@ -113,10 +114,13 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
     );
   };
 
-  const handleSort = (field: "department" | "contributors" | "contributionRate") => {
-    setSortConfig(prev => ({
+  const handleSort = (
+    field: "department" | "contributors" | "contributionRate"
+  ) => {
+    setSortConfig((prev) => ({
       field,
-      direction: prev.field === field && prev.direction === "asc" ? "desc" : "asc"
+      direction:
+        prev.field === field && prev.direction === "asc" ? "desc" : "asc",
     }));
   };
 
@@ -134,12 +138,18 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
           }}
         >
           <Typography variant="h6" gutterBottom>
-            Detailed Contribution Report by Department
+            Department Engagement Report
           </Typography>
 
           <Box>
             <FormControl size="small">
-              <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary" id="filter-label">Filter</InputLabel>
+              <InputLabel
+                sx={{ color: theme.palette.grey[400] }}
+                color="secondary"
+                id="filter-label"
+              >
+                Filter
+              </InputLabel>
               <Select
                 labelId="filter-label"
                 color="secondary"
@@ -173,9 +183,9 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                       direction={sortConfig.direction}
                       onClick={() => handleSort("contributors")}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "department"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "department"}
+                          direction={sortConfig.direction}
                         />
                       )}
                       sx={{
@@ -205,9 +215,9 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                         },
                       }}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "contributors"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "contributors"}
+                          direction={sortConfig.direction}
                         />
                       )}
                     >
@@ -229,9 +239,9 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                       direction={sortConfig.direction}
                       onClick={() => handleSort("contributionRate")}
                       IconComponent={() => (
-                        <CustomSortIcon 
-                          active={sortConfig.field === "contributionRate"} 
-                          direction={sortConfig.direction} 
+                        <CustomSortIcon
+                          active={sortConfig.field === "contributionRate"}
+                          direction={sortConfig.direction}
                         />
                       )}
                       sx={{
@@ -253,25 +263,40 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
               </TableHead>
 
               <TableBody>
-                {paginatedReports.map((report) => (
-                  <TableRow key={report.id}>
-                    <BodyTableCell>
-                      <Stack direction="row" alignItems="center" spacing={1}>
-                        <Typography>{report.departmentName}</Typography>
-                      </Stack>
-                    </BodyTableCell>
-                    <BodyTableCell>{report.totalMember}</BodyTableCell>
-                    <BodyTableCell align="center">{report.contributors}</BodyTableCell>
-                    <BodyTableCell align="center">{report.idea}</BodyTableCell>
-                    <BodyTableCell align="center">{report.comments}</BodyTableCell>
-                    <BodyTableCell align="center">
-                      <EngagementChip
-                        label={`${Math.round(report.contributionRate)}%`}
-                        size="small"
-                      />
-                    </BodyTableCell>
-                  </TableRow>
-                ))}
+                {paginatedReports.map((report) => {
+                  const variant = getDepEngagementColor(
+                    report?.contributionRate
+                  );
+                  return (
+                    <TableRow key={report.id}>
+                      <BodyTableCell>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <Typography>{report.departmentName}</Typography>
+                        </Stack>
+                      </BodyTableCell>
+                      <BodyTableCell>{report.totalMember}</BodyTableCell>
+                      <BodyTableCell align="center">
+                        {report.contributors}
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        {report.idea}
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        {report.comments}
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        <EngagementChip
+                          sx={{
+                            bgcolor: alpha(theme.palette[variant]?.main, 0.2),
+                            color: theme.palette[variant]?.main,
+                          }}
+                          label={`${Math.round(report.contributionRate)}%`}
+                          size="small"
+                        />
+                      </BodyTableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableContainer>

@@ -1,4 +1,3 @@
-// Updated useManagerReport.tsx with name-based filtering
 import React from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../../utils/apiConfig";
@@ -41,9 +40,6 @@ export const useManagerReport = () => {
     []
   );
   const [contributionTrend, setContributionTrend] = React.useState([]);
-  const { debouncedFetchIdeas } = useIdeas();
-  const { fetchCategories } = useCategory();
-
   const [filters, setFilters] = React.useState<FilterState>(defaultFilters);
   const [ideaListings, setIdeaListings] = React.useState<ReportIdeaListing[]>(
     []
@@ -59,10 +55,10 @@ export const useManagerReport = () => {
     setStaffsLoading,
   } = useUserStore();
 
-  React.useEffect(() => {
-    fetchCategories();
-    fetchIdeaListings();
-  }, []);
+  // React.useEffect(() => {
+  //   fetchCategories();
+  //   fetchIdeaListings();
+  // }, []);
 
   const fetchIdeaListings = async () => {
     setIdeaListLoading(true);
@@ -82,7 +78,7 @@ export const useManagerReport = () => {
     }
   };
 
-  // Get filtered ideas based on current filters using names instead of IDs
+  // Get filtered ideas
   const filteredIdeas = React.useMemo(() => {
     return ideaListings.filter((idea) => {
       // Filter by department name if selected
@@ -95,7 +91,7 @@ export const useManagerReport = () => {
         }
       }
 
-      // Filter by category name if selected
+      // Filter by category name
       if (filters.categoryName && filters.categoryName !== "") {
         // Check if idea has the selected category
         const hasCategory = idea.categories.some(
@@ -111,10 +107,10 @@ export const useManagerReport = () => {
     });
   }, [ideaListings, filters.departmentName, filters.categoryName]);
 
-  React.useEffect(() => {
-    getAllManagerStats();
-    getContributionTrend();
-  }, []);
+  // React.useEffect(() => {
+  //   getAllManagerStats();
+  //   getContributionTrend();
+  // }, []);
 
   React.useEffect(() => {
     if (categoryDistribution && categoryDistribution.length > 0) {
@@ -416,5 +412,7 @@ export const useManagerReport = () => {
     ideaListLoading,
     userActions,
     fetchIdeaListings,
+    getAllManagerStats,
+    getContributionTrend,
   };
 };
