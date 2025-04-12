@@ -27,6 +27,21 @@ const defaultFilters: FilterState = {
 };
 
 export const useManagerReport = () => {
+  const [loading, setLoading] = React.useState(false);
+  const [totalIdeas, setTotalIdeas] = React.useState(0);
+  const [activeDepartments, setActiveDepartments] = React.useState(0);
+  const [reportCategories, setReportCategories] = React.useState(0);
+  const [ideasWithoutComments, setIdeasWithoutComments] = React.useState(0);
+  const [anonymousIdeas, setAnonymousIdeas] = React.useState(0);
+  const [pendingReviewIdeas, setPendingReviewIdeas] = React.useState(0);
+  const [closureDate, setClosureDate] = React.useState("");
+  const [finalClosureDate, setFinalClosureDate] = React.useState("");
+  const [categoryDistribution, setCategoryDistribution] = React.useState([]);
+  const [departmentDistribution, setDepartmentDistribution] = React.useState([]);
+  const [categoryPieData, setCategoryPieData] = React.useState([]);
+  const [departmentPieData, setDepartmentPieData] = React.useState([]);
+  const [departmentContribution, setDepartmentContribution] = React.useState([]);
+  const [contributionTrend, setContributionTrend] = React.useState([]);
   const { debouncedFetchIdeas } = useIdeas();
   const { fetchCategories } = useCategory();
   const { fetchDepartments } = useDepartment();
@@ -54,6 +69,99 @@ export const useManagerReport = () => {
     fetchCategories();
     fetchDepartments();
   }, []);
+
+  React.useEffect(() => {
+    getAllManagerStats();
+    getContributionTrend();
+  },[]);
+
+  React.useEffect(() => {
+    if (categoryDistribution && categoryDistribution.length > 0) {
+      const totalIdeas = categoryDistribution.reduce(
+        (sum, category) => sum + category.ideaCount, 
+        0
+      );
+  
+      const transformedData = categoryDistribution.map((category) => ({
+        id: category.id,
+        value: parseFloat(((category.ideaCount / totalIdeas) * 100).toFixed(2)), 
+        label: `${category.name} (${category.ideaCount})`,
+      }));
+  
+      setCategoryPieData((prev) =>
+        JSON.stringify(prev) !== JSON.stringify(transformedData)
+          ? transformedData
+          : prev
+      );
+    }
+  }, [categoryDistribution]);
+
+  React.useEffect(() => {
+    if (departmentDistribution && departmentDistribution.length > 0) {
+      const totalIdeas = departmentDistribution.reduce(
+        (sum, department) => sum + department.ideasCount, 
+        0
+      );
+  
+      const transformedData = departmentDistribution.map((department) => ({
+        id: department.id,
+        value: parseFloat(((department.ideasCount / totalIdeas) * 100).toFixed(2)),
+        label: `${department.name} (${department.ideasCount})`,
+      }));
+  
+      setDepartmentPieData((prev) =>
+        JSON.stringify(prev) !== JSON.stringify(transformedData)
+          ? transformedData
+          : prev
+      );
+    }
+  }, [departmentDistribution]);
+
+  const getAllManagerStats = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${API_BASE_URL}/reports/qa-manager/all`, {
+        withCredentials: true,
+      });
+      console.log("Fetched Report",response?.data);
+      if (response?.data && response?.data?.success === true) {
+        setTotalIdeas(response?.data?.result?.totalIdeas);
+        setReportCategories(response?.data?.result?.categories);
+        setActiveDepartments(response?.data?.result?.activeDepartments);
+        setIdeasWithoutComments(response?.data?.result?.ideasWithoutComments);
+        setAnonymousIdeas(response?.data?.result?.anonymousIdeas);
+        setPendingReviewIdeas(response?.data?.result?.pendingReviewIdeas);
+        setClosureDate(response?.data?.result?.closureDate);
+        setFinalClosureDate(response?.data?.result?.finalClosureDate);
+        setCategoryDistribution(response?.data?.result?.categoryDistribution);
+        setDepartmentDistribution(response?.data?.result?.ideasByDepartment);
+        setDepartmentContribution(response?.data?.result?.contributorsByDepartment);
+      }
+    } catch (error) {
+      showErrorMessage(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const getContributionTrend = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${API_BASE_URL}/reports/qa-manager/contribution-trends/7`, 
+        {
+          withCredentials: true,
+        });
+        console.log("Fetched Contribution Trend",response?.data);
+        if(response?.data && response?.data?.success === true) {
+          setContributionTrend(response?.data?.result);
+        }
+    } catch (error) {
+      showErrorMessage(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
 
   const setFilterValue = <K extends keyof FilterState>(
     key: K,
@@ -237,7 +345,22 @@ export const useManagerReport = () => {
   };
 
   return {
+    loading,
     filters,
+    totalIdeas,
+    activeDepartments,
+    reportCategories,
+    ideasWithoutComments,
+    anonymousIdeas,
+    pendingReviewIdeas,
+    closureDate,
+    finalClosureDate,
+    categoryDistribution,
+    departmentDistribution,
+    categoryPieData,
+    departmentPieData,
+    departmentContribution,
+    contributionTrend,
     setFilters,
     setFilterValue,
     resetFilters,
