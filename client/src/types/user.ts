@@ -47,3 +47,23 @@ export interface autMeUser {
   isDisabled: boolean;
   department: Department;
 }
+
+export interface reportContributionStaff {
+  id: number;
+  name: string;
+  email: string;
+  lastLogin: string | null;
+  ideaCount: number;
+  commentCount: number;
+  contributionPercentage: number;
+}
+
+export interface reportContributionDepartment {
+  id: number;
+  departmentName: string;
+  totalMember: number;
+  contributors: number;
+  idea: number;
+  comments: number;
+  contributionRate: number;
+}

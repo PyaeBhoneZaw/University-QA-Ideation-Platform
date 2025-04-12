@@ -8,6 +8,7 @@ import {
   Tabs,
   useMediaQuery,
   Tab,
+  Skeleton,
 } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import CategoryIcon from "@mui/icons-material/Category";
@@ -36,23 +37,10 @@ import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
 import useReportedIdeas from "../hooks/ideas/useReportedIdeas";
 import { useDepartment } from "../hooks/departments/useDepartment";
 import WelcomeDialog from "./common/WelcomeDialog";
-
-// Mock data
-const dashboardData = {
-  totalIdeas: 127,
-  totalDepartments: 8,
-  activeIdeas: 95,
-  totalCategories: 14,
-  totalComments: 342,
-  ideasWithoutComments: 15,
-  pendingReview: 12,
-  anonymousIdeas: 28,
-  closureDate: "31st Mar 2025",
-  downloadStats: {
-    available: true,
-    lastDownload: "15th Mar 2025",
-  },
-};
+import { formatDate } from "../utils/dateUtils";
+import BasicPie from "../components/charts/PieChart";
+import DepartmentContribution from "./manager/DepartmentContribution";
+import LineChart from "../components/charts/LineChart";
 
 const ManagerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -68,15 +56,25 @@ const ManagerDashboard: React.FC = () => {
     exportIdeas,
     exportInProgress,
     ideaListLoading,
-    filteredIdeas, // Use filteredIdeas instead
+    filteredIdeas,
     filters,
     setFilterValue,
     resetFilters,
+    totalIdeas,
+    activeDepartments,
+    reportCategories,
+    ideasWithoutComments,
+    anonymousIdeas,
+    pendingReviewIdeas,
+    closureDate,
+    finalClosureDate,
+    categoryPieData,
+    departmentPieData,
+    departmentContribution,
+    contributionTrend,
   } = useManagerReport();
-
-  const { fetchDepartments } = useDepartment();
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
-
+  const { fetchDepartments } = useDepartment();
   const [openDialog, setOpenDialog] = React.useState(false);
 
   React.useEffect(() => {
@@ -107,10 +105,21 @@ const ManagerDashboard: React.FC = () => {
     setTabValue(newValue);
   };
 
-  // Handler for filter changes from the IdeaListingFilter component
   const handleFilterChange = (newFilters) => {
-    // This function is now optional since filters are managed in the hook
     console.log("Filters changed:", newFilters);
+  };
+
+  const terms = [{ label: "March 2025", value: "2025-03" }];
+
+  const getDatasetForTerm = () => {
+    return contributionTrend.map((item) => ({
+      date: new Date(item.date).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      }),
+      ideas: item.ideaCount,
+      comments: item.commentCount,
+    }));
   };
 
   return (
@@ -129,7 +138,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={ForumIcon}
-            value={dashboardData.totalIdeas}
+            value={totalIdeas}
             label="Total Ideas Submitted"
             color={theme.palette.primary.dark}
             isTermCard={false}
@@ -140,7 +149,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={DepartmentIcon}
-            value={dashboardData.totalDepartments}
+            value={activeDepartments}
             label="Active Departments"
             color={theme.palette.secondary.main}
             isTermCard={false}
@@ -151,7 +160,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={CategoryIcon}
-            value={dashboardData.totalCategories}
+            value={reportCategories}
             label="Categories"
             color={theme.palette.info.main}
             isTermCard={false}
@@ -162,7 +171,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={ThumbUpIcon}
-            value={dashboardData.ideasWithoutComments}
+            value={ideasWithoutComments}
             label="Ideas without comments"
             color={theme.palette.success.main}
             isTermCard={false}
@@ -174,7 +183,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={PersonIcon}
-            value={dashboardData.anonymousIdeas}
+            value={anonymousIdeas}
             label="Anonymous Ideas"
             color={theme.palette.warning.main}
             isTermCard={false}
@@ -185,7 +194,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={PendingIcon}
-            value={dashboardData.pendingReview}
+            value={pendingReviewIdeas}
             label="Pending Review"
             color={theme.palette.error.main}
             isTermCard={false}
@@ -196,7 +205,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={EventIcon}
-            value={dashboardData.closureDate}
+            value={formatDate(closureDate)}
             label="Closure Date"
             color={theme.palette.info.dark}
             isTermCard={true}
@@ -204,10 +213,10 @@ const ManagerDashboard: React.FC = () => {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        <Grid item xs={12} sm={6} md={8} lg={3}>
           <DashboardCard
             icon={EventIcon}
-            value={dashboardData.closureDate}
+            value={formatDate(finalClosureDate)}
             label="Final Closure Date"
             color={theme.palette.success.dark}
             isTermCard={true}
@@ -215,6 +224,67 @@ const ManagerDashboard: React.FC = () => {
           />
         </Grid>
       </Grid>
+      <Grid item xs={12} sm={12} md={6} lg={6}>
+        {loading ? (
+          <Skeleton sx={{ borderRadius: 4, height: "400px", width: "100%" }} />
+        ) : (
+          <DashboardPaperCard sx={{ mt: 2 }}>
+            {terms.length > 0 ? (
+              <LineChart
+                title="Contribution Trends"
+                terms={terms}
+                getDatasetForTerm={getDatasetForTerm}
+                series={[
+                  { dataKey: "ideas", label: "Ideas" },
+                  { dataKey: "comments", label: "Comments" },
+                ]}
+                xAxis={{
+                  dataKey: "date",
+                }}
+                height={400}
+                colors={["#d9534f", "#4a6fa5"]}
+              />
+            ) : (
+              <Typography variant="body1" color="textSecondary" sx={{ p: 2 }}>
+                No contribution trend data available
+              </Typography>
+            )}
+          </DashboardPaperCard>
+        )}
+      </Grid>
+      {loading ? (
+        <Grid container rowSpacing={1} columnSpacing={2}>
+          <Grid item xs={12} sm={6}>
+            <Skeleton
+              sx={{ borderRadius: 4, height: "400px", width: "100%" }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <Skeleton
+              sx={{ borderRadius: 4, height: "400px", width: "100%" }}
+            />
+          </Grid>
+        </Grid>
+      ) : (
+        <Grid container rowSpacing={1} columnSpacing={1} mt={2}>
+          <Grid item xs={12} sm={6}>
+            <DashboardPaperCard>
+              <BasicPie
+                data={categoryPieData != null && categoryPieData}
+                title="Category Distribution"
+              />
+            </DashboardPaperCard>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <DashboardPaperCard>
+              <BasicPie
+                data={departmentPieData != null && departmentPieData}
+                title="Ideas Contribution"
+              />
+            </DashboardPaperCard>
+          </Grid>
+        </Grid>
+      )}
       {/* Tabs Navigation */}
       <DashboardPaperCard sx={{ my: 4 }}>
         <Tabs
@@ -256,7 +326,7 @@ const ManagerDashboard: React.FC = () => {
           />
           <Tab
             icon={<AnalyticsIcon />}
-            label="Analytics"
+            label="Department Contribution"
             iconPosition="start"
             sx={{
               color: tabValue === 3 ? "secondary.main" : "gray",
@@ -296,11 +366,10 @@ const ManagerDashboard: React.FC = () => {
       </TabPanel>
 
       <TabPanel value={tabValue} index={2}>
-        <Paper elevation={3} sx={{ p: 3 }}>
-          <Typography variant="h5" component="h2" sx={{ mb: 3 }}>
-            Data Analytics
-          </Typography>
-        </Paper>
+        <DepartmentContribution
+          data={departmentContribution}
+          loading={loading}
+        />
       </TabPanel>
       <WelcomeDialog
         onClose={() => setOpenDialog(false)}
