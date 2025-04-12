@@ -1,42 +1,175 @@
-import { Box, Button, Typography } from "@mui/material";
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
+import {
+  Box,
+  Skeleton,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
+import Grid from "@mui/material/Grid";
 import { useAuthStore } from "../stores/useAuthStore";
+import DashboardCard from "../components/utils/DashboardCard";
+import Groups2RoundedIcon from "@mui/icons-material/Groups2Rounded";
+import DomainIcon from "@mui/icons-material/Domain";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import { formatDateRangeSuper } from "../utils/helperFunctions";
+import BasicPie from "../components/charts/PieChart";
+import useAdminReport from "../hooks/reports/admin/useAdminReport";
+import { DashboardPaperCard } from "../styles/customStyles";
+import useCoorReport from "../hooks/reports/coordinator/useCoorReport";
+import LineChart from "../components/charts/LineChart";
+import RecentIdeas from "../components/ideas/RecentIdeas";
+import StaffContributionReport from "./coordinator/StaffContributionReport";
+import CoorDashboardCard from "../components/utils/CoorDashboardCard";
 
 const CoordinatorDashBoard = () => {
-  const navigate = useNavigate();
-  const { logout } = useAuth();
   const { user } = useAuthStore();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const handleLogout = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const {
+    loading,
+    totalIdeas,
+    recentIdeas,
+    totalStaffs,
+    totalComments,
+    categoryPieData,
+    contributeData,
+    staffContribution
+  } = useCoorReport();
 
-    try {
-      await logout();
-      navigate("/login");
-    } catch (err: any) {
-      console.log(err);
-    }
+
+
+  const terms = (contributeData?.byAcademicYear || []).map((yearData) => ({
+    label: yearData.academicYear,
+    value: yearData.academicYear,
+  }));
+
+  const getDatasetForTerm = (academicYear: string) => {
+    const yearData = (contributeData?.byAcademicYear || []).find(
+      (y) => y.academicYear === academicYear
+    );
+
+    if (!yearData) return [];
+
+    return yearData.monthlyData?.map((monthData) => ({
+      month: monthData.month,
+      ideas: monthData.ideaCount || 0,
+      comments: monthData.commentCount || 0,
+    })) || [];
   };
 
   return (
-    <Box display="flex" gap={1}>
-      <Typography variant="h5" color="secondary">
-        Welcome back,
-      </Typography>
-      <Typography variant="h5" color="primary.dark">
-        {user?.fullname.substring(0, user?.fullname.indexOf(" ") + 1)}
-      </Typography>
-      <Button
-        variant="contained"
-        color="error"
-        onClick={handleLogout}
-        sx={{ textTransform: "none", borderRadius: 2 }}
-      >
-        Logout
-      </Button>
-    </Box>
+    <React.Fragment>
+      <Box display="flex" gap={1} mb={3} mt={2}>
+        <Typography variant="h5" color="secondary">
+          Welcome back,
+        </Typography>
+        <Typography variant="h5" color="primary.dark">
+          {user?.fullname}
+        </Typography>
+      </Box>
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} sm={4} md={4} lg={2}>
+          <CoorDashboardCard
+            isTermCard={false}
+            icon={Groups2RoundedIcon}
+            value={totalStaffs}
+            label="Total Staffs"
+            color={theme.palette.info.light}
+            loading={loading}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4} md={4} lg={2}>
+          <CoorDashboardCard
+            isTermCard={false}
+            icon={DomainIcon}
+            value={totalIdeas}
+            label="Total Ideas"
+            color={theme.palette.success.light}
+            loading={loading}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4} md={4} lg={2}>
+          <CoorDashboardCard
+            isTermCard={false}
+            icon={EventAvailableIcon}
+            value={totalComments}
+            label="Total Comments"
+            color={theme.palette.warning.light}
+            loading={loading}
+          />
+        </Grid>
+
+        {/* Charts section */}
+        <Grid item xs={12} sm={12} md={6} lg={6}>
+          {loading ? (
+            <Grid container rowSpacing={1} columnSpacing={2}>
+              <Grid item xs={12} sm={12} md={12} lg={12}>
+                <Skeleton
+                  sx={{ borderRadius: 4, height: "400px", width: "100%" }}
+                />
+              </Grid>
+            </Grid>
+          ) : (
+            <Grid container rowSpacing={1} columnSpacing={1}>
+              <Grid item xs={12} sm={12} md={12} lg={12}>
+                <DashboardPaperCard>
+                  <BasicPie
+                    data={categoryPieData != null && categoryPieData}
+                    title="Categories Used (%)"
+                  />
+                </DashboardPaperCard>
+              </Grid>
+            </Grid>
+          )}
+        </Grid>
+        <Grid item xs={12} sm={12} md={6} lg={6}>
+          {loading ? (
+            <Skeleton sx={{ borderRadius: 4, height: "400px", width: "100%" }} />
+          ) : (
+            <DashboardPaperCard>
+              {terms.length > 0 ? (
+                <LineChart
+                  title="Contribution Trends"
+                  terms={terms}
+                  getDatasetForTerm={getDatasetForTerm}
+                  series={[
+                    { dataKey: "ideas", label: "Ideas" },
+                    { dataKey: "comments", label: "Comments" },
+                  ]}
+                  xAxis={{
+                    dataKey: "month",
+                  }}
+                  height={400}
+                  colors={["#d9534f", "#4a6fa5"]}
+                />
+              ) : (
+                <Typography variant="body1" color="textSecondary" sx={{ p: 2 }}>
+                  No contribution trend data available
+                </Typography>
+              )}
+            </DashboardPaperCard>
+          )}
+        </Grid>
+        {loading ? (
+          <Grid item xs={12} sm={12} md={12} lg={6}>
+            <Skeleton sx={{ borderRadius: 4, height: "400px", width: "100%" }} />
+          </Grid>
+        ) : (
+          <Grid item xs={12} sm={12} md={12} lg={6}>
+            <DashboardPaperCard>
+              <RecentIdeas ideas={recentIdeas} loading={loading} />
+            </DashboardPaperCard>
+          </Grid>
+        )}
+
+        <Grid item xs={12} sm={12} md={12} lg={12}>
+          <StaffContributionReport staffs={staffContribution} staffLoading={loading} />
+        </Grid>
+      </Grid>
+    </React.Fragment>
   );
 };
 
