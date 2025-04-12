@@ -42,6 +42,7 @@ import BasicPie from "../components/charts/PieChart";
 import DepartmentContribution from "./manager/DepartmentContribution";
 import LineChart from "../components/charts/LineChart";
 import { useCategory } from "../hooks/categories/useCategory";
+import { formatDateToDDMMYY } from "../utils/helperFunctions";
 
 const ManagerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -214,7 +215,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={EventIcon}
-            value={formatDate(closureDate)}
+            value={formatDateToDDMMYY(closureDate)}
             label="Closure Date"
             color={theme.palette.info.dark}
             isTermCard={true}
@@ -225,7 +226,7 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={8} lg={3}>
           <DashboardCard
             icon={EventIcon}
-            value={formatDate(finalClosureDate)}
+            value={formatDateToDDMMYY(finalClosureDate)}
             label="Final Closure Date"
             color={theme.palette.success.dark}
             isTermCard={true}
