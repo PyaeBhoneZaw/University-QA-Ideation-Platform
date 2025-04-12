@@ -309,15 +309,39 @@ const IdeaListings: React.FC<IdeaListingsProps> = ({
               </TableBody>
             </Table>
           </TableContainer>
-          <Stack spacing={4} alignItems="center" sx={{ mt: 3 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={(_, page) => setCurrentPage(page)}
-              variant="outlined"
-              shape="rounded"
-            />
-          </Stack>
+          {!loading && (
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                justifyContent: { xs: "center", sm: "space-between" },
+                alignItems: "center",
+                width: "100%",
+                gap: { xs: 2, sm: 0 },
+              }}
+            >
+              <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
+                <Pagination
+                  count={totalPages}
+                  page={currentPage}
+                  onChange={(_, page) => setCurrentPage(page)}
+                  variant="outlined"
+                  shape="rounded"
+                  sx={{ my: 2 }}
+                />
+              </Box>
+              <Typography
+                variant="body2"
+                color="gray"
+                sx={{
+                  alignSelf: { xs: "flex-end", sm: "center" },
+                  mr: { xs: 1, sm: 0 },
+                }}
+              >
+                {paginatedIdeas.length} rows found
+              </Typography>
+            </Box>
+          )}
         </>
       )}
     </>

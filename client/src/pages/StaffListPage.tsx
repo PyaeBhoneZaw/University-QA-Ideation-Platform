@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  Typography,
-  useMediaQuery,
-  Box,
-  useTheme,
-  Pagination,
-} from "@mui/material";
+import { Typography, useMediaQuery, Box, useTheme } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import StaffTable from "../components/staff/StaffTable";
@@ -34,7 +28,6 @@ const StaffListPage = () => {
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 8;
-  const totalPages = Math.ceil(members?.length / itemsPerPage);
 
   const handleAddClick = () => {
     setEditDialogMode(false);
@@ -77,10 +70,6 @@ const StaffListPage = () => {
     }
   };
 
-  const setPage = (page: number) => {
-    setCurrentPage(page);
-  };
-
   return (
     <React.Fragment>
       <Box
@@ -108,22 +97,13 @@ const StaffListPage = () => {
             staffs={members}
             departments={departments}
             currentPage={currentPage}
+            onPageChange={setCurrentPage}
             itemsPerPage={itemsPerPage}
             isMobile={isMobile}
             handleEditClick={handleEditClick}
             handleDeleteClick={handleDeleteClick}
-            onPageChange={setPage}
+            title="Staff List"
           />
-
-          <Box sx={{ display: "flex", justifyContent: "center", marginTop: 2 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={(_, value) => setCurrentPage(value)}
-              variant="outlined"
-              shape="rounded"
-            />
-          </Box>
 
           <ConfirmationDialog
             open={deleteDialogOpen}

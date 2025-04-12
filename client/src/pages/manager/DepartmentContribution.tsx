@@ -131,15 +131,15 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
         <Box
           sx={{
             display: "flex",
-            flexDirection: isMobile ? "column" : "row",
-            justifyContent: isMobile ? "center" : "space-between",
-            alignItems: isMobile ? "flex-start" : "center",
+
+            justifyContent: "flex-end",
+            alignItems: "end",
             gap: isMobile ? 2 : 0,
           }}
         >
-          <Typography variant="h6" gutterBottom>
+          {/* <Typography variant="h6" gutterBottom>
             Department Engagement Report
-          </Typography>
+          </Typography> */}
 
           <Box>
             <FormControl size="small">
@@ -177,11 +177,11 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
             <Table stickyHeader size="small" sx={{ minWidth: 1024 }}>
               <TableHead>
                 <TableRow>
-                  <CustomTableCell sx={{ minWidth: 200 }}>
+                  <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
                     <TableSortLabel
-                      active={sortConfig.field === "department"}
-                      direction={sortConfig.direction}
-                      onClick={() => handleSort("contributors")}
+                      active={sortConfig?.field === "department"}
+                      direction={sortConfig?.direction}
+                      onClick={() => handleSort("department")}
                       IconComponent={() => (
                         <CustomSortIcon
                           active={sortConfig.field === "department"}
@@ -197,15 +197,21 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                         },
                       }}
                     >
-                      <Typography>Department</Typography>
+                      Department
                     </TableSortLabel>
                   </CustomTableCell>
 
-                  <CustomTableCell sx={{ minWidth: 140 }}>
+                  <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
                     <TableSortLabel
-                      active={sortConfig.field === "contributors"}
-                      direction={sortConfig.direction}
+                      active={sortConfig?.field === "contributors"}
+                      direction={sortConfig?.direction}
                       onClick={() => handleSort("contributors")}
+                      IconComponent={() => (
+                        <CustomSortIcon
+                          active={sortConfig.field === "contributors"}
+                          direction={sortConfig.direction}
+                        />
+                      )}
                       sx={{
                         ".MuiTableSortLabel-icon": {
                           color: `${theme.palette.primary.dark} !important`,
@@ -214,23 +220,17 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                           color: "primary.dark",
                         },
                       }}
-                      IconComponent={() => (
-                        <CustomSortIcon
-                          active={sortConfig.field === "contributors"}
-                          direction={sortConfig.direction}
-                        />
-                      )}
                     >
-                      <Typography>Total Member</Typography>
+                      Total Members
                     </TableSortLabel>
                   </CustomTableCell>
 
                   <CustomTableCell sx={{ minWidth: 50 }}>
-                    <Typography>Contributor</Typography>
+                    Contributor
                   </CustomTableCell>
 
                   <CustomTableCell sx={{ minWidth: 100 }}>
-                    <Typography>Ideas</Typography>
+                    Ideas
                   </CustomTableCell>
 
                   <CustomTableCell sx={{ minWidth: 80 }}>
@@ -253,11 +253,11 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
                         },
                       }}
                     >
-                      <Typography>Comment</Typography>
+                      Comments
                     </TableSortLabel>
                   </CustomTableCell>
                   <CustomTableCell align="center" sx={{ minWidth: 100 }}>
-                    <Typography>Contribution Rate</Typography>
+                    Contribution (%)
                   </CustomTableCell>
                 </TableRow>
               </TableHead>
@@ -300,15 +300,39 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
               </TableBody>
             </Table>
           </TableContainer>
-          <Stack spacing={4} alignItems="center" sx={{ mt: 3 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={(_, page) => setCurrentPage(page)}
-              variant="outlined"
-              shape="rounded"
-            />
-          </Stack>
+          {!loading && (
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                justifyContent: { xs: "center", sm: "space-between" },
+                alignItems: "center",
+                width: "100%",
+                gap: { xs: 2, sm: 0 },
+              }}
+            >
+              <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
+                <Pagination
+                  count={totalPages}
+                  page={currentPage}
+                  onChange={(_, page) => setCurrentPage(page)}
+                  variant="outlined"
+                  shape="rounded"
+                  sx={{ my: 2 }}
+                />
+              </Box>
+              <Typography
+                variant="body2"
+                color="gray"
+                sx={{
+                  alignSelf: { xs: "flex-end", sm: "center" },
+                  mr: { xs: 1, sm: 0 },
+                }}
+              >
+                {paginatedReports?.length} rows found
+              </Typography>
+            </Box>
+          )}
         </>
       )}
     </>

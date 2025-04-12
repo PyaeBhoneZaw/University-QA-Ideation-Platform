@@ -46,22 +46,26 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const [selectedReport, setSelectedReport] = useState<ReportedIdeaInfo | null>(null);
+  const [selectedReport, setSelectedReport] = useState<ReportedIdeaInfo | null>(
+    null
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
   // Filter and sort reports
   const filteredAndSortedReports = reports
-    .filter(report =>
-      !statusFilter || report.status.toLowerCase() === statusFilter.toLowerCase()
+    .filter(
+      (report) =>
+        !statusFilter ||
+        report.status.toLowerCase() === statusFilter.toLowerCase()
     )
     .sort((a, b) => {
       const dateA = new Date(a.createdAt).getTime();
       const dateB = new Date(b.createdAt).getTime();
-      return sortOrder === 'latest' ? dateB - dateA : dateA - dateB;
+      return sortOrder === "latest" ? dateB - dateA : dateA - dateB;
     });
 
   const totalPages = Math.ceil(filteredAndSortedReports.length / itemsPerPage);
@@ -75,8 +79,8 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
   }, [statusFilter, sortOrder]);
 
   const handleClearFilters = () => {
-    setStatusFilter('');
-    setSortOrder('latest');
+    setStatusFilter("");
+    setSortOrder("latest");
   };
 
   const handleView = (report: ReportedIdeaInfo) => {
@@ -110,12 +114,17 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
           alignItems="center"
         >
           <FormControl sx={{ flex: 1 }} size="small">
-            <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary">
+            <InputLabel
+              sx={{ color: theme.palette.grey[400] }}
+              color="secondary"
+            >
               Sort
             </InputLabel>
             <Select
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as 'latest' | 'oldest')}
+              onChange={(e) =>
+                setSortOrder(e.target.value as "latest" | "oldest")
+              }
               color="secondary"
               label="Sort"
             >
@@ -125,7 +134,10 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
           </FormControl>
 
           <FormControl sx={{ flex: 1 }} size="small">
-            <InputLabel sx={{ color: theme.palette.grey[400] }} color="secondary">
+            <InputLabel
+              sx={{ color: theme.palette.grey[400] }}
+              color="secondary"
+            >
               Report Status
             </InputLabel>
             <Select
@@ -140,7 +152,6 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
               <MenuItem value="rejected">Rejected</MenuItem>
             </Select>
           </FormControl>
-
         </Stack>
 
         <Button
@@ -170,13 +181,25 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
               mb: 2,
             }}
           >
-            <Table stickyHeader size="small" sx={{ minWidth: isMobile ? 650 : 1024 }}>
+            <Table
+              stickyHeader
+              size="small"
+              sx={{ minWidth: isMobile ? 650 : 1024 }}
+            >
               <TableHead>
                 <TableRow>
-                  <CustomTableCell sx={{ minWidth: 200 }}>Idea Title</CustomTableCell>
-                  <CustomTableCell sx={{ minWidth: 140 }}>Reported At</CustomTableCell>
-                  <CustomTableCell sx={{ minWidth: 140 }}>Reported By</CustomTableCell>
-                  <CustomTableCell sx={{ minWidth: 100 }}>Status</CustomTableCell>
+                  <CustomTableCell sx={{ minWidth: 200 }}>
+                    Idea Title
+                  </CustomTableCell>
+                  <CustomTableCell sx={{ minWidth: 140 }}>
+                    Reported At
+                  </CustomTableCell>
+                  <CustomTableCell sx={{ minWidth: 140 }}>
+                    Reported By
+                  </CustomTableCell>
+                  <CustomTableCell sx={{ minWidth: 100 }}>
+                    Status
+                  </CustomTableCell>
                   <CustomTableCell align="center" sx={{ width: 120 }}>
                     Action
                   </CustomTableCell>
@@ -184,7 +207,11 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
               </TableHead>
               <TableBody>
                 {paginatedReports.map((report) => (
-                  <TableRow key={report.id} hover sx={{ "&:last-child td": { borderBottom: 0 } }}>
+                  <TableRow
+                    key={report.id}
+                    hover
+                    sx={{ "&:last-child td": { borderBottom: 0 } }}
+                  >
                     <BodyTableCell>
                       <Tooltip title={report.idea.title} placement="top-start">
                         <Typography
@@ -202,25 +229,35 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
                       </Tooltip>
                     </BodyTableCell>
                     <BodyTableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                      >
                         <Typography variant="body2">
-                          {new Date(report.createdAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                          })}
+                          {new Date(report.createdAt).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "2-digit",
+                              day: "2-digit",
+                            }
+                          )}
                           ,
                         </Typography>
                         <Typography variant="body2">
-                          {new Date(report.createdAt).toLocaleTimeString("en-US", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {new Date(report.createdAt).toLocaleTimeString(
+                            "en-US",
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }
+                          )}
                         </Typography>
                       </Box>
                     </BodyTableCell>
                     <BodyTableCell>
-                      <Typography variant="body2">{report.reportedByUser.fullname}</Typography>
+                      <Typography variant="body2">
+                        {report.reportedByUser.fullname}
+                      </Typography>
                     </BodyTableCell>
                     <BodyTableCell align="center">
                       <ReportStatusChip
@@ -230,9 +267,18 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
                       />
                     </BodyTableCell>
                     <BodyTableCell align="center">
-                      <Box sx={{ display: "flex", justifyContent: "center", gap: 1 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          gap: 1,
+                        }}
+                      >
                         <Tooltip title="View Details">
-                          <IconButton size="small" onClick={() => handleView(report)}>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleView(report)}
+                          >
                             <Visibility fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -246,10 +292,7 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
         </>
       )}
 
-      {/* Summary */}
-
       {!reportsloading && (
-
         <Box
           sx={{
             display: "flex",
@@ -278,11 +321,10 @@ const ReportedIdeaListings: React.FC<ReportedIdeaListingsProps> = ({
               mr: { xs: 1, sm: 0 },
             }}
           >
-            {filteredAndSortedReports.length} reports found
+            {filteredAndSortedReports.length} rows found
           </Typography>
         </Box>
       )}
-
 
       {/* Details Dialog */}
       <ReportedIdeaDetailsDialog

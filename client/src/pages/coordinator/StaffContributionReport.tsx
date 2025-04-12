@@ -45,6 +45,22 @@ interface StaffContributionReportProps {
   staffLoading: boolean;
 }
 
+// Custom Sort Icon
+export const CustomSortIcon = ({
+  active,
+  direction,
+}: {
+  active: boolean;
+  direction: "asc" | "desc";
+}) => {
+  if (!active) return <ArrowDownward sx={{ fontSize: 18, color: "gray" }} />;
+  return direction === "asc" ? (
+    <ArrowUpward sx={{ fontSize: 18, color: "primary.dark" }} />
+  ) : (
+    <ArrowDownward sx={{ fontSize: 18, color: "primary.dark" }} />
+  );
+};
+
 const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
   staffs = [],
   staffLoading = false,
@@ -96,22 +112,6 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
       currentPage * itemsPerPage
     );
   }, [sortedReport, currentPage, itemsPerPage]);
-
-  // Custom Sort Icon
-  const CustomSortIcon = ({
-    active,
-    direction,
-  }: {
-    active: boolean;
-    direction: "asc" | "desc";
-  }) => {
-    if (!active) return <ArrowDownward sx={{ fontSize: 18, color: "gray" }} />;
-    return direction === "asc" ? (
-      <ArrowUpward sx={{ fontSize: 18, color: "primary.dark" }} />
-    ) : (
-      <ArrowDownward sx={{ fontSize: 18, color: "primary.dark" }} />
-    );
-  };
 
   const handleSort = (field: "name" | "email" | "contributionPercentage") => {
     setSortConfig((prev) => ({
@@ -174,10 +174,10 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
             <Table stickyHeader size="small" sx={{ minWidth: 1024 }}>
               <TableHead>
                 <TableRow>
-                  <CustomTableCell sx={{ minWidth: 200 }}>
+                  <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
                     <TableSortLabel
-                      active={sortConfig.field === "name"}
-                      direction={sortConfig.direction}
+                      active={sortConfig?.field === "name"}
+                      direction={sortConfig?.direction}
                       onClick={() => handleSort("name")}
                       IconComponent={() => (
                         <CustomSortIcon
@@ -194,7 +194,7 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                         },
                       }}
                     >
-                      <Typography>Name</Typography>
+                      Title
                     </TableSortLabel>
                   </CustomTableCell>
 
