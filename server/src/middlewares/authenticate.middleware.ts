@@ -10,6 +10,10 @@ export const authenticate = (
     return next(new AppError('Unauthorized', 401));
   }
 
+  if (req.user.isDisabled) {
+    return next(new AppError('User is disabled', 403));
+  }
+
   if (req.session!.expiredAt < new Date()) {
     return next(new AppError('Session expired', 401));
   }

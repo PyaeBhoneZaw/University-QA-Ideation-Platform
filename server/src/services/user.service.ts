@@ -180,10 +180,10 @@ export const blockUser = async (id: number) => {
     throw new AppError('User not found', 404);
   }
 
-  await prisma.user.update({
-    where: { id },
-    data: { isBlocked: true },
-  });
+  // await prisma.user.update({
+  //   where: { id },
+  //   data: { isBlocked: true },
+  // });
 };
 
 export const unblockUser = async (id: number) => {
@@ -194,10 +194,10 @@ export const unblockUser = async (id: number) => {
     throw new AppError('User not found', 404);
   }
 
-  await prisma.user.update({
-    where: { id },
-    data: { isBlocked: false },
-  });
+  // await prisma.user.update({
+  //   where: { id },
+  //   data: { isBlocked: false },
+  // });
 };
 
 export const disableUser = async (id: number) => {

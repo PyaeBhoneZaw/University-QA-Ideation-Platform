@@ -17,6 +17,24 @@ async function trackUserAgent(userId: number, userAgentString: string) {
     const parser = new UAParser(userAgentString);
     const ua = parser.getResult();
 
+    const userAgentExists = await prisma.userAgent.findFirst({
+      where: {
+        userId,
+      },
+    });
+    if (userAgentExists) {
+      await prisma.userAgent.update({
+        where: {
+          id: userAgentExists.id,
+        },
+        data: {
+          browser: ua.browser.name || 'Unknown',
+          os: ua.os.name || 'Unknown',
+          device: ua.device.type || ua.device.vendor || 'Desktop',
+        },
+      });
+      return;
+    }
     await prisma.userAgent.create({
       data: {
         userId,
@@ -34,7 +52,11 @@ export async function login({ email, password }: LoginSchema, req: any) {
   const user = await prisma.user.findFirst({
     where: { email },
   });
-  if (!user || !(await comparePassword(user.password, password))) {
+  if (!user) {
+    throw new InvalidCredentialsError();
+  }
+
+  if (!(await comparePassword(user.password, password))) {
     throw new InvalidCredentialsError();
   }
 

@@ -5,7 +5,7 @@ export function checkBlockedUser(resource: 'comments' | 'ideas') {
   return async function (req: Request, res: Response, next: NextFunction) {
     const user = req.user;
 
-    if (!user || user.isBlocked) {
+    if (!user) {
       next(
         new AppError(
           `User is blocked and cannot create/update further ${resource}`,
