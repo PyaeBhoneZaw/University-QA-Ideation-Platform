@@ -119,6 +119,15 @@ export const formatDateRangeSuper = (data) => {
   return `${startDate} - ${finalDate}`;
 };
 
+export const formatDateToDDMMYY = (dateInput: Date | string): string => {
+  const date = new Date(dateInput);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = String(date.getFullYear()).slice(-2);
+
+  return `${day}/${month}/${year}`;
+};
+
 export const generateChartColor = () => {
   const hue = Math.floor(Math.random() * 360);
   const saturation = 80 + Math.floor(Math.random() * 20);

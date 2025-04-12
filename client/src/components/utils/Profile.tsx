@@ -250,10 +250,7 @@ export default function UserProfile() {
 
             {userData?.role === "STAFF" && (
               <Chip
-                label={getStatusLabel(
-                  userData?.isBlocked,
-                  userData?.isDisabled
-                )}
+                label={getStatusLabel(userData?.isDisabled)}
                 size="small"
                 sx={{
                   height: "20px",
@@ -262,18 +259,10 @@ export default function UserProfile() {
                   mt: isMobile ? "2rem" : 0,
                   //ml: isMobile ? "4.5rem" : 0,
                   backgroundColor: alpha(
-                    getStatusColor(
-                      userData?.isBlocked,
-                      userData?.isDisabled,
-                      theme
-                    ),
+                    getStatusColor(userData?.isDisabled, theme),
                     0.2
                   ),
-                  color: getStatusColor(
-                    userData?.isBlocked,
-                    userData?.isDisabled,
-                    theme
-                  ),
+                  color: getStatusColor(userData?.isDisabled, theme),
                 }}
               />
             )}

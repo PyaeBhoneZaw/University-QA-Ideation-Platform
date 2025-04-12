@@ -27,9 +27,10 @@ import { useComment } from "../../hooks/comments/useComment";
 
 interface IdeaDetailCardProps {
   comment: CommentDisplay;
+  isEngagementAllowed: boolean;
 }
 
-const Comments = ({ comment }: IdeaDetailCardProps) => {
+const Comments = ({ comment, isEngagementAllowed }: IdeaDetailCardProps) => {
   const theme = useTheme();
   const { user } = useAuthStore();
   const { editedComment, setEditedComment, editedCommentLoading } =
@@ -222,13 +223,15 @@ const Comments = ({ comment }: IdeaDetailCardProps) => {
         )}
 
         {/* Comment actions menu button */}
-        {!isEditMode && user?.id === comment.authorId && (
-          <IconButton
-            onClick={(event) => setCommentAnchorEl(event.currentTarget)}
-          >
-            <MoreVert fontSize="small" />
-          </IconButton>
-        )}
+        {!isEditMode &&
+          user?.id === comment.authorId &&
+          isEngagementAllowed && (
+            <IconButton
+              onClick={(event) => setCommentAnchorEl(event.currentTarget)}
+            >
+              <MoreVert fontSize="small" />
+            </IconButton>
+          )}
       </Box>
 
       <Divider sx={{ my: 1.5 }} />

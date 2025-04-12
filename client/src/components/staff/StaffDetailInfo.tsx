@@ -24,20 +24,14 @@ interface StaffDetailModalProps {
   staff: User | null;
 }
 
-export const getStatusColor = (
-  isBlocked: boolean,
-  isDisabled: boolean,
-  theme: Theme
-) => {
-  if (isBlocked) return theme.palette.error.main;
-  if (isDisabled) return theme.palette.warning.main;
-  if (isDisabled && isBlocked) return theme.palette.error.main;
-  return theme.palette.success.main;
+export const getStatusColor = (isDisabled: boolean, theme: Theme) => {
+  if (isDisabled) return theme.palette.error.main;
+  else {
+    return theme.palette.success.main;
+  }
 };
 
-export const getStatusLabel = (isBlocked: boolean, isDisabled: boolean) => {
-  if (isBlocked && isDisabled) return "Blocked/Disabled";
-  if (isBlocked) return "Blocked";
+export const getStatusLabel = (isDisabled: boolean) => {
   if (isDisabled) return "Disabled";
   return "Active";
 };
@@ -138,7 +132,7 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
           {staff?.role === "STAFF" && (
             <Chip
-              label={getStatusLabel(staff?.isBlocked, staff?.isDisabled)}
+              label={getStatusLabel(staff?.isDisabled)}
               size="small"
               sx={{
                 height: "20px",
@@ -147,14 +141,10 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 mt: isMobile ? "2rem" : 0,
                 //ml: isMobile ? "4.5rem" : 0,
                 backgroundColor: alpha(
-                  getStatusColor(staff?.isBlocked, staff?.isDisabled, theme),
+                  getStatusColor(staff?.isDisabled, theme),
                   0.2
                 ),
-                color: getStatusColor(
-                  staff?.isBlocked,
-                  staff?.isDisabled,
-                  theme
-                ),
+                color: getStatusColor(staff?.isDisabled, theme),
               }}
             />
           )}
@@ -180,7 +170,7 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
             isMobile={isMobile}
           />
 
-          {staff?.lastlogin && (
+          {staff?.lastLogin && (
             <ProfileField
               label="Last Login"
               value="sample date"

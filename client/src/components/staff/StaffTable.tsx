@@ -44,17 +44,14 @@ const StaffTable: React.FC<StaffTableProps> = ({
   const theme = useTheme();
   const [filteredStaffs, setFilteredStaffs] = React.useState<User[]>(staffs);
 
-  // Store the current active filters
   const [activeFilters, setActiveFilters] = React.useState<FilterState>({
     department: "",
     role: "",
     searchQuery: "",
   });
 
-  // Reference to track if this is the initial load
   const isInitialMount = useRef(true);
 
-  // Apply filters whenever staffs change or filters change
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -99,13 +96,12 @@ const StaffTable: React.FC<StaffTableProps> = ({
 
     setFilteredStaffs(result);
 
-    // Reset to page 1 when filters are applied
+    // Reset to page 1
     if (onPageChange && currentPage > 1) {
       onPageChange(1);
     }
   };
 
-  // Handle filter
   const handleFilterChange = (filters: FilterState) => {
     setActiveFilters(filters);
     applyFilters(filters);
@@ -264,22 +260,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
                       align="center"
                       sx={{ borderRight: "1px solid #ddd" }}
                     >
-                      {staff.isBlocked && !staff.isDisabled && (
-                        <Chip
-                          label="Blocked"
-                          size="small"
-                          sx={{
-                            height: "20px",
-                            px: 1,
-                            backgroundColor: alpha(
-                              theme.palette.error.main,
-                              0.2
-                            ),
-                            color: theme.palette.error.main,
-                          }}
-                        />
-                      )}
-                      {staff.isDisabled && !staff.isBlocked && (
+                      {staff.isDisabled && (
                         <Chip
                           label="Disabled"
                           size="small"
@@ -294,22 +275,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
                           }}
                         />
                       )}
-                      {staff.isDisabled && staff.isBlocked && (
-                        <Chip
-                          label="Blocked/Disabled"
-                          size="small"
-                          sx={{
-                            height: "20px",
-                            px: 1,
-                            backgroundColor: alpha(
-                              theme.palette.error.main,
-                              0.2
-                            ),
-                            color: theme.palette.error.main,
-                          }}
-                        />
-                      )}
-                      {!staff.isBlocked && !staff.isDisabled && (
+                      {!staff.isDisabled && (
                         <Chip
                           label="Active"
                           size="small"

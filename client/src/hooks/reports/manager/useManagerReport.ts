@@ -155,57 +155,57 @@ export const useManagerReport = () => {
     }
   };
 
-  const blockUser = async (user: User) => {
-    setStaffLoading(true);
-    try {
-      const response = await axios.post(
-        `${API_BASE_URL}/user/${user?.id}/block`,
-        {},
-        {
-          withCredentials: true,
-        }
-      );
-      console.log("Blocked user:", response.data);
-      if (response?.data.success) {
-        updateUserList(String(user?.id), {
-          ...user,
-          isBlocked: true,
-        });
-        showSuccessMessage(user?.fullname + " is blocked!");
-      }
-    } catch (error) {
-      console.error(error);
-      showErrorMessage(error);
-    } finally {
-      setStaffLoading(false);
-    }
-  };
+  // const blockUser = async (user: User) => {
+  //   setStaffLoading(true);
+  //   try {
+  //     const response = await axios.post(
+  //       `${API_BASE_URL}/user/${user?.id}/block`,
+  //       {},
+  //       {
+  //         withCredentials: true,
+  //       }
+  //     );
+  //     console.log("Blocked user:", response.data);
+  //     if (response?.data.success) {
+  //       updateUserList(String(user?.id), {
+  //         ...user,
+  //         isBlocked: true,
+  //       });
+  //       showSuccessMessage(user?.fullname + " is blocked!");
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     showErrorMessage(error);
+  //   } finally {
+  //     setStaffLoading(false);
+  //   }
+  // };
 
-  const unblockUser = async (user: User) => {
-    setStaffLoading(true);
-    try {
-      const response = await axios.post(
-        `${API_BASE_URL}/user/${user?.id}/unblock`,
-        {},
-        {
-          withCredentials: true,
-        }
-      );
-      console.log("Unblocked user:", response.data);
-      if (response?.data.success) {
-        updateUserList(String(user?.id), {
-          ...user,
-          isBlocked: false,
-        });
-        showSuccessMessage(user?.fullname + " is unblocked!");
-      }
-    } catch (error) {
-      console.error(error);
-      showErrorMessage(error);
-    } finally {
-      setStaffLoading(false);
-    }
-  };
+  // const unblockUser = async (user: User) => {
+  //   setStaffLoading(true);
+  //   try {
+  //     const response = await axios.post(
+  //       `${API_BASE_URL}/user/${user?.id}/unblock`,
+  //       {},
+  //       {
+  //         withCredentials: true,
+  //       }
+  //     );
+  //     console.log("Unblocked user:", response.data);
+  //     if (response?.data.success) {
+  //       updateUserList(String(user?.id), {
+  //         ...user,
+  //         isBlocked: false,
+  //       });
+  //       showSuccessMessage(user?.fullname + " is unblocked!");
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     showErrorMessage(error);
+  //   } finally {
+  //     setStaffLoading(false);
+  //   }
+  // };
 
   const disableUser = async (user: User) => {
     setStaffLoading(true);
@@ -261,8 +261,8 @@ export const useManagerReport = () => {
 
   const userActions = {
     fetchAllUsers,
-    blockUser,
-    unblockUser,
+    //blockUser,
+    //unblockUser,
     disableUser,
     enableUser,
     staffLoading,

@@ -16,8 +16,12 @@ const useAuth = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Email or Password mismatch");
+        const errorData = await response.json();
+        console.error("Error Response:", errorData);
+
+        throw new Error(errorData.message || "Something went wrong");
       }
+
       const data = await response.json();
       console.log("Login Response:", data);
 
@@ -71,12 +75,10 @@ const useAuth = () => {
       const data = await response.json();
       console.log("Authme Response:", data);
       return data;
-
     } catch (error) {
       console.error(error);
     }
-  }
-
+  };
 
   return { login, logout, authme };
 };

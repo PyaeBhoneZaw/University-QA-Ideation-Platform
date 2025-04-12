@@ -14,7 +14,7 @@ import Groups2RoundedIcon from "@mui/icons-material/Groups2Rounded";
 import DomainIcon from "@mui/icons-material/Domain";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 
-import { formatDateRangeSuper } from "../utils/helperFunctions";
+import { formatDateToDDMMYY } from "../utils/helperFunctions";
 import BasicPie from "../components/charts/PieChart";
 import useAdminReport from "../hooks/reports/admin/useAdminReport";
 import { DashboardPaperCard } from "../styles/customStyles";
@@ -42,6 +42,10 @@ const AdminDashBoard = () => {
     }
   }, [user]);
 
+  let dateRangeLabel = `${formatDateToDDMMYY(
+    activeTerm?.startDate
+  )} - ${formatDateToDDMMYY(activeTerm?.finalDate)}`;
+
   return (
     <React.Fragment>
       <Box display="flex" gap={1} mb={2}>
@@ -54,7 +58,7 @@ const AdminDashBoard = () => {
       </Box>
 
       <Grid container rowSpacing={1} columnSpacing={1}>
-        <Grid item xs={12} sm={4} md={3}>
+        <Grid item xs={12} sm={4} md={3} mt={1}>
           <DashboardCard
             isTermCard={false}
             icon={Groups2RoundedIcon}
@@ -64,7 +68,7 @@ const AdminDashBoard = () => {
             loading={loading}
           />
         </Grid>
-        <Grid item xs={12} sm={4} md={3}>
+        <Grid item xs={12} sm={4} md={3} mt={1}>
           <DashboardCard
             isTermCard={false}
             icon={DomainIcon}
@@ -74,11 +78,11 @@ const AdminDashBoard = () => {
             loading={loading}
           />
         </Grid>
-        <Grid item xs={12} sm={4} md={6}>
+        <Grid item xs={12} sm={4} md={6} mt={1}>
           <DashboardCard
             isTermCard={true}
             icon={EventAvailableIcon}
-            value={formatDateRangeSuper(activeTerm != null && activeTerm)}
+            value={dateRangeLabel}
             label={activeTerm?.academicYear}
             color={theme.palette.warning.light}
             loading={loading}

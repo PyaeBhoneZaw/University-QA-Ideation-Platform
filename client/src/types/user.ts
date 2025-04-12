@@ -9,7 +9,7 @@ export interface User {
   phone: string;
   role: UserRole;
   departmentId: number;
-  isBlocked: boolean;
+  //isBlocked: boolean;
   isDisabled: boolean;
   isFirstLogin: boolean;
   lastLogin: string;
@@ -43,7 +43,7 @@ export interface autMeUser {
   isDeleted: boolean;
   departmentId: number;
   views: number;
-  isBlocked: boolean;
+  //isBlocked: boolean;
   isDisabled: boolean;
   department: Department;
 }

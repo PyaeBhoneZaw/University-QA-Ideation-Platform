@@ -10,8 +10,6 @@ import {
   CircularProgress,
   useTheme,
   IconButton,
-  Menu,
-  MenuItem,
   Tooltip,
   alpha,
   useMediaQuery,
@@ -20,9 +18,9 @@ import {
   Pagination,
   Typography,
 } from "@mui/material";
-import SettingsIcon from "@mui/icons-material/Settings";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import BlockIcon from "@mui/icons-material/Block";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import StaffTableFilter, { FilterState } from "./StaffTableFilter";
 import { User } from "../../types/user";
 import { Department } from "../../types/department";
@@ -63,8 +61,6 @@ const StaffTable: React.FC<StaffTableProps> = ({
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const [filteredStaffs, setFilteredStaffs] = useState<User[]>([]);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedStaff, setSelectedStaff] = useState<User | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedViewStaff, setSelectedViewStaff] = useState<User | null>(null);
   const [filters, setFilters] = useState<FilterState>({
@@ -135,13 +131,9 @@ const StaffTable: React.FC<StaffTableProps> = ({
     if (filters.status) {
       switch (filters.status) {
         case "Active":
-          result = result.filter(
-            (staff) => !staff.isBlocked && !staff.isDisabled
-          );
+          result = result.filter((staff) => !staff.isDisabled);
           break;
-        case "Blocked":
-          result = result.filter((staff) => staff.isBlocked);
-          break;
+
         case "Disabled":
           result = result.filter((staff) => staff.isDisabled);
           break;
@@ -161,41 +153,12 @@ const StaffTable: React.FC<StaffTableProps> = ({
     setFilteredStaffs(result);
   };
 
-  // Settings menu handlers
-  const handleSettingsClick = (
-    event: React.MouseEvent<HTMLButtonElement>,
-    staff: User
-  ) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedStaff(staff);
-  };
-
-  const handleSettingsClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleUserAction = (
-    action: "block" | "unblock" | "disable" | "enable"
-  ) => {
-    if (!selectedStaff) return;
-
-    switch (action) {
-      case "block":
-        onBlockUser?.(selectedStaff);
-        break;
-      case "unblock":
-        onUnblockUser?.(selectedStaff);
-        break;
-      case "disable":
-        onDisableUser?.(selectedStaff);
-        break;
-      case "enable":
-        onEnableUser?.(selectedStaff);
-        break;
-    }
-
-    if (!isActionLoading) {
-      handleSettingsClose();
+  // Direct handler for enable/disable
+  const handleToggleUserStatus = (staff: User) => {
+    if (staff.isDisabled) {
+      onEnableUser?.(staff);
+    } else {
+      onDisableUser?.(staff);
     }
   };
 
@@ -360,18 +323,6 @@ const StaffTable: React.FC<StaffTableProps> = ({
                           }}
                         >
                           {staff.fullname}
-                          {staff.isBlocked && (
-                            <Tooltip title="Blocked User">
-                              <BlockIcon
-                                fontSize="small"
-                                sx={{
-                                  ml: 1,
-                                  color: theme.palette.error.main,
-                                  fontSize: "16px",
-                                }}
-                              />
-                            </Tooltip>
-                          )}
                         </Box>
                       </TableCell>
 
@@ -402,22 +353,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
                             gap: 0.5,
                           }}
                         >
-                          {staff.isBlocked && !staff.isDisabled && (
-                            <Chip
-                              label="Blocked"
-                              size="small"
-                              sx={{
-                                height: "20px",
-                                px: 1,
-                                backgroundColor: alpha(
-                                  theme.palette.error.main,
-                                  0.2
-                                ),
-                                color: theme.palette.error.main,
-                              }}
-                            />
-                          )}
-                          {staff.isDisabled && !staff.isBlocked && (
+                          {staff.isDisabled && (
                             <Chip
                               label="Disabled"
                               size="small"
@@ -432,22 +368,8 @@ const StaffTable: React.FC<StaffTableProps> = ({
                               }}
                             />
                           )}
-                          {staff.isDisabled && staff.isBlocked && (
-                            <Chip
-                              label="Blocked/Disabled"
-                              size="small"
-                              sx={{
-                                height: "20px",
-                                px: 1,
-                                backgroundColor: alpha(
-                                  theme.palette.error.main,
-                                  0.2
-                                ),
-                                color: theme.palette.error.main,
-                              }}
-                            />
-                          )}
-                          {!staff.isBlocked && !staff.isDisabled && (
+
+                          {!staff.isDisabled && (
                             <Chip
                               label="Active"
                               size="small"
@@ -484,60 +406,27 @@ const StaffTable: React.FC<StaffTableProps> = ({
                         </Tooltip>
 
                         {isManager && (
-                          <Tooltip title="Settings">
+                          <Tooltip
+                            title={
+                              staff.isDisabled ? "Enable User" : "Disable User"
+                            }
+                          >
                             <IconButton
-                              color="info"
+                              color={staff.isDisabled ? "success" : "error"}
                               size="small"
-                              onClick={(e) => handleSettingsClick(e, staff)}
+                              onClick={() => handleToggleUserStatus(staff)}
+                              disabled={isActionLoading}
                             >
                               {isActionLoading ? (
                                 <CircularProgress size={20} />
+                              ) : staff.isDisabled ? (
+                                <CheckCircleIcon fontSize="small" />
                               ) : (
-                                <SettingsIcon fontSize="small" />
+                                <BlockIcon fontSize="small" />
                               )}
                             </IconButton>
                           </Tooltip>
                         )}
-
-                        <Menu
-                          anchorEl={anchorEl}
-                          open={Boolean(anchorEl)}
-                          onClose={handleSettingsClose}
-                          slotProps={{
-                            paper: {
-                              elevation: 2,
-                              sx: {
-                                boxShadow: "0 0 1.5px  rgba(0, 0, 0, 0.1)",
-                              },
-                            },
-                          }}
-                        >
-                          {selectedStaff?.isDisabled ? (
-                            <MenuItem
-                              onClick={() => handleUserAction("enable")}
-                            >
-                              Enable User
-                            </MenuItem>
-                          ) : (
-                            <MenuItem
-                              onClick={() => handleUserAction("disable")}
-                            >
-                              Disable User
-                            </MenuItem>
-                          )}
-
-                          {selectedStaff?.isBlocked ? (
-                            <MenuItem
-                              onClick={() => handleUserAction("unblock")}
-                            >
-                              Unblock User
-                            </MenuItem>
-                          ) : (
-                            <MenuItem onClick={() => handleUserAction("block")}>
-                              Block User
-                            </MenuItem>
-                          )}
-                        </Menu>
                       </TableCell>
                     </TableRow>
                   );
