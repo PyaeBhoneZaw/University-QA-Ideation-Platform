@@ -15,3 +15,12 @@ export const getDepEngagementColor = (
   if (rate < 10) return "info";
   return "success";
 };
+
+export const getStaffEngagementColor = (
+  rate: number
+): "error" | "warning" | "info" | "success" => {
+  if (rate < 5) return "error";
+  if (rate < 15) return "warning";
+  if (rate < 30) return "info";
+  return "success";
+};

@@ -14,6 +14,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import LightbulbIcon from "@mui/icons-material/Lightbulb";
 import timeAgo from "../../utils/helperFunctions";
 import { User } from "../../types/user";
+import { formatdate } from "../../utils/dateUtils";
 
 interface WelcomeDialogProps {
   user: User | null;
@@ -30,7 +31,9 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
 
   if (!user) return null;
 
-  const lastLoginFormatted = user.lastLogin ? timeAgo(user.lastLogin) : "N/A";
+  const lastLoginFormatted = user.lastLogin
+    ? formatdate(user.lastLogin)
+    : "N/A";
 
   return (
     <Dialog
@@ -80,7 +83,6 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
         {user.isFirstLogin ? (
           <Typography variant="body2" color="secondary.light">
             We're excited to have you here on QA Ideation Platform.
-            <br /> Explore, Engage and Submit your creative ideas!
           </Typography>
         ) : (
           <Typography variant="body2" color="secondary.light">

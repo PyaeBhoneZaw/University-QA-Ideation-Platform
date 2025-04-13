@@ -20,25 +20,21 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  alpha,
 } from "@mui/material";
-import {
-  ArrowDownward,
-  ArrowUpward,
-  Sort,
-  Visibility,
-} from "@mui/icons-material";
+import { ArrowDownward, ArrowUpward } from "@mui/icons-material";
 import {
   CustomTableCell,
   BodyTableCell,
   EngagementChip,
-  CategoryChip,
   DashboardPaperCard,
 } from "../../styles/customStyles";
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+
 import SkeletonTable from "../../components/utils/SkeletonTable";
-import { formatDate } from "../../utils/dateUtils";
+
 import { reportContributionStaff } from "../../types/user";
+import { formatdate } from "../../utils/dateUtils";
+import { getStaffEngagementColor } from "../../utils/chipHelpers";
 
 interface StaffContributionReportProps {
   staffs: reportContributionStaff[];
@@ -218,16 +214,14 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                         />
                       )}
                     >
-                      <Typography>Email</Typography>
+                      Email
                     </TableSortLabel>
                   </CustomTableCell>
 
-                  <CustomTableCell sx={{ minWidth: 50 }}>
-                    <Typography>Ideas</Typography>
-                  </CustomTableCell>
+                  <CustomTableCell sx={{ minWidth: 50 }}>Ideas</CustomTableCell>
 
                   <CustomTableCell sx={{ minWidth: 100 }}>
-                    <Typography>Comments</Typography>
+                    Comments
                   </CustomTableCell>
 
                   <CustomTableCell sx={{ minWidth: 80 }}>
@@ -250,43 +244,50 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                         },
                       }}
                     >
-                      <Typography>Contribution %</Typography>
+                      Contribution (%)
                     </TableSortLabel>
                   </CustomTableCell>
                   <CustomTableCell align="center" sx={{ minWidth: 100 }}>
-                    <Typography>Last Online</Typography>
+                    Last Login
                   </CustomTableCell>
                 </TableRow>
               </TableHead>
 
               <TableBody>
-                {paginatedReports.map((staff) => (
-                  <TableRow key={staff.id}>
-                    <BodyTableCell>
-                      <Stack direction="row" alignItems="center" spacing={1}>
-                        <Typography>{staff.name}</Typography>
-                      </Stack>
-                    </BodyTableCell>
-                    <BodyTableCell>{staff.email}</BodyTableCell>
-                    <BodyTableCell align="center">
-                      {staff.ideaCount}
-                    </BodyTableCell>
-                    <BodyTableCell align="center">
-                      {staff.commentCount}
-                    </BodyTableCell>
-                    <BodyTableCell align="center">
-                      <EngagementChip
-                        label={`${Math.round(staff.contributionPercentage)}%`}
-                        size="small"
-                      />
-                    </BodyTableCell>
-                    <BodyTableCell align="center">
-                      <Typography variant="body2">
-                        {formatDate(staff.lastLogin)}
-                      </Typography>
-                    </BodyTableCell>
-                  </TableRow>
-                ))}
+                {paginatedReports.map((staff) => {
+                  const variant = getStaffEngagementColor(
+                    staff?.contributionPercentage
+                  );
+                  return (
+                    <TableRow key={staff.id}>
+                      <BodyTableCell>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          {staff.name}
+                        </Stack>
+                      </BodyTableCell>
+                      <BodyTableCell>{staff.email}</BodyTableCell>
+                      <BodyTableCell align="center">
+                        {staff.ideaCount}
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        {staff.commentCount}
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        <EngagementChip
+                          sx={{
+                            color: theme.palette[variant].main,
+                            bgcolor: alpha(theme.palette[variant].main, 0.2),
+                          }}
+                          label={`${Math.round(staff.contributionPercentage)}%`}
+                          size="small"
+                        />
+                      </BodyTableCell>
+                      <BodyTableCell align="center">
+                        {formatdate(staff.lastLogin)}
+                      </BodyTableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableContainer>

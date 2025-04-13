@@ -1,26 +1,30 @@
-import { format } from 'date-fns';
-
-const getOrdinal = (n: number): string => {
-  if (n > 3 && n < 21) return 'th';
-  switch (n % 10) {
-    case 1: return 'st';
-    case 2: return 'nd';
-    case 3: return 'rd';
-    default: return 'th';
+export const formatdate = (isoString: string) => {
+  if (isoString === null) {
+    return "N/A";
   }
-};
+  const now = new Date();
+  const submitted = new Date(isoString);
+  const diffMs = now.getTime() - submitted.getTime();
 
-export const formatDate = (isoDateString: string | null | undefined): string => {
-  if (!isoDateString) return 'N/A';
+  const diffSeconds = Math.floor(diffMs / 1000);
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  const diffHours = Math.floor(diffMinutes / 60);
 
-  try {
-    const date = new Date(isoDateString);
-    const day = date.getDate();
-    const ordinal = getOrdinal(day);
-    const monthYear = format(date, 'MMM yyyy'); // e.g., Mar 2025
-    return `${day}${ordinal} ${monthYear}`;
-  } catch (error) {
-    console.error('Invalid date:', isoDateString);
-    return 'Invalid Date';
+  if (diffSeconds < 60) {
+    return `${diffSeconds} second${diffSeconds === 1 ? "" : "s"} ago`;
+  } else if (diffMinutes < 60) {
+    return `${diffMinutes} minute${diffMinutes === 1 ? "" : "s"} ago`;
+  } else if (diffHours < 24) {
+    return `${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
+  } else {
+    const options = {
+      year: "numeric" as const,
+      month: "numeric" as const,
+      day: "numeric" as const,
+      hour: "numeric" as const,
+      minute: "2-digit" as const,
+      hour12: true,
+    };
+    return new Intl.DateTimeFormat("en-GB", options).format(submitted);
   }
 };

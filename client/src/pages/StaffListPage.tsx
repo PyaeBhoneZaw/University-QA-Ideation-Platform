@@ -2,12 +2,13 @@ import React from "react";
 import { Typography, useMediaQuery, Box, useTheme } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ConfirmationDialog from "../components/ConfirmationDialog";
-import StaffTable from "../components/staff/StaffTable";
+import StaffTable from "../components/staff/StaffTableAdmin";
 import { CustomCreateBtn } from "../styles/customStyles";
 import useAdmin from "../hooks/useAdmin";
 import StaffDialog from "../components/staff/StaffDialog";
 import { useUserStore } from "../stores/useUserStore";
 import { useDepartment } from "../hooks/departments/useDepartment";
+import StaffTableAdmin from "../components/staff/StaffTableAdmin";
 
 const StaffListPage = () => {
   const { loading, members, getAllMembers, deleteStaff } = useAdmin();
@@ -92,17 +93,15 @@ const StaffListPage = () => {
             Register New Staff
           </CustomCreateBtn>
 
-          <StaffTable
+          <StaffTableAdmin
             loading={loading}
             staffs={members}
             departments={departments}
             currentPage={currentPage}
             onPageChange={setCurrentPage}
             itemsPerPage={itemsPerPage}
-            isMobile={isMobile}
             handleEditClick={handleEditClick}
             handleDeleteClick={handleDeleteClick}
-            title="Staff List"
           />
 
           <ConfirmationDialog

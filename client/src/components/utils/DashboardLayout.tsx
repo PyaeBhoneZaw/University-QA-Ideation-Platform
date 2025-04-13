@@ -234,14 +234,22 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               ))}
             </Box>
             <Box display="flex" gap={2} alignItems="center">
-              <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+              <Avatar
+                sx={{
+                  width: 40,
+                  height: 40,
+                  cursor: "pointer",
+                  bgcolor: theme.palette.grey[400],
+                }}
+              >
+                {user?.fullname.slice(0, 1)}
+              </Avatar>
               <Box display="flex" flexDirection="column" gap={0}>
                 <Typography variant="body2" color="text.main">
                   {user?.role !== "ADMIN"
-                    ? user?.fullname.substring(
-                        0,
-                        user?.fullname.indexOf(" ") + 1
-                      )
+                    ? user?.fullname
+                        .trim()
+                        .substring(0, user?.fullname.indexOf(" ") + 1)
                     : user?.fullname}
                 </Typography>
                 <Typography variant="body2" color="primary.dark">

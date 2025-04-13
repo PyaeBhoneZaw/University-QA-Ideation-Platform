@@ -24,7 +24,6 @@ import CoorDashboardCard from "../components/utils/CoorDashboardCard";
 const CoordinatorDashBoard = () => {
   const { user } = useAuthStore();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const [openDialog, setOpenDialog] = React.useState(false);
   React.useEffect(() => {
@@ -129,7 +128,7 @@ const CoordinatorDashBoard = () => {
                 <DashboardPaperCard>
                   <BasicPie
                     data={categoryPieData != null && categoryPieData}
-                    title="Categories Distribution (%)"
+                    title="Categories Usage (%)"
                   />
                 </DashboardPaperCard>
               </Grid>

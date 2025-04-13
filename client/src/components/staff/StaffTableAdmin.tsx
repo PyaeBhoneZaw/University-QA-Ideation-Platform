@@ -28,7 +28,7 @@ import {
   CustomTableCell,
   DashboardPaperCard,
 } from "../../styles/customStyles";
-import StaffDetailModal from "../../components/staff/StaffDetailInfo";
+import StaffDetailModal from "./StaffDetailInfo";
 import useAuth from "../../hooks/useAuth";
 import {
   DeleteOutlineOutlined,
@@ -37,7 +37,6 @@ import {
 import { CustomSortIcon } from "../../pages/coordinator/StaffContributionReport";
 
 interface StaffTableProps {
-  users?: User[];
   staffs?: User[];
   departments: Department[];
   isLoading?: boolean;
@@ -50,38 +49,28 @@ interface StaffTableProps {
   currentPage?: number;
   onPageChange?: (page: number) => void;
   itemsPerPage?: number;
-  isMobile?: boolean;
-  title?: string;
 }
 
-const StaffTable: React.FC<StaffTableProps> = ({
-  users,
+const StaffTableAdmin: React.FC<StaffTableProps> = ({
   staffs,
   departments,
   isLoading,
   loading,
-  onDisableUser,
-  onEnableUser,
   handleEditClick,
   handleDeleteClick,
   currentPage: externalCurrentPage,
   onPageChange,
   itemsPerPage = 8,
-  isMobile: externalIsMobile,
-  title = "Staff Listings",
 }) => {
   const theme = useTheme();
   const { user } = useAuthStore();
   const { authme } = useAuth();
   const [userData, setUserData] = useState(null);
   const [loadingAuthData, setLoadingAuthData] = useState(false);
-  const isManager = user?.role === "QA_MANAGER";
-  const defaultIsMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isMobile =
-    externalIsMobile !== undefined ? externalIsMobile : defaultIsMobile;
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   // Combine users and staffs
-  const allUsers = users || staffs || [];
+  const allUsers = staffs || [];
 
   const [filteredStaffs, setFilteredStaffs] = useState<User[]>([]);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
@@ -227,9 +216,7 @@ const StaffTable: React.FC<StaffTableProps> = ({
         onClose={handleCloseDetailModal}
         staff={selectedViewStaff}
       />
-      <Typography variant={isMobile ? "h6" : "h5"} fontWeight="bold">
-        {title}
-      </Typography>
+
       <DashboardPaperCard
         sx={{
           mt: 3,
@@ -249,7 +236,6 @@ const StaffTable: React.FC<StaffTableProps> = ({
           filters={filters}
           onFilterChange={handleFilterChange}
           departments={departments}
-          showDepartmentFilter={isManager}
         />
         <TableContainer
           component={Paper}
@@ -532,4 +518,4 @@ const StaffTable: React.FC<StaffTableProps> = ({
   );
 };
 
-export default StaffTable;
+export default StaffTableAdmin;

@@ -79,9 +79,9 @@ const StaffDialog = ({
     }
   }, [open, mode, staffData, setUser]);
 
-  const handleShowPassword = () => {
-    setShowPassword(!showPassword);
-  };
+  // const handleShowPassword = () => {
+  //   setShowPassword(!showPassword);
+  // };
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     console.log(user);
@@ -216,7 +216,7 @@ const StaffDialog = ({
                   error={phoneNumError}
                 />
               </Box>
-              {(mode === "add" || resetPasswordMode) && (
+              {/* {(mode === "add" || resetPasswordMode) && (
                 <Box
                   display="flex"
                   flexDirection="column"
@@ -245,7 +245,7 @@ const StaffDialog = ({
                     }
                   />
                 </Box>
-              )}
+              )} */}
             </Box>
 
             <Box

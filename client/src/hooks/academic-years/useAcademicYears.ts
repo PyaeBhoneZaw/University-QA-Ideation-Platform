@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useState, useCallback } from "react";
 import { API_BASE_URL } from "../../utils/apiConfig";
 import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
+import { showErrorMessage } from "../../utils/toastUtils";
 
 const useAcademicYears = () => {
   const [terms, setTerms] = useState<AcademicTerm[]>([]);
@@ -30,6 +31,7 @@ const useAcademicYears = () => {
         });
       }
     } catch (error: any) {
+      showErrorMessage(error);
       console.error("Error fetching academic years:", error);
     } finally {
       setLoading(false);
@@ -47,6 +49,7 @@ const useAcademicYears = () => {
       await refreshAcademicYears();
       return response.data;
     } catch (error) {
+      showErrorMessage(error);
       console.error("Error creating academic year:", error);
       throw error;
     } finally {
@@ -69,6 +72,7 @@ const useAcademicYears = () => {
       await refreshAcademicYears();
       return response.data;
     } catch (error) {
+      showErrorMessage(error);
       console.error("Error updating academic year:", error);
       throw error;
     } finally {

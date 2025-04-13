@@ -281,7 +281,7 @@ const ManagerDashboard: React.FC = () => {
             <DashboardPaperCard>
               <BasicPie
                 data={categoryPieData != null && categoryPieData}
-                title="Category Usage Stats"
+                title="Categories Usage (%)"
               />
             </DashboardPaperCard>
           </Grid>
@@ -289,7 +289,7 @@ const ManagerDashboard: React.FC = () => {
             <DashboardPaperCard>
               <BasicPie
                 data={departmentPieData != null && departmentPieData}
-                title="Idea Submissions Stats by Department"
+                title="Departmental Idea Contributions (%)"
               />
             </DashboardPaperCard>
           </Grid>

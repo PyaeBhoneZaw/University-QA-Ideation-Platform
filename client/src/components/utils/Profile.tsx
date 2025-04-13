@@ -26,6 +26,7 @@ import { getStatusColor, getStatusLabel } from "../staff/StaffDetailInfo";
 import { ProfileField } from "./ProfileField";
 import useUpdatePassword from "../../hooks/useUpdatePassword";
 import ChangePasswordDialog from "./ChangePasswordDialog";
+import { formatdate } from "../../utils/dateUtils";
 
 const SecurityFieldWithAction = ({
   isMobile,
@@ -298,10 +299,10 @@ export default function UserProfile() {
                 value={`${userIdeaCount}`}
               />
             )}
-            {userData.lastlogin && (
+            {userData?.lastLogin && (
               <ProfileField
                 label="Last Login"
-                value="sample date"
+                value={formatdate(userData?.lastLogin)}
                 isMobile={isMobile}
               />
             )}

@@ -27,14 +27,12 @@ interface StaffTableFilterProps {
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
   departments: Department[];
-  showDepartmentFilter?: boolean;
 }
 
 const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
   filters,
   onFilterChange,
   departments,
-  showDepartmentFilter = true,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -81,34 +79,32 @@ const StaffTableFilter: React.FC<StaffTableFilterProps> = ({
         spacing={2}
         sx={{ width: "100%" }}
       >
-        {showDepartmentFilter && (
-          <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
-            <InputLabel
-              sx={{ color: theme.palette.grey[400] }}
-              id="department-filter-label"
-              color="secondary"
-            >
-              Department
-            </InputLabel>
-            <Select
-              onChange={handleSelectChange}
-              id="department-filter"
-              name="department"
-              value={filters.department}
-              label="Department"
-              color="secondary"
-            >
-              <MenuItem value="">
-                <em>All Departments</em>
+        <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
+          <InputLabel
+            sx={{ color: theme.palette.grey[400] }}
+            id="department-filter-label"
+            color="secondary"
+          >
+            Department
+          </InputLabel>
+          <Select
+            onChange={handleSelectChange}
+            id="department-filter"
+            name="department"
+            value={filters.department}
+            label="Department"
+            color="secondary"
+          >
+            <MenuItem value="">
+              <em>All Departments</em>
+            </MenuItem>
+            {departments.map((department) => (
+              <MenuItem key={department.id} value={department.name}>
+                {department.name}
               </MenuItem>
-              {departments.map((department) => (
-                <MenuItem key={department.id} value={department.name}>
-                  {department.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
+            ))}
+          </Select>
+        </FormControl>
 
         <FormControl sx={{ minWidth: 150, flex: 1 }} size="small">
           <InputLabel

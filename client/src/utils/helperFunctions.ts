@@ -1,6 +1,3 @@
-import { AcademicTerm } from "../types/academic-term";
-
-// Helper function to calculate "time ago" of idea display
 const timeAgo = (date: string) => {
   const seconds = Math.floor(
     (new Date().getTime() - new Date(date).getTime()) / 1000
@@ -41,7 +38,6 @@ export const viewNumberFormatter = (num: number): string => {
 };
 
 export const formatFileName = (url: string): string => {
-  // Extract filename from URL
   const maxLength: number = 30;
   const fileNameWithExt = url.split("/").pop() || "";
   const lastDotIndex = fileNameWithExt.lastIndexOf(".");
@@ -51,7 +47,7 @@ export const formatFileName = (url: string): string => {
   const fileName = fileNameWithExt.substring(0, lastDotIndex);
   const fileExt = fileNameWithExt.substring(lastDotIndex);
 
-  // Trim filename if necessary
+  // Trim filename
   const trimmedFileName =
     fileName.length > maxLength
       ? fileName.substring(0, maxLength) + "..."
@@ -89,36 +85,6 @@ export const formatElapsedTime = (isoTimestamp: string): string => {
   }
 };
 
-const getOrdinalSuffixSuper = (day) => {
-  if (day > 3 && day < 21) return "ᵗʰ";
-  switch (day % 10) {
-    case 1:
-      return "ˢᵗ";
-    case 2:
-      return "ⁿᵈ";
-    case 3:
-      return "ʳᵈ";
-    default:
-      return "ᵗʰ";
-  }
-};
-
-const formatDateWithOrdinalSuper = (dateString) => {
-  const date = new Date(dateString);
-  const day = date.getDate();
-  const month = date.toLocaleString("en-US", { month: "short" });
-  const year = date.getFullYear();
-
-  return `${day}${getOrdinalSuffixSuper(day)} ${month} ${year}`;
-};
-
-export const formatDateRangeSuper = (data) => {
-  const startDate = formatDateWithOrdinalSuper(data.startDate);
-  const finalDate = formatDateWithOrdinalSuper(data.finalDate);
-
-  return `${startDate} - ${finalDate}`;
-};
-
 export const formatDateToDDMMYY = (dateInput: Date | string): string => {
   const date = new Date(dateInput);
   const day = String(date.getDate()).padStart(2, "0");
@@ -126,13 +92,4 @@ export const formatDateToDDMMYY = (dateInput: Date | string): string => {
   const year = String(date.getFullYear()).slice(-2);
 
   return `${day}/${month}/${year}`;
-};
-
-export const generateChartColor = () => {
-  const hue = Math.floor(Math.random() * 360);
-  const saturation = 80 + Math.floor(Math.random() * 20);
-  const lightness = 50 + Math.floor(Math.random() * 10);
-
-  // Generate HSL color string for boldness
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 };
