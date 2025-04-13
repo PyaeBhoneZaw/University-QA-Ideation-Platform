@@ -84,19 +84,22 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
     const formattedCategories = topCategories.map(category => ({
       id: category.id,
       name: category.name,
+      ideaCount: category.count,
       percentage: totalIdeasForCategories > 0 
         ? (category.count / totalIdeasForCategories) * 100 
         : 0,
     }));
+    
 
     // Add "Others" if there are remaining categories
     if (othersCount > 0) {
       formattedCategories.push({
         id: 0,
         name: 'Others',
+        ideaCount: othersCount,
         percentage: othersPercentage,
       });
-    }
+    }    
 
     return {
       totalStaff,
