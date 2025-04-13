@@ -34,6 +34,14 @@ export const createAcademicYear = async (data: CreateAcademicYearSchema) => {
   // Determine if the new academic year is active
   const isActive = currentDate >= startDate && currentDate <= finalDate;
 
+    // If creating a new active year, ensure no others are active
+    if (isActive) {
+      await prisma.academicYear.updateMany({
+        where: { isActive: true },
+        data: { isActive: false },
+      });
+    }
+  
   return prisma.academicYear.create({
     data: {
       academicYear: data.academicYear,
@@ -46,13 +54,17 @@ export const createAcademicYear = async (data: CreateAcademicYearSchema) => {
 };
 
 
-// Get all academic years
+// Update getAcademicYears to ensure statuses are current
 export const getAcademicYears = async () => {
-  return prisma.academicYear.findMany();
+  await updateAllAcademicYearStatuses(); // Refresh statuses first
+  return prisma.academicYear.findMany({
+    orderBy: { startDate: 'desc' },
+  });
 };
 
-// Get an academic year by ID
+// Update getAcademicYearById
 export const getAcademicYearById = async (id: number) => {
+  await updateAllAcademicYearStatuses(); // Refresh statuses first
   return prisma.academicYear.findUnique({
     where: { id },
   });
@@ -121,3 +133,22 @@ export const updateAcademicYear = async (id: number, data: UpdateAcademicYearSch
     throw new AppError('Failed to update academic year', 500);
   }
 };
+
+
+async function updateAllAcademicYearStatuses() {
+  const currentDate = new Date();
+  const academicYears = await prisma.academicYear.findMany();
+
+  await Promise.all(
+    academicYears.map(async (year) => {
+      const isActive = currentDate >= year.startDate && currentDate <= year.finalDate;
+      // Only update if status has changed
+      if (isActive !== year.isActive) {
+        await prisma.academicYear.update({
+          where: { id: year.id },
+          data: { isActive },
+        });
+      }
+    })
+  );
+}
