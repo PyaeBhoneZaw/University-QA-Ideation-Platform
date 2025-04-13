@@ -136,30 +136,40 @@ export async function getContributionByAcademicYear(departmentId: number) {
           },
         });
 
-        const monthlyData = ideas.reduce((acc, idea) => {
-          const month = getMonthName(idea.createdTime);
-          acc[month] = acc[month] || { ideas: 0, comments: 0 };
-          acc[month].ideas += 1;
-          acc[month].comments += idea._count.comments;
+        // Group by day (YYYY-MM-DD format)
+        const dailyData = ideas.reduce((acc, idea) => {
+          const dateKey = idea.createdTime.toISOString().split('T')[0] as string; // Get just the date part
+          
+          if (!acc[dateKey]) {
+            acc[dateKey] = {
+              date: dateKey,
+              ideas: 0,
+              comments: 0,
+            };
+          }
+          
+          acc[dateKey].ideas += 1;
+          acc[dateKey].comments += idea._count.comments;
           return acc;
-        }, {} as Record<string, { ideas: number; comments: number }>);
+        }, {} as Record<string, { date: string; ideas: number; comments: number }>);
+
+        // Convert to array and sort by date
+        const sortedDailyData = Object.values(dailyData).sort((a, b) => {
+          return new Date(a.date).getTime() - new Date(b.date).getTime();
+        });
 
         return {
           academicYear: year.academicYear,
           startDate: year.startDate,
           closureDate: year.closureDate,
-          monthlyData: Object.entries(monthlyData).map(([month, counts]) => ({
-            month,
-            ideaCount: counts.ideas,
-            commentCount: counts.comments,
-          })),
+          dailyData: sortedDailyData, // Changed from monthlyData to dailyData
         };
       })
     );
 
     return results;
   } catch (error) {
-    logger.error(error, 'Error getting contribution by academic year');
+    logger.error(error, 'Error getting daily contribution by academic year');
     throw error;
   }
 }
