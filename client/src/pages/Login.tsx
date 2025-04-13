@@ -62,17 +62,21 @@ const Login = () => {
         <Box sx={{ textAlign: "center", mb: 2, gap: 2 }}>
           <Box
             display="flex"
-            alignItems="center"
+            flexDirection={"column"}
+            alignItems="start"
             justifyContent="flex-start"
             mb={2}
           >
-            <img
+            {/* <img
               src={logo}
               alt="University Logo"
               style={{ marginRight: "8px", height: "40px" }}
-            />
-            <Typography variant="subtitle1" color="black">
-              University of Smith
+            /> */}
+            <Typography variant="h3" color="primary.dark" fontWeight="bold">
+              LOGO
+            </Typography>
+            <Typography variant="body2" color="primary.dark">
+              University of The Bonds
             </Typography>
           </Box>
           <Typography

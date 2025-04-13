@@ -1,6 +1,6 @@
 import axios from "axios";
 import React from "react";
-import { Members, NewStaff, User } from "../types/user";
+import { Members, User } from "../types/user";
 import { API_BASE_URL } from "../utils/apiConfig";
 import toast from "react-hot-toast";
 import { showErrorMessage, showSuccessMessage } from "../utils/toastUtils";
@@ -40,7 +40,7 @@ const useAdmin = () => {
     try {
       const payload = {
         fullname: user.fullname,
-        password: user.password,
+        //password: user.password,
         email: user.email,
         phone: user.phone,
         role: user.role,

@@ -18,7 +18,7 @@ export interface User {
 export interface NewStaff {
   id: string;
   fullname: string;
-  password: string;
+  //password: string;
   email: string;
   phone: string;
   role: UserRole;
