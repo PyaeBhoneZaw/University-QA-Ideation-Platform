@@ -5,8 +5,6 @@ import {
   editUserHandler,
   getUserByIdHandler,
   getUserHandler,
-  blockUserHandler,
-  unblockUserHandler,
   disableUserHandler,
   enableUserHandler,
   updateUserLoginHandler,
