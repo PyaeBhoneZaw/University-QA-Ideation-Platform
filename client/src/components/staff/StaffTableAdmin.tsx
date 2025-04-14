@@ -248,13 +248,13 @@ const StaffTableAdmin: React.FC<StaffTableProps> = ({
                   align="center"
                   sx={{
                     fontWeight: "bold",
-                    width: isMobile ? "10%" : "5%",
+
                     borderRight: "1px solid #ddd",
                   }}
                 >
                   No.
                 </TableCell>
-                <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
+                <CustomTableCell sx={{ cursor: "pointer" }}>
                   <TableSortLabel
                     active={sortConfig?.field === "role"}
                     direction={sortConfig?.direction}
@@ -277,7 +277,7 @@ const StaffTableAdmin: React.FC<StaffTableProps> = ({
                     Role
                   </TableSortLabel>
                 </CustomTableCell>
-                <CustomTableCell sx={{ cursor: "pointer", minWidth: 200 }}>
+                <CustomTableCell sx={{ cursor: "pointer" }}>
                   <TableSortLabel
                     active={sortConfig?.field === "name"}
                     direction={sortConfig?.direction}
@@ -300,29 +300,28 @@ const StaffTableAdmin: React.FC<StaffTableProps> = ({
                     Name
                   </TableSortLabel>
                 </CustomTableCell>
-                <TableCell
+                <CustomTableCell
                   align="center"
                   sx={{
                     fontWeight: "bold",
-                    width: isMobile ? "25%" : "20%",
                     borderRight: "1px solid #ddd",
                   }}
                 >
                   Email
-                </TableCell>
+                </CustomTableCell>
 
-                <TableCell
+                <CustomTableCell
                   align="center"
                   sx={{
                     fontWeight: "bold",
-                    width: isMobile ? "25%" : "20%",
+                    minWidth: "200px",
                     borderRight: "1px solid #ddd",
                   }}
                 >
                   Department
-                </TableCell>
+                </CustomTableCell>
 
-                <TableCell
+                <CustomTableCell
                   align="center"
                   sx={{
                     fontWeight: "bold",
@@ -331,8 +330,8 @@ const StaffTableAdmin: React.FC<StaffTableProps> = ({
                   }}
                 >
                   Status
-                </TableCell>
-                <TableCell
+                </CustomTableCell>
+                <CustomTableCell
                   align="center"
                   sx={{
                     fontWeight: "bold",
@@ -340,7 +339,7 @@ const StaffTableAdmin: React.FC<StaffTableProps> = ({
                   }}
                 >
                   Actions
-                </TableCell>
+                </CustomTableCell>
               </TableRow>
             </TableHead>
             <TableBody>
