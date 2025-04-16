@@ -345,12 +345,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             <ListItemText>View Profile</ListItemText>
           </MenuItem>
           {user?.role === "STAFF" && (
-            <MenuItem>
-              <ListItemIcon
-                onClick={() => {
-                  navigate("/my-ideas");
-                }}
-              >
+            <MenuItem
+              onClick={() => {
+                navigate("/my-ideas");
+              }}
+            >
+              <ListItemIcon>
                 <DynamicFeedIcon fontSize="small" />
               </ListItemIcon>
               <ListItemText>My Ideas</ListItemText>

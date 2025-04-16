@@ -65,9 +65,9 @@ const useUpdatePassword = () => {
       const response = await axios.post(
         API_BASE_URL + "/auth/update-password",
         {
-          oldPassword: password.oldPassword,
-          newPassword: password.newPassword,
-          confirmPassword: password.confirmPassword,
+          oldPassword: password.oldPassword.toString().trim(),
+          newPassword: password.newPassword.toString().trim(),
+          confirmPassword: password.confirmPassword.toString().trim(),
         },
         { withCredentials: true }
       );

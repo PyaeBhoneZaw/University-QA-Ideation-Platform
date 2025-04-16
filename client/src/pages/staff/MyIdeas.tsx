@@ -55,7 +55,7 @@ const MyIdeas = () => {
 
       <IdeaSubmissionDialog
         showDialog={showDialog}
-        setShowDialog={setShowDialog}
+        onClose={() => setShowDialog(false)}
         editIdea={null}
       />
 

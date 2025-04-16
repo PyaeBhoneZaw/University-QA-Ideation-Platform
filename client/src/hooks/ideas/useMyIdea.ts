@@ -11,7 +11,7 @@ import { useIdeas } from "./useIdeas";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 60000, // 60 second timeout
+  timeout: 60000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -29,7 +29,7 @@ const axiosRetry = async (apiCall: any, retries = 3) => {
     } catch (error) {
       console.log(`Attempt ${i + 1} failed, retrying...`, error);
       lastError = error;
-      // Wait a bit before retrying (exponential backoff)
+      // Wait a bit before retrying
       await new Promise((resolve) =>
         setTimeout(resolve, 1000 * Math.pow(2, i))
       );
@@ -40,7 +40,7 @@ const axiosRetry = async (apiCall: any, retries = 3) => {
 };
 
 export const useMyIdea = () => {
-  const { idea, setIdea, clearIdea, idealist } = useIdeaStore();
+  const { idea, setIdea, clearIdea, idealist, setIdeaOnFeed } = useIdeaStore();
   const { user } = useAuthStore();
 
   const [myIdeas, setMyIdeas] = React.useState<DisplayIdea[]>([]);
@@ -156,6 +156,8 @@ export const useMyIdea = () => {
         showSuccessMessage("Idea edited!");
         onSuccess();
         clearIdea();
+        console.log(response.data);
+        setIdeaOnFeed(response?.data?.result);
         debouncedFetchIdeas();
       } else {
         throw new Error(response.data?.message || "Failed to edit idea.");

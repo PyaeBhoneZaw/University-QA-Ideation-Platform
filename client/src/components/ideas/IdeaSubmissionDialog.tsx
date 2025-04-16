@@ -28,6 +28,7 @@ import { DisplayIdea } from "../../types/idea";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useCategoryStore } from "../../stores/useCategoriesStore";
 import TermsDialog from "../terms/TermsDialog";
+import { useCategory } from "../../hooks/categories/useCategory";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -42,13 +43,13 @@ const MenuProps = {
 
 interface IdeaSubmissionDialogProps {
   showDialog: boolean;
-  setShowDialog: (show: boolean) => void;
+  onClose: () => void;
   editIdea: DisplayIdea | null;
 }
 
 const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
   showDialog,
-  setShowDialog,
+  onClose,
   editIdea,
 }) => {
   const theme = useTheme();
@@ -67,14 +68,15 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
   const [showTermsDialog, setShowTermsDialog] = React.useState<boolean>(false);
   const { setIdea, clearIdea } = useIdeaStore();
   const { categories } = useCategoryStore();
+  const { fetchCategories } = useCategory();
 
-  // React.useEffect(() => {
-  //   console.log("Edited Idea:", idea);
-  // }, [idea]);
+  React.useEffect(() => {
+    fetchCategories();
+  }, []);
 
   const handleCloseDialog = () => {
     clearIdea();
-    setShowDialog(false);
+    onClose();
   };
 
   const handleOpenDialog = () => {
@@ -89,15 +91,15 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
     <Dialog
       fullScreen={fullScreen}
       open={showDialog}
-      onClose={() => setShowDialog(false)}
+      onClose={handleCloseDialog}
       slotProps={{
         paper: {
           component: "form",
           onSubmit: async (e: React.FormEvent<HTMLFormElement>) => {
             if (editIdea) {
-              await editNewIdea(e, idea, () => setShowDialog(false));
+              await editNewIdea(e, idea, handleCloseDialog);
             } else {
-              await submitNewIdea(e, () => setShowDialog(false));
+              await submitNewIdea(e, handleCloseDialog);
             }
           },
         },
@@ -118,6 +120,7 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           }}
         >
           <TextField
+            autoFocus={!fullScreen}
             placeholder="Enter your idea title"
             fullWidth
             color="secondary"
@@ -125,7 +128,6 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
             variant="outlined"
             name="title"
             value={idea.title}
-            autoFocus
             onChange={handleIdeaChange}
             sx={{ mb: 3 }}
             size="small"
@@ -133,11 +135,11 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
           />
 
           <TextField
+            autoFocus
             placeholder="Say something about your idea..."
             fullWidth
             multiline
-            rows={4}
-            maxRows={8}
+            maxRows={6}
             variant="outlined"
             name="description"
             value={idea.description}

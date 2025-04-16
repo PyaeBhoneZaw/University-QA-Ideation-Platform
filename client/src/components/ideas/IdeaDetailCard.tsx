@@ -14,6 +14,8 @@ import {
   InputBase,
   CircularProgress,
   Skeleton,
+  FormControl,
+  Alert,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
@@ -157,7 +159,21 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
         {/* Header: User info and more icon */}
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
-            <AccountCircleIcon sx={{ width: 50, height: 50, mr: 1 }} />
+            <Avatar
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: theme.palette.grey[400],
+                color: "#fff",
+                mr: 2,
+              }}
+            >
+              {ideaOnFeed?.isAnonymous ? (
+                <VisibilityOff />
+              ) : (
+                user?.fullname.slice(0, 1)
+              )}
+            </Avatar>
             <Box>
               <Typography
                 variant="subtitle2"
@@ -401,73 +417,86 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
 
         <Box py={3}>
           {!isReadOnly && isEngagementAllowed && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                width: "100%",
-                mt: 2,
-                mb: 2,
-              }}
-            >
-              {/* User avatar */}
-              <Avatar
-                sx={{
-                  width: 40,
-                  height: 40,
-                  mr: 2,
-                  cursor: "pointer",
-                  bgcolor: theme.palette.grey[400],
-                }}
-                component="div"
-                onClick={(e) => setSendMenuAnchorEl(e.currentTarget)}
-              >
-                {newComment?.anonymous ? (
-                  <VisibilityOffOutlined />
-                ) : (
-                  user?.fullname.slice(0, 1)
-                )}
-              </Avatar>
-
+            <FormControl fullWidth variant="standard">
               <Box
                 sx={{
                   display: "flex",
-                  flexGrow: 1,
                   alignItems: "center",
-                  borderBottom: "1px solid #ccc",
+                  width: "100%",
+                  mt: 2,
+                  mb: 2,
                 }}
               >
-                <InputBase
-                  fullWidth
-                  placeholder="Add A Comment..."
-                  value={newComment?.content}
-                  name="content"
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setNewComment({
-                      ...newComment,
-                      content: e.target.value,
-                    });
-                  }}
+                {/* User avatar */}
+                <Avatar
                   sx={{
-                    fontSize: "1rem",
-                    py: 1,
+                    width: 40,
+                    height: 40,
+                    mr: 2,
+                    cursor: "pointer",
+                    bgcolor: theme.palette.grey[400],
                   }}
-                />
-
-                {/* Send button */}
-                <IconButton
-                  color="secondary"
-                  disabled={commentLoading}
-                  onClick={() => addNewComment(idea?.id)}
+                  component="div"
+                  onClick={(e) => setSendMenuAnchorEl(e.currentTarget)}
                 >
-                  {commentLoading ? (
-                    <CircularProgress color="primary" size={18} />
+                  {newComment?.anonymous ? (
+                    <VisibilityOffOutlined />
                   ) : (
-                    <Send fontSize="small" />
+                    user?.fullname.slice(0, 1)
                   )}
-                </IconButton>
+                </Avatar>
+
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexGrow: 1,
+                    alignItems: "center",
+                    borderBottom: "1px solid #ccc",
+                  }}
+                >
+                  <InputBase
+                    fullWidth
+                    placeholder="Add A Comment..."
+                    value={newComment?.content}
+                    name="content"
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      setNewComment({
+                        ...newComment,
+                        content: e.target.value,
+                      });
+                    }}
+                    sx={{
+                      fontSize: "1rem",
+                      py: 1,
+                    }}
+                  />
+
+                  {/* Send button */}
+                  <IconButton
+                    color="secondary"
+                    disabled={commentLoading}
+                    onClick={() => addNewComment(idea?.id)}
+                  >
+                    {commentLoading ? (
+                      <CircularProgress color="primary" size={18} />
+                    ) : (
+                      <Send fontSize="small" />
+                    )}
+                  </IconButton>
+                </Box>
               </Box>
-            </Box>
+              <Alert severity="info" sx={{ mt: 1 }}>
+                <span
+                  style={{
+                    color: theme.palette.info.main,
+                    fontSize: 14,
+                    fontStyle: "italic",
+                  }}
+                >
+                  Please click avatar to choose post as options
+                </span>
+              </Alert>
+            </FormControl>
           )}
           {!isReadOnly && isEngagementAllowed && <Divider sx={{ my: 3 }} />}
           <Box
@@ -548,7 +577,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
       <IdeaSubmissionDialog
         editIdea={idea}
         showDialog={showDialog}
-        setShowDialog={setShowDialog}
+        onClose={() => setShowDialog(false)}
       />
       <ReportDialog
         open={reportDialogOpen}

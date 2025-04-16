@@ -264,7 +264,7 @@ const StaffDashBoard: React.FC = () => {
       <IdeaLists />
       <IdeaSubmissionDialog
         showDialog={showDialog}
-        setShowDialog={setShowDialog}
+        onClose={() => setShowDialog(false)}
         editIdea={null}
       />
 

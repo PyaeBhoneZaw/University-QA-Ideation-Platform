@@ -28,7 +28,7 @@ import {
 } from "../../styles/customStyles";
 import { DisplayIdea } from "../../types/idea";
 import timeAgo from "../../utils/helperFunctions";
-import { ChatBubbleOutlineSharp } from "@mui/icons-material";
+import { ChatBubbleOutlineSharp, VisibilityOff } from "@mui/icons-material";
 import IdeaSubmissionDialog from "./IdeaSubmissionDialog";
 import { useIdeaStore } from "../../stores/useIdeaStore";
 import { useNavigate } from "react-router-dom";
@@ -105,7 +105,13 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 color: "#fff",
                 mr: 2,
               }}
-            />
+            >
+              {idea?.isAnonymous ? (
+                <VisibilityOff />
+              ) : (
+                user?.fullname.slice(0, 1)
+              )}
+            </Avatar>
             <Box>
               <Typography
                 variant="subtitle2"
@@ -200,12 +206,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                     onClick={() => setShowAll(true)}
                     sx={{ cursor: "pointer" }}
                   >
-                    <Typography
-                      variant="caption"
-                      color={theme.palette.text.secondary}
-                    >
-                      ...
-                    </Typography>
+                    <Typography variant="caption">...</Typography>
                   </CategoryChip>
                 )}
               </>
@@ -275,8 +276,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 disabled={votesLoading || isReadOnly || !isEngagementAllowed}
                 onClick={() =>
                   !isReadOnly &&
-                  !votesLoading &&
-                  !isEngagementAllowed &&
+                  (!votesLoading || !isEngagementAllowed) &&
                   upVoteIdeaInList(currentIdea?.id)
                 }
               >
@@ -315,8 +315,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
                 disabled={votesLoading || isReadOnly || !isEngagementAllowed}
                 onClick={() =>
                   !isReadOnly &&
-                  !votesLoading &&
-                  !isEngagementAllowed &&
+                  (!votesLoading || !isEngagementAllowed) &&
                   downVoteIdeaInList(currentIdea?.id)
                 }
               >
@@ -368,7 +367,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
       <IdeaSubmissionDialog
         editIdea={idea}
         showDialog={showDialog}
-        setShowDialog={setShowDialog}
+        onClose={() => setShowDialog(false)}
       />
       <ReportDialog
         open={reportDialogOpen}
