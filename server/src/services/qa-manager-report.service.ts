@@ -166,10 +166,6 @@ export async function getQAManagerReports() {
       prisma.reportedIdeas.count({
         where: {
           status: 'PENDING',
-          createdAt: {
-            gte: startDate,
-            lte: finalDate,
-          },
         },
       }),
       prisma.academicYear.findFirst({
