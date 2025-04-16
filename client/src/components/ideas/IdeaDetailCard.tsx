@@ -67,7 +67,8 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   const { upVoteIdea, downVoteIdea, votesLoading } = interactions;
   const { addNewComment, newComment, setNewComment, commentLoading } =
     useComment();
-  const { recentFinalDate, refreshAcademicYears } = useAcademicYears();
+  const { recentFinalDate, freshStartDate, refreshAcademicYears } =
+    useAcademicYears();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -130,7 +131,12 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
     refreshAcademicYears();
   }, []);
 
-  const isEngagementAllowed = new Date(recentFinalDate) > new Date();
+  const now = new Date();
+  const ideaDate = new Date(idea?.updatedTime);
+  const start = new Date(freshStartDate);
+  const finalClosure = new Date(recentFinalDate);
+
+  const isEngagementAllowed = ideaDate >= start && finalClosure >= now;
 
   return (
     <React.Fragment>
@@ -189,7 +195,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
               </Typography>
             </Box>
           </Box>
-          {user?.role === "STAFF" && (
+          {user?.role === "STAFF" && isEngagementAllowed && (
             <IconButton onClick={(event) => setAnchorEl(event.currentTarget)}>
               <MoreVertIcon />
             </IconButton>

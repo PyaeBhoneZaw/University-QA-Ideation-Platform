@@ -52,6 +52,16 @@ export const useMyIdea = () => {
     onSuccess: () => void
   ) => {
     e.preventDefault();
+    const trimmedTitle = idea.title.trim();
+    const trimmedDescription = idea.description.trim();
+
+    if (!trimmedTitle || !trimmedDescription) {
+      toast.error("Title and description cannot be empty or whitespace.", {
+        icon: "⚠️",
+        id: "idea-submission-error",
+      });
+      return;
+    }
     setIdea({ submitLoading: true });
 
     if (!idea.termsChecked) {
@@ -112,7 +122,16 @@ export const useMyIdea = () => {
   ) => {
     e.preventDefault();
 
-    //console.log("Edited idea:", editedIdea);
+    const trimmedTitle = idea.title.trim();
+    const trimmedDescription = idea.description.trim();
+
+    if (!trimmedTitle || !trimmedDescription) {
+      toast.error("Title and description cannot be empty or whitespace.", {
+        icon: "⚠️",
+        id: "idea-submission-error",
+      });
+      return;
+    }
 
     setIdea({ submitLoading: true });
 
@@ -187,10 +206,10 @@ export const useMyIdea = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      // Use custom axios instance with different content type for file upload
+      // Use custom axios
       const uploadInstance = axios.create({
         baseURL: API_BASE_URL,
-        timeout: 120000, // 120 second timeout for file uploads
+        timeout: 120000,
         withCredentials: true,
         headers: {
           "Content-Type": "multipart/form-data",

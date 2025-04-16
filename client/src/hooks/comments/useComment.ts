@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../../utils/apiConfig";
 import React from "react";
 import { showErrorMessage, showSuccessMessage } from "../../utils/toastUtils";
 import { CommentDisplay, Comment } from "../../types/comment";
+import toast from "react-hot-toast";
 
 export const useComment = () => {
   const [newComment, setNewComment] = React.useState<Comment>({
@@ -27,8 +28,20 @@ export const useComment = () => {
   } = useCommentStore();
 
   const addNewComment = async (ideaId: number) => {
-    setNewComment({
+    let trimmedCmmt = {
       ...newComment,
+      content: newComment.content.trim(),
+    };
+
+    if (trimmedCmmt.content === "") {
+      toast.error("Comment cannot be empty or whitespace.", {
+        icon: "⚠️",
+        id: "comment-error",
+      });
+      return;
+    }
+    setNewComment({
+      ...trimmedCmmt,
       ideaId: ideaId,
     });
     console.log("Populated Comment:", newComment);
