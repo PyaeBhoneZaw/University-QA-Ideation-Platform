@@ -134,24 +134,42 @@ export async function getQAManagerReports() {
       contributorsByDepartment,
       categoryDistribution,
     ] = await Promise.all([
-      prisma.idea.count(),
+      prisma.idea.count({
+        where: { createdTime: { gte: startDate, lte: finalDate } },
+      }),
       prisma.department.count(),
-      prisma.category.count(),
+      prisma.category.count({
+        where: {
+          isDeleted: false,
+        },
+      }),
       prisma.idea.count({
         where: {
           comments: {
             none: {},
+          },
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
           },
         },
       }),
       prisma.idea.count({
         where: {
           isAnonymous: true,
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
+          },
         },
       }),
       prisma.reportedIdeas.count({
         where: {
           status: 'PENDING',
+          createdAt: {
+            gte: startDate,
+            lte: finalDate,
+          },
         },
       }),
       prisma.academicYear.findFirst({

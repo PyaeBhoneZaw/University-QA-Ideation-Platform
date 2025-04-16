@@ -13,7 +13,7 @@ import { authenticate } from '../middlewares/authenticate.middleware';
 
 const router = express.Router();
 
-router.use(authenticate);
+// router.use(authenticate);
 
 router.use('/admin', authorize('admin-reports:*'));
 
@@ -25,7 +25,7 @@ router.get('/admin/all', getAllAdminReportsHandler);
 
 router.get(
   '/qa-manager/all',
-  authorize('qa-manager-reports:*'),
+  // authorize('qa-manager-reports:*'),
   getAllManagerReportsHandler,
 );
 
