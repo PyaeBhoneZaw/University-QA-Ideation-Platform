@@ -20,8 +20,10 @@ async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
     "users" u ON d.id = u.department_id
   LEFT JOIN
     "ideas" i ON u.id = i."Author_Id"
+  LEFT JOIN reported_ideas ri ON i.id = ri.idea_id
   WHERE
     i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+    AND (ri.status IS NULL OR ri.status != 'ACCEPTED')
   GROUP BY d.id;
   `;
   if (!ideasByDepartment.length) {
@@ -152,6 +154,11 @@ export async function getQAManagerReports() {
             gte: startDate,
             lte: finalDate,
           },
+          ReportedIdeas: {
+            none: {
+              status: 'ACCEPTED',
+            },
+          },
         },
       }),
       prisma.idea.count({
@@ -160,6 +167,11 @@ export async function getQAManagerReports() {
           createdTime: {
             gte: startDate,
             lte: finalDate,
+          },
+          ReportedIdeas: {
+            none: {
+              status: 'ACCEPTED',
+            },
           },
         },
       }),

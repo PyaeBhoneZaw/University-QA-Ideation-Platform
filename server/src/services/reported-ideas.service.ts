@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../prisma';
 import {
   ReportIdeaSchema,
@@ -103,8 +104,17 @@ export const updateReportedIdeaStatus = async (
     );
   }
 
-  return await prisma.reportedIdeas.update({
-    where: { id },
+  let where: Prisma.ReportedIdeasWhereInput = { id };
+  if (status === 'APPROVED') {
+    where = {
+      idea: {
+        id: reportedIdea.ideaId,
+      },
+    };
+  }
+
+  return await prisma.reportedIdeas.updateMany({
+    where,
     data: { status },
   });
 };

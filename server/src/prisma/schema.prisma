@@ -169,7 +169,7 @@ model ReportedIdeas {
   reportedByUser   User     @relation(fields: [reportedByUserId], references: [id])
   reason           String   @default("")
   createdAt        DateTime @default(now()) @map("created_at")
-  status           String   @default("pending")
+  status           String   @default("PENDING")
   idea             Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
 
   @@unique([ideaId, reportedByUserId])
