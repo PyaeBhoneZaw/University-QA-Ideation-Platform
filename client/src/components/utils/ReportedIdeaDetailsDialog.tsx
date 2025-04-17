@@ -26,6 +26,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { ReportedIdeaInfo } from "../../types/idea"
 import theme from "../../theme/theme"
 import useReportedIdeas from "../../hooks/ideas/useReportedIdeas"
+import { useState } from "react"
 
 interface ReportedIdeaDetailsDialogProps {
   open: boolean,
@@ -42,6 +43,7 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
 }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
   const { updateReportedIdeaStatus, updating } = useReportedIdeas()
+  const [actionInProgress, setActionInProgress] = useState<"REJECTING" | "APPROVING" | null>(null);
 
   if (!report) return null
 
@@ -58,9 +60,11 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
   }
   const handleUpdateStatus = async (status: "APPROVED" | "REJECTED") => {
     if (!report) return
+    setActionInProgress(status === "APPROVED" ? "APPROVING" : "REJECTING");
     await updateReportedIdeaStatus(report.id.toString(), status)
     fetchReportedIdeas()
     onClose()
+    setActionInProgress(null);
   }
 
   return (
@@ -192,29 +196,29 @@ export const ReportedIdeaDetailsDialog: React.FC<ReportedIdeaDetailsDialogProps>
               onClick={() => handleUpdateStatus("REJECTED")}
               size="small"
               variant="contained"
-              color='error'
-              startIcon={<WarningAmber fontSize="small" sx={{color:"#fff"}}/>}
-              disabled={updating}
+              color="error"
+              startIcon={<WarningAmber fontSize="small" sx={{ color: "#fff" }} />}
+              disabled={updating || actionInProgress !== null}
               sx={{
                 borderRadius: "4px",
                 fontWeight: 500,
               }}
             >
-              Reject Report
+              {actionInProgress === "REJECTING" ? "Rejecting..." : "Reject Report"}
             </Button>
             <Button
               onClick={() => handleUpdateStatus("APPROVED")}
               size="small"
-              color='success'
+              color="success"
               variant="contained"
-              startIcon={<Check fontSize="small" sx={{color:"#fff"}} />}
-              disabled={updating}
+              startIcon={<Check fontSize="small" sx={{ color: "#fff" }} />}
+              disabled={updating || actionInProgress !== null}
               sx={{
                 borderRadius: "4px",
                 fontWeight: 500,
               }}
             >
-              Approve Report
+              {actionInProgress === "APPROVING" ? "Approving..." : "Approve Report"}
             </Button>
           </>
         )}
