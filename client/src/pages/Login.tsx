@@ -72,12 +72,18 @@ const Login = () => {
               alt="University Logo"
               style={{ marginRight: "8px", height: "40px" }}
             /> */}
-            <Typography variant="h3" color="primary.dark" fontWeight="bold">
+            <Typography
+              variant="h2"
+              color="info.dark"
+              fontWeight="bold"
+              gutterBottom
+              mb={2}
+            >
               LOGO
             </Typography>
-            <Typography variant="body2" color="primary.dark">
+            {/* <Typography variant="body2" color="info.main">
               University of The Bonds
-            </Typography>
+            </Typography> */}
           </Box>
           <Typography
             mt={1}
