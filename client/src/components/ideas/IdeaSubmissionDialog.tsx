@@ -139,7 +139,8 @@ const IdeaSubmissionDialog: React.FC<IdeaSubmissionDialogProps> = ({
             placeholder="Say something about your idea..."
             fullWidth
             multiline
-            rows={6}
+            rows={12}
+            maxRows={15}
             variant="outlined"
             name="description"
             value={idea.description}

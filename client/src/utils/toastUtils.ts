@@ -4,6 +4,8 @@ export const showErrorMessage = (error: any) => {
   if (typeof error === "string") {
     return toast.error(error, {
       icon: "❌",
+      position: "bottom-right",
+      duration: 3000,
     });
   }
 
@@ -17,11 +19,15 @@ export const showErrorMessage = (error: any) => {
   }
   toast.error(errorMsg, {
     icon: "❌",
+    position: "bottom-right",
+    duration: 3000,
   });
 };
 
 export const showSuccessMessage = (message: string) => {
   toast.success(message, {
     icon: "👏",
+    position: "bottom-right",
+    duration: 3000,
   });
 };
