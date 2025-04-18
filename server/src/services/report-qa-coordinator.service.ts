@@ -9,8 +9,37 @@ const getMonthName = (date: Date) => {
   return date.toLocaleString('default', { month: 'short' });
 };
 
+// Helper function to get active academic year
+async function getActiveAcademicYear() {
+  return await prisma.academicYear.findFirst({
+    where: {
+      isActive: true,
+    },
+    select: {
+      id: true,
+      academicYear: true,
+      startDate: true,
+      closureDate: true,
+      finalDate: true,
+    },
+  });
+}
+
 export async function getQACoordinatorSummaryStats(departmentId: number) {
   try {
+    const activeAcademicYear = await getActiveAcademicYear();
+    if (!activeAcademicYear) {
+      return {
+        totalStaff: 0,
+        totalIdeas: 0,
+        totalComments: 0,
+        categories: [],
+        academicYear: null,
+      };
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
+
     const [totalStaff, totalIdeas, totalComments, allCategories] = await Promise.all([
       prisma.user.count({
         where: {
@@ -25,15 +54,21 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
             departmentId,
             isDeleted: false,
           },
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
+          },
         },
       }),
       prisma.comment.count({
         where: {
-          idea: {
-            author: {
-              departmentId,
-              isDeleted: false,
-            },
+          time: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          author: {
+            departmentId,
+            isDeleted: false,
           },
         },
       }),
@@ -48,6 +83,10 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
                 author: {
                   departmentId,
                   isDeleted: false,
+                },
+                createdTime: {
+                  gte: startDate,
+                  lte: finalDate,
                 },
               },
             },
@@ -90,7 +129,6 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
         : 0,
     }));
     
-
     // Add "Others" if there are remaining categories
     if (othersCount > 0) {
       formattedCategories.push({
@@ -106,6 +144,7 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
       totalIdeas,
       totalComments,
       categories: formattedCategories,
+      academicYear: activeAcademicYear.academicYear,
     };
   } catch (error) {
     logger.error(error, 'Error getting QA Coordinator summary stats');
@@ -117,6 +156,13 @@ export async function getContributionByAcademicYear(departmentId: number) {
   try {
     const academicYears = await prisma.academicYear.findMany({
       orderBy: { startDate: 'desc' },
+      select: {
+        id: true,
+        academicYear: true,
+        startDate: true,
+        closureDate: true,
+        finalDate: true,
+      },
     });
 
     const results = await Promise.all(
@@ -129,7 +175,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
             },
             createdTime: {
               gte: year.startDate,
-              lte: year.closureDate,
+              lte: year.finalDate,
             },
           },
           include: {
@@ -141,7 +187,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
 
         // Group by day (YYYY-MM-DD format)
         const dailyData = ideas.reduce((acc, idea) => {
-          const dateKey = idea.createdTime.toISOString().split('T')[0] as string; // Get just the date part
+          const dateKey = idea.createdTime.toISOString().split('T')[0] as string;
           
           if (!acc[dateKey]) {
             acc[dateKey] = {
@@ -165,7 +211,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
           academicYear: year.academicYear,
           startDate: year.startDate,
           closureDate: year.closureDate,
-          dailyData: sortedDailyData, // Changed from monthlyData to dailyData
+          dailyData: sortedDailyData,
         };
       })
     );
@@ -179,11 +225,22 @@ export async function getContributionByAcademicYear(departmentId: number) {
 
 export async function getRecentIdeas(departmentId: number, limit = 3) {
   try {
+    const activeAcademicYear = await getActiveAcademicYear();
+    if (!activeAcademicYear) {
+      return [];
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
+
     return await prisma.idea.findMany({
       where: {
         author: {
           departmentId,
           isDeleted: false,
+        },
+        createdTime: {
+          gte: startDate,
+          lte: finalDate,
         },
       },
       orderBy: { createdTime: 'desc' },
@@ -228,6 +285,21 @@ export async function getStaffContributions(
   perPage: number = 8
 ) {
   try {
+    const activeAcademicYear = await getActiveAcademicYear();
+    if (!activeAcademicYear) {
+      return {
+        staff: [],
+        pagination: {
+          currentPage: page,
+          perPage,
+          totalPages: 0,
+          totalStaff: 0,
+        },
+        academicYear: null,
+      };
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
     const skip = (page - 1) * perPage;
     
     // Get total ideas in department for percentage calculation
@@ -236,6 +308,10 @@ export async function getStaffContributions(
         author: {
           departmentId,
           isDeleted: false,
+        },
+        createdTime: {
+          gte: startDate,
+          lte: finalDate,
         },
       },
     });
@@ -254,14 +330,28 @@ export async function getStaffContributions(
           lastLogin: true,
           _count: {
             select: {
-              ideas: true,
-              comments: true,
+              ideas: {
+                where: {
+                  createdTime: {
+                    gte: startDate,
+                    lte: finalDate,
+                  },
+                },
+              },
+              comments: {
+                where: {
+                  time: {
+                    gte: startDate,
+                    lte: finalDate,
+                  },
+                },
+              },
             },
           },
         },
         orderBy: {
           ideas: {
-            _count: 'desc', // Sort by most ideas first
+            _count: 'desc',
           },
         },
         skip,
@@ -301,6 +391,7 @@ export async function getStaffContributions(
         totalPages: Math.ceil(totalStaff / perPage),
         totalStaff,
       },
+      academicYear: activeAcademicYear.academicYear,
     };
   } catch (error) {
     logger.error(error, 'Error getting staff contributions');
