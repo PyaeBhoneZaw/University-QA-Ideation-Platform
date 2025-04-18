@@ -293,7 +293,7 @@ export async function getContributionTrends(academicYearId: number) {
     commentCount: number;
   }[] = await prisma.$queryRaw`
     WITH date_series AS (
-      SELECT generate_series(${startDate}, ${finalDate}, '1 day'::interval) AS date
+      SELECT generate_series(${startDate}::date, ${finalDate}::date, '1 day'::interval) AS date
     ),
     daily_ideas AS (
       SELECT 
@@ -318,10 +318,8 @@ export async function getContributionTrends(academicYearId: number) {
     FROM date_series ds
     LEFT JOIN daily_ideas di ON ds.date = di.date
     LEFT JOIN daily_comments dc ON ds.date = dc.date
-    ORDER BY ds.date;
+    ORDER BY ds.date::date;
   `;
-
-  logger.info({ dailyContributions }, 'Fetched daily contributions');
 
   return dailyContributions;
 }
