@@ -33,6 +33,7 @@ interface LineChartProps {
   height?: number;
   width?: number;
   colors?: string[];
+  onTermChange?: (term: string) => void; 
 }
 
 export default function LineChart({
@@ -44,7 +45,8 @@ export default function LineChart({
   title,
   height = 300,
   width,
-  colors = [],
+  colors= [],
+  onTermChange
 }: LineChartProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
@@ -63,17 +65,20 @@ export default function LineChart({
   const handlePreviousTerm = () => {
     const currentIndex = terms.findIndex((term) => term.value === currentTerm);
     if (currentIndex > 0) {
-      setCurrentTerm(terms[currentIndex - 1].value);
+      const newTerm = terms[currentIndex - 1].value;
+      setCurrentTerm(newTerm);
+      onTermChange?.(newTerm); 
     }
   };
-
+  
   const handleNextTerm = () => {
     const currentIndex = terms.findIndex((term) => term.value === currentTerm);
     if (currentIndex < terms.length - 1) {
-      setCurrentTerm(terms[currentIndex + 1].value);
+      const newTerm = terms[currentIndex + 1].value;
+      setCurrentTerm(newTerm);
+      onTermChange?.(newTerm);
     }
   };
-
   return (
     <Card>
       <CardContent>
@@ -259,7 +264,6 @@ export default function LineChart({
             }}
           />
 
-          {/* Custom Legend - Positioned at bottom start */}
           <Box
             display="flex"
             justifyContent="flex-start"

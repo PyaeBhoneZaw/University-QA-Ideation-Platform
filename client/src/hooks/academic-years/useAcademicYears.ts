@@ -29,6 +29,7 @@ const useAcademicYears = () => {
             JSON.stringify(prevTerms) === JSON.stringify(formattedTerms);
           return isSameData ? prevTerms : formattedTerms;
         });
+        return formattedTerms;
       }
     } catch (error: any) {
       showErrorMessage(error);

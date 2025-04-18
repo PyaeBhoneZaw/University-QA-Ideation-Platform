@@ -37,7 +37,6 @@ import {
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import SkeletonTable from "../../components/utils/SkeletonTable";
-import { formatDate } from "../../utils/dateUtils";
 import { reportContributionDepartment } from "../../types/user";
 import { getDepEngagementColor } from "../../utils/chipHelpers";
 
@@ -65,7 +64,6 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
   const itemsPerPage = 10;
   const totalPages = Math.ceil(data?.length / itemsPerPage);
 
-  const [filter, setFilter] = useState("Term-1");
 
   const sortedReport = useMemo(() => {
     if (!Array.isArray(data)) return [];
@@ -141,7 +139,7 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
             Department Engagement Report
           </Typography> */}
 
-          <Box>
+          {/* <Box>
             <FormControl size="small">
               <InputLabel
                 sx={{ color: theme.palette.grey[400] }}
@@ -153,16 +151,19 @@ const DepartmentContribution: React.FC<DepartmentContributionProps> = ({
               <Select
                 labelId="filter-label"
                 color="secondary"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value as string)}
+                value={filter || ''}
+                onChange={handleFilterChange}
                 label="Filter"
               >
-                <MenuItem value="Term-1">Term-1</MenuItem>
-                <MenuItem value="Term-2">Term-2</MenuItem>
-                <MenuItem value="Terms-3">Term-3</MenuItem>
+                {academicYears.map(year => (
+                  <MenuItem key={year.id} value={year.id}>
+                    {year.academicYear}
+                  </MenuItem>
+                ))}
               </Select>
+
             </FormControl>
-          </Box>
+          </Box> */}
         </Box>
       </Box>
 

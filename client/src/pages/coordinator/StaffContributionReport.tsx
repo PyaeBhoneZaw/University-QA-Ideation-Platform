@@ -131,10 +131,10 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
           }}
         >
           <Typography variant="h6" gutterBottom>
-            Idea Contribution Report
+            Contribution Report by Staff
           </Typography>
 
-          <Box>
+          {/* <Box>
             <FormControl size="small">
               <InputLabel
                 sx={{ color: theme.palette.grey[400] }}
@@ -155,7 +155,7 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                 <MenuItem value="Terms-3">Term-3</MenuItem>
               </Select>
             </FormControl>
-          </Box>
+          </Box> */}
         </Box>
       </Box>
 

@@ -43,25 +43,29 @@ const CoordinatorDashBoard = () => {
     staffContribution,
   } = useCoorReport();
 
-  const terms = (contributeData?.byAcademicYear || []).map((yearData) => ({
-    label: yearData.academicYear,
-    value: yearData.academicYear,
-  }));
+  const terms = contributeData?.byAcademicYear?.map(year => ({
+    label: year.academicYear,
+    value: year.academicYear,
+  })) || [];
+  
 
-  const getDatasetForTerm = (academicYear: string) => {
-    const yearData = (contributeData?.byAcademicYear || []).find(
-      (y) => y.academicYear === academicYear
+  const getDatasetForTerm = (termValue: string) => {
+    const academicYearData = contributeData?.byAcademicYear?.find(
+      year => year.academicYear === termValue
     );
-
-    if (!yearData) return [];
-
-    return (
-      yearData.monthlyData?.map((monthData) => ({
-        month: monthData.month,
-        ideas: monthData.ideaCount || 0,
-        comments: monthData.commentCount || 0,
-      })) || []
-    );
+    
+    if (!academicYearData?.dailyData) return [];
+    
+    return [...academicYearData.dailyData]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .map(item => ({
+        date: new Date(item.date).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        }),
+        ideas: item.ideas,
+        comments: item.comments
+      }));
   };
 
   return (
@@ -152,7 +156,7 @@ const CoordinatorDashBoard = () => {
                     { dataKey: "comments", label: "Comments" },
                   ]}
                   xAxis={{
-                    dataKey: "month",
+                    dataKey: "date",
                   }}
                   height={400}
                   colors={["#d9534f", "#4a6fa5"]}

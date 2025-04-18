@@ -43,6 +43,7 @@ import DepartmentContribution from "./manager/DepartmentContribution";
 import LineChart from "../components/charts/LineChart";
 import { useCategory } from "../hooks/categories/useCategory";
 import { formatDateToDDMMYY } from "../utils/helperFunctions";
+import useAcademicYears from "../hooks/academic-years/useAcademicYears";
 
 const ManagerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -81,7 +82,9 @@ const ManagerDashboard: React.FC = () => {
   const { reports, reportsloading, fetchReportedIdeas } = useReportedIdeas();
   const { fetchDepartments } = useDepartment();
   const { fetchCategories } = useCategory();
+  const { terms: academicYears, refreshAcademicYears } = useAcademicYears();
   const [openDialog, setOpenDialog] = React.useState(false);
+  const [terms, setTerms] = useState<{label: string, value: string}[]>([]);
 
   React.useEffect(() => {
     if (user && !sessionStorage.getItem("welcome_shown")) {
@@ -94,6 +97,16 @@ const ManagerDashboard: React.FC = () => {
     (report) => report.status.toLowerCase() === "pending"
   ).length;
 
+  React.useEffect(() => {
+    if (academicYears.length > 0) {
+      const formattedTerms = academicYears.map(year => ({
+        label: year.academicYear, 
+        value: year.id.toString()
+      }));
+      setTerms(formattedTerms);
+    }
+  }, [academicYears]);
+
   useEffect(() => {
     getAllManagerStats();
     getContributionTrend();
@@ -101,6 +114,7 @@ const ManagerDashboard: React.FC = () => {
     fetchIdeaListings();
     fetchReportedIdeas();
     fetchDepartments();
+    refreshAcademicYears();
   }, []);
 
   useEffect(() => {
@@ -119,7 +133,12 @@ const ManagerDashboard: React.FC = () => {
     console.log("Filters changed:", newFilters);
   };
 
-  const terms = [{ label: "March 2025", value: "2025-03" }];
+
+  const handleTermChange = (termValue: string) => {
+    const academicYearId = parseInt(termValue, 10);
+    getContributionTrend(academicYearId);
+  };
+  
 
   const getDatasetForTerm = () => {
     return contributionTrend.map((item) => ({
@@ -253,6 +272,7 @@ const ManagerDashboard: React.FC = () => {
                 }}
                 height={400}
                 colors={["#d9534f", "#4a6fa5"]}
+                onTermChange={handleTermChange}
               />
             ) : (
               <Typography variant="body1" color="textSecondary" sx={{ p: 2 }}>
