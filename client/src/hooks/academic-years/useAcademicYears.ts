@@ -9,7 +9,7 @@ const useAcademicYears = () => {
   const [loading, setLoading] = useState(false);
 
   const [recentFinalDate, setRecentFinalDate] = useState<string | null>("");
-  const [freshStartDate, setFreshStartDate] = useState<string | null>("");
+  const [currentTerm, setCurrentTerm] = useState<AcademicTerm | null>(null);
 
   const refreshAcademicYears = useCallback(async () => {
     setLoading(true);
@@ -19,7 +19,7 @@ const useAcademicYears = () => {
       });
       if (response.data.success) {
         setRecentFinalDate(response.data?.result[1]?.finalDate);
-        setFreshStartDate(response.data?.result[0]?.startDate);
+        setCurrentTerm(response.data?.result[0]);
         const formattedTerms = response.data.result.map((term: any) => ({
           ...term,
           startDate: new Date(term.startDate),
@@ -85,7 +85,7 @@ const useAcademicYears = () => {
 
   return {
     recentFinalDate,
-    freshStartDate,
+    currentTerm,
     terms,
     loading,
     refreshAcademicYears,

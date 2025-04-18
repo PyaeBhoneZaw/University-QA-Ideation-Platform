@@ -67,7 +67,7 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   const { upVoteIdea, downVoteIdea, votesLoading } = interactions;
   const { addNewComment, newComment, setNewComment, commentLoading } =
     useComment();
-  const { recentFinalDate, freshStartDate, refreshAcademicYears } =
+  const { recentFinalDate, currentTerm, refreshAcademicYears } =
     useAcademicYears();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
@@ -132,11 +132,15 @@ const IdeaDetailCard: React.FC<IdeaDetailCardProps> = ({
   }, []);
 
   const now = new Date();
-  const ideaDate = new Date(idea?.updatedTime);
-  const start = new Date(freshStartDate);
-  const finalClosure = new Date(recentFinalDate);
+  const ideaDate = new Date(idea?.createdTime);
+  const start = new Date(currentTerm?.startDate);
+  const finalClosure = new Date(currentTerm?.finalDate);
 
-  const isEngagementAllowed = ideaDate >= start && finalClosure >= now;
+  const isEngagementAllowed =
+    ideaDate >= start &&
+    ideaDate <= finalClosure &&
+    now >= start &&
+    now <= finalClosure;
 
   return (
     <React.Fragment>

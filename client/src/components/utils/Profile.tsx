@@ -202,6 +202,8 @@ export default function UserProfile() {
     );
   }
 
+  let welcome = JSON.parse(sessionStorage.getItem("welcome"));
+
   return (
     <>
       <Container maxWidth="md" sx={{ py: 4 }}>
@@ -302,7 +304,7 @@ export default function UserProfile() {
             {userData?.lastLogin && (
               <ProfileField
                 label="Last Login"
-                value={formatdate(userData?.lastLogin)}
+                value={formatdate(welcome?.lastLogin)}
                 isMobile={isMobile}
               />
             )}

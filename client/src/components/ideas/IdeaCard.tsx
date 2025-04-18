@@ -44,7 +44,7 @@ interface IdeaCardProps {
 
 const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
   const theme = useTheme();
-  const { recentFinalDate, refreshAcademicYears } = useAcademicYears();
+  const { currentTerm, refreshAcademicYears } = useAcademicYears();
   const time = idea.createdTime ? timeAgo(idea.createdTime) : "";
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -64,7 +64,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
     refreshAcademicYears();
   }, []);
 
-  const isEngagementAllowed = new Date(recentFinalDate) > new Date();
+  const isEngagementAllowed = new Date(currentTerm?.finalDate) > new Date();
 
   const showDialogEdit = (selectedIdea: any) => {
     setIdea({

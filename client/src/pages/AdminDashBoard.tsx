@@ -1,12 +1,6 @@
 import React from "react";
 
-import {
-  Box,
-  Skeleton,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { Box, Skeleton, Typography, useTheme } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useAuthStore } from "../stores/useAuthStore";
 import DashboardCard from "../components/utils/DashboardCard";
@@ -19,6 +13,7 @@ import BasicPie from "../components/charts/PieChart";
 import useAdminReport from "../hooks/reports/admin/useAdminReport";
 import { DashboardPaperCard } from "../styles/customStyles";
 import WelcomeDialog from "./common/WelcomeDialog";
+import ProgressBar from "../components/charts/ProgressBar";
 
 const AdminDashBoard = () => {
   const theme = useTheme();
@@ -30,15 +25,21 @@ const AdminDashBoard = () => {
     totalStaff,
     totalDeps,
     activeTerm,
+    mostViewedLoading,
+    mostViewedData,
   } = useAdminReport();
 
   const { user } = useAuthStore();
   const [openDialog, setOpenDialog] = React.useState(false);
 
   React.useEffect(() => {
-    if (user && !sessionStorage.getItem("welcome_shown")) {
+    if (user && !sessionStorage.getItem("welcome")) {
       setOpenDialog(true);
-      sessionStorage.setItem("welcome_shown", "true");
+      let welcome = {
+        isShown: true,
+        lastLogin: user?.lastLogin,
+      };
+      sessionStorage.setItem("welcome", JSON.stringify(welcome));
     }
   }, [user]);
 
@@ -90,6 +91,17 @@ const AdminDashBoard = () => {
         </Grid>
       </Grid>
 
+      <Grid container rowSpacing={1} columnSpacing={1} mt={2}>
+        {mostViewedLoading ? (
+          <Grid item xs={12}>
+            <ProgressBar loading={mostViewedLoading} data={[]} />
+          </Grid>
+        ) : (
+          <Grid item xs={12}>
+            <ProgressBar loading={mostViewedLoading} data={mostViewedData} />
+          </Grid>
+        )}
+      </Grid>
       {loading ? (
         <Grid container rowSpacing={1} columnSpacing={2}>
           <Grid item xs={12} sm={6}>

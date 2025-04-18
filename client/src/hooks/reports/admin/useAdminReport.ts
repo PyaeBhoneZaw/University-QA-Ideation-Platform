@@ -12,6 +12,8 @@ const useAdminReport = () => {
   const [activeTerm, setActiveTerm] = React.useState(null);
   const [depPieData, setDepPieData] = React.useState([]);
   const [browserPieData, setBrowserPieData] = React.useState([]);
+  const [mostViewedLoading, setMostViewedLoading] = React.useState(false);
+  const [mostViewedData, setMostViewedData] = React.useState([]);
   const getAllAdminStats = async () => {
     setLoading(true);
     try {
@@ -40,8 +42,32 @@ const useAdminReport = () => {
     }
   };
 
+  const getMostViewedPages = async () => {
+    setMostViewedLoading(true);
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}/ideas?orderStrategy=mostViewed`,
+        {
+          withCredentials: true,
+        }
+      );
+      console.log(response?.data);
+      if (response?.data && response?.data?.success === true) {
+        //store first 5 ideas
+        const mostViewed = response?.data?.result?.ideas.slice(0, 5);
+        setMostViewedData(mostViewed);
+      }
+    } catch (error) {
+      console.error(error);
+      showErrorMessage(error);
+    } finally {
+      setMostViewedLoading(false);
+    }
+  };
+
   React.useEffect(() => {
     getAllAdminStats();
+    getMostViewedPages();
   }, []);
 
   React.useEffect(() => {
@@ -92,6 +118,8 @@ const useAdminReport = () => {
     totalStaff,
     totalDeps,
     activeTerm,
+    mostViewedLoading,
+    mostViewedData,
   };
 };
 

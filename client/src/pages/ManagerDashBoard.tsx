@@ -87,9 +87,13 @@ const ManagerDashboard: React.FC = () => {
   const [terms, setTerms] = useState<{label: string, value: string}[]>([]);
 
   React.useEffect(() => {
-    if (user && !sessionStorage.getItem("welcome_shown")) {
+    if (user && !sessionStorage.getItem("welcome")) {
       setOpenDialog(true);
-      sessionStorage.setItem("welcome_shown", "true");
+      let welcome = {
+        isShown: true,
+        lastLogin: user?.lastLogin,
+      };
+      sessionStorage.setItem("welcome", JSON.stringify(welcome));
     }
   }, [user]);
 

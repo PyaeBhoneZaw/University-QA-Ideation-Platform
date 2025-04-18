@@ -30,7 +30,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set(() => ({ user: null, token: null, session: null }));
         sessionStorage.removeItem("auth-storage");
-        sessionStorage.removeItem("welcome_shown");
+        sessionStorage.removeItem("welcome");
       },
 
       setToken: (token) =>
