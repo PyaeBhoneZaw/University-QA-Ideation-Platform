@@ -9,6 +9,7 @@ import { useCategory } from "../../categories/useCategory";
 import { useUserStore } from "../../../stores/useUserStore";
 import { User } from "../../../types/user";
 import { ReportIdeaListing } from "../../../types/idea";
+import useAcademicYears from "../../academic-years/useAcademicYears";
 
 export interface FilterState {
   categoryName?: string;
@@ -54,6 +55,10 @@ export const useManagerReport = () => {
     setStaffLoading,
     setStaffsLoading,
   } = useUserStore();
+
+  const {
+    refreshAcademicYears,
+  } = useAcademicYears();
 
   // React.useEffect(() => {
   //   fetchCategories();
@@ -188,11 +193,18 @@ export const useManagerReport = () => {
     }
   };
 
-  const getContributionTrend = async () => {
+  const getActiveAcademicYearId = async () => {
+    const years = await refreshAcademicYears();
+    const activeYear = years.find(year => year.isActive);
+    return activeYear?.id;
+  };
+
+  const getContributionTrend = async (academicYearId?: number) => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `${API_BASE_URL}/reports/qa-manager/contribution-trends/7`,
+      const yearId = academicYearId || (await getActiveAcademicYearId());
+      
+      const response = await axios.get(`${API_BASE_URL}/reports/qa-manager/contribution-trends/${yearId}`, 
         {
           withCredentials: true,
         }
