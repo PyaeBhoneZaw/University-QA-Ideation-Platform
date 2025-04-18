@@ -23,7 +23,7 @@ async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
   LEFT JOIN reported_ideas ri ON i.id = ri.idea_id
   WHERE
     i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
-    AND (ri.status IS NULL OR ri.status != 'ACCEPTED')
+    AND (ri.status IS NULL OR ri.status != 'APPROVED')
   GROUP BY d.id;
   `;
   if (!ideasByDepartment.length) {
@@ -109,12 +109,12 @@ async function getCategoryDistribution(startDate: Date, finalDate: Date) {
 export async function getQAManagerReports() {
   try {
     const activeAcademicYear = await prisma.academicYear.findFirst({
-      where: {
-        isActive: true,
-      },
       select: {
         startDate: true,
         finalDate: true,
+      },
+      orderBy: {
+        startDate: 'desc',
       },
     });
 
@@ -156,7 +156,7 @@ export async function getQAManagerReports() {
           },
           ReportedIdeas: {
             none: {
-              status: 'ACCEPTED',
+              status: 'APPROVED',
             },
           },
         },
@@ -170,7 +170,7 @@ export async function getQAManagerReports() {
           },
           ReportedIdeas: {
             none: {
-              status: 'ACCEPTED',
+              status: 'APPROVED',
             },
           },
         },
@@ -239,7 +239,9 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
       LEFT JOIN categories c ON ic.category_id = c.id
       LEFT JOIN "Vote" v ON i.id = v.idea_id
       LEFT JOIN "Comment" cm ON i.id = cm.idea_id
+      LEFT JOIN reported_ideas ri ON i.id = ri.idea_id
       WHERE i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      AND (ri.status IS NULL OR ri.status != 'APPROVED')
       GROUP BY i.id, u.fullname, d.name, d.id
     ),
     total_engagements_summary AS (

@@ -135,6 +135,13 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
     author: {
       isDisabled: false,
     },
+    ReportedIdeas: {
+      every: {
+        status: {
+          not: 'APPROVED',
+        },
+      },
+    },
   };
 
   if (query.isAnonymous) {
