@@ -11,11 +11,16 @@ const getMonthName = (date: Date) => {
 
 // Helper function to get active academic year
 async function getActiveAcademicYear() {
-  const now = new Date();
   return await prisma.academicYear.findFirst({
     where: {
-      startDate: { lte: now },
-      closureDate: { gte: now },
+      isActive: true,
+    },
+    select: {
+      id: true,
+      academicYear: true,
+      startDate: true,
+      closureDate: true,
+      finalDate: true,
     },
   });
 }
@@ -24,8 +29,16 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
   try {
     const activeAcademicYear = await getActiveAcademicYear();
     if (!activeAcademicYear) {
-      throw new Error('No active academic year found');
+      return {
+        totalStaff: 0,
+        totalIdeas: 0,
+        totalComments: 0,
+        categories: [],
+        academicYear: null,
+      };
     }
+
+    const { startDate, finalDate } = activeAcademicYear;
 
     const [totalStaff, totalIdeas, totalComments, allCategories] = await Promise.all([
       prisma.user.count({
@@ -42,22 +55,20 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
             isDeleted: false,
           },
           createdTime: {
-            gte: activeAcademicYear.startDate,
-            lte: activeAcademicYear.closureDate,
+            gte: startDate,
+            lte: finalDate,
           },
         },
       }),
       prisma.comment.count({
         where: {
-          idea: {
-            author: {
-              departmentId,
-              isDeleted: false,
-            },
-            createdTime: {
-              gte: activeAcademicYear.startDate,
-              lte: activeAcademicYear.closureDate,
-            },
+          time: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          author: {
+            departmentId,
+            isDeleted: false,
           },
         },
       }),
@@ -74,8 +85,8 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
                   isDeleted: false,
                 },
                 createdTime: {
-                  gte: activeAcademicYear.startDate,
-                  lte: activeAcademicYear.closureDate,
+                  gte: startDate,
+                  lte: finalDate,
                 },
               },
             },
@@ -145,6 +156,13 @@ export async function getContributionByAcademicYear(departmentId: number) {
   try {
     const academicYears = await prisma.academicYear.findMany({
       orderBy: { startDate: 'desc' },
+      select: {
+        id: true,
+        academicYear: true,
+        startDate: true,
+        closureDate: true,
+        finalDate: true,
+      },
     });
 
     const results = await Promise.all(
@@ -157,7 +175,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
             },
             createdTime: {
               gte: year.startDate,
-              lte: year.closureDate,
+              lte: year.finalDate,
             },
           },
           include: {
@@ -169,7 +187,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
 
         // Group by day (YYYY-MM-DD format)
         const dailyData = ideas.reduce((acc, idea) => {
-          const dateKey = idea.createdTime.toISOString().split('T')[0] as string; // Get just the date part
+          const dateKey = idea.createdTime.toISOString().split('T')[0] as string;
           
           if (!acc[dateKey]) {
             acc[dateKey] = {
@@ -209,8 +227,10 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
   try {
     const activeAcademicYear = await getActiveAcademicYear();
     if (!activeAcademicYear) {
-      throw new Error('No active academic year found');
+      return [];
     }
+
+    const { startDate, finalDate } = activeAcademicYear;
 
     return await prisma.idea.findMany({
       where: {
@@ -219,8 +239,8 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
           isDeleted: false,
         },
         createdTime: {
-          gte: activeAcademicYear.startDate,
-          lte: activeAcademicYear.closureDate,
+          gte: startDate,
+          lte: finalDate,
         },
       },
       orderBy: { createdTime: 'desc' },
@@ -267,9 +287,19 @@ export async function getStaffContributions(
   try {
     const activeAcademicYear = await getActiveAcademicYear();
     if (!activeAcademicYear) {
-      throw new Error('No active academic year found');
+      return {
+        staff: [],
+        pagination: {
+          currentPage: page,
+          perPage,
+          totalPages: 0,
+          totalStaff: 0,
+        },
+        academicYear: null,
+      };
     }
 
+    const { startDate, finalDate } = activeAcademicYear;
     const skip = (page - 1) * perPage;
     
     // Get total ideas in department for percentage calculation
@@ -280,8 +310,8 @@ export async function getStaffContributions(
           isDeleted: false,
         },
         createdTime: {
-          gte: activeAcademicYear.startDate,
-          lte: activeAcademicYear.closureDate,
+          gte: startDate,
+          lte: finalDate,
         },
       },
     });
@@ -303,18 +333,16 @@ export async function getStaffContributions(
               ideas: {
                 where: {
                   createdTime: {
-                    gte: activeAcademicYear.startDate,
-                    lte: activeAcademicYear.closureDate,
+                    gte: startDate,
+                    lte: finalDate,
                   },
                 },
               },
               comments: {
                 where: {
-                  idea: {
-                    createdTime: {
-                      gte: activeAcademicYear.startDate,
-                      lte: activeAcademicYear.closureDate,
-                    },
+                  time: {
+                    gte: startDate,
+                    lte: finalDate,
                   },
                 },
               },
@@ -323,7 +351,7 @@ export async function getStaffContributions(
         },
         orderBy: {
           ideas: {
-            _count: 'desc', // Sort by most ideas first
+            _count: 'desc',
           },
         },
         skip,
