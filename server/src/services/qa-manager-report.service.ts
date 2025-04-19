@@ -217,6 +217,7 @@ export async function getQAManagerReports() {
       categories,
       ideasWithoutComments,
       anonymousIdeas,
+      anonymousComments,
       pendingReviewIdeas,
       closureDate: closureDates?.closureDate || null,
       finalClosureDate: closureDates?.finalDate || null,
