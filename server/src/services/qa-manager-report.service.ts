@@ -130,6 +130,7 @@ export async function getQAManagerReports() {
       categories,
       ideasWithoutComments,
       anonymousIdeas,
+      anonymousComments,
       pendingReviewIdeas,
       closureDates,
       ideasByDepartment,
@@ -171,6 +172,22 @@ export async function getQAManagerReports() {
           ReportedIdeas: {
             none: {
               status: 'APPROVED',
+            },
+          },
+        },
+      }),
+      prisma.comment.count({
+        where: {
+          isAnonymous: true,
+          time: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          idea: {
+            ReportedIdeas: {
+              none: {
+                status: 'APPROVED',
+              },
             },
           },
         },
