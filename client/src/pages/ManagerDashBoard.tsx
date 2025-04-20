@@ -3,18 +3,17 @@ import {
   Grid,
   Box,
   Typography,
-  Paper,
   useTheme,
   Tabs,
   useMediaQuery,
   Tab,
   Skeleton,
 } from "@mui/material";
-import PersonIcon from "@mui/icons-material/Person";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import CategoryIcon from "@mui/icons-material/Category";
 import ForumIcon from "@mui/icons-material/Forum";
-import ThumbUpIcon from "@mui/icons-material/ThumbUp";
-
+import CommentsDisabledIcon from "@mui/icons-material/CommentsDisabled";
+import ContactSupportIcon from "@mui/icons-material/ContactSupport";
 import EventIcon from "@mui/icons-material/Event";
 import DepartmentIcon from "@mui/icons-material/Business";
 import {
@@ -37,7 +36,6 @@ import { useManagerReport } from "../hooks/reports/manager/useManagerReport";
 import useReportedIdeas from "../hooks/ideas/useReportedIdeas";
 import { useDepartment } from "../hooks/departments/useDepartment";
 import WelcomeDialog from "./common/WelcomeDialog";
-import { formatDate } from "../utils/dateUtils";
 import BasicPie from "../components/charts/PieChart";
 import DepartmentContribution from "./manager/DepartmentContribution";
 import LineChart from "../components/charts/LineChart";
@@ -68,6 +66,7 @@ const ManagerDashboard: React.FC = () => {
     reportCategories,
     ideasWithoutComments,
     anonymousIdeas,
+    anonymousComments,
     pendingReviewIdeas,
     closureDate,
     finalClosureDate,
@@ -84,7 +83,7 @@ const ManagerDashboard: React.FC = () => {
   const { fetchCategories } = useCategory();
   const { terms: academicYears, refreshAcademicYears } = useAcademicYears();
   const [openDialog, setOpenDialog] = React.useState(false);
-  const [terms, setTerms] = useState<{label: string, value: string}[]>([]);
+  const [terms, setTerms] = useState<{ label: string; value: string }[]>([]);
 
   React.useEffect(() => {
     if (user && !sessionStorage.getItem("welcome")) {
@@ -103,9 +102,9 @@ const ManagerDashboard: React.FC = () => {
 
   React.useEffect(() => {
     if (academicYears.length > 0) {
-      const formattedTerms = academicYears.map(year => ({
-        label: year.academicYear, 
-        value: year.id.toString()
+      const formattedTerms = academicYears.map((year) => ({
+        label: year.academicYear,
+        value: year.id.toString(),
       }));
       setTerms(formattedTerms);
     }
@@ -137,12 +136,10 @@ const ManagerDashboard: React.FC = () => {
     console.log("Filters changed:", newFilters);
   };
 
-
   const handleTermChange = (termValue: string) => {
     const academicYearId = parseInt(termValue, 10);
     getContributionTrend(academicYearId);
   };
-  
 
   const getDatasetForTerm = () => {
     return contributionTrend.map((item) => ({
@@ -203,7 +200,7 @@ const ManagerDashboard: React.FC = () => {
 
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
-            icon={ThumbUpIcon}
+            icon={CommentsDisabledIcon}
             value={ideasWithoutComments}
             label="Ideas without comments"
             color={theme.palette.success.main}
@@ -215,10 +212,21 @@ const ManagerDashboard: React.FC = () => {
         {/* More Specific QA Manager Data */}
         <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
-            icon={PersonIcon}
+            icon={VisibilityOffIcon}
             value={anonymousIdeas}
             label="Anonymous Ideas"
             color={theme.palette.warning.main}
+            isTermCard={false}
+            loading={loading}
+          />
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={4} lg={3}>
+          <DashboardCard
+            icon={ContactSupportIcon}
+            value={anonymousComments}
+            label="Anonymous Comments"
+            color={theme.palette.info.light}
             isTermCard={false}
             loading={loading}
           />
@@ -235,7 +243,7 @@ const ManagerDashboard: React.FC = () => {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        {/* <Grid item xs={12} sm={6} md={4} lg={3}>
           <DashboardCard
             icon={EventIcon}
             value={formatDateToDDMMYY(closureDate)}
@@ -244,7 +252,7 @@ const ManagerDashboard: React.FC = () => {
             isTermCard={true}
             loading={loading}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12} sm={6} md={8} lg={3}>
           <DashboardCard

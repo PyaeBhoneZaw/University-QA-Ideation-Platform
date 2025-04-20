@@ -28,6 +28,7 @@ export const useManagerReport = () => {
   const [reportCategories, setReportCategories] = React.useState(0);
   const [ideasWithoutComments, setIdeasWithoutComments] = React.useState(0);
   const [anonymousIdeas, setAnonymousIdeas] = React.useState(0);
+  const [anonymousComments, setAnonymousComments] = React.useState(0);
   const [pendingReviewIdeas, setPendingReviewIdeas] = React.useState(0);
   const [closureDate, setClosureDate] = React.useState("");
   const [finalClosureDate, setFinalClosureDate] = React.useState("");
@@ -56,9 +57,7 @@ export const useManagerReport = () => {
     setStaffsLoading,
   } = useUserStore();
 
-  const {
-    refreshAcademicYears,
-  } = useAcademicYears();
+  const { refreshAcademicYears } = useAcademicYears();
 
   // React.useEffect(() => {
   //   fetchCategories();
@@ -177,6 +176,7 @@ export const useManagerReport = () => {
         setActiveDepartments(response?.data?.result?.activeDepartments);
         setIdeasWithoutComments(response?.data?.result?.ideasWithoutComments);
         setAnonymousIdeas(response?.data?.result?.anonymousIdeas);
+        setAnonymousComments(response?.data?.result?.anonymousComments);
         setPendingReviewIdeas(response?.data?.result?.pendingReviewIdeas);
         setClosureDate(response?.data?.result?.closureDate);
         setFinalClosureDate(response?.data?.result?.finalClosureDate);
@@ -195,7 +195,7 @@ export const useManagerReport = () => {
 
   const getActiveAcademicYearId = async () => {
     const years = await refreshAcademicYears();
-    const activeYear = years.find(year => year.isActive);
+    const activeYear = years.find((year) => year.isActive);
     return activeYear?.id;
   };
 
@@ -203,8 +203,9 @@ export const useManagerReport = () => {
     setLoading(true);
     try {
       const yearId = academicYearId || (await getActiveAcademicYearId());
-      
-      const response = await axios.get(`${API_BASE_URL}/reports/qa-manager/contribution-trends/${yearId}`, 
+
+      const response = await axios.get(
+        `${API_BASE_URL}/reports/qa-manager/contribution-trends/${yearId}`,
         {
           withCredentials: true,
         }
@@ -405,6 +406,7 @@ export const useManagerReport = () => {
     reportCategories,
     ideasWithoutComments,
     anonymousIdeas,
+    anonymousComments,
     pendingReviewIdeas,
     closureDate,
     finalClosureDate,
