@@ -317,6 +317,7 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
 // Main Component
 const TermsForm: React.FC = () => {
   const [content, setContent] = useState("");
+  const [lastSavedContent, setLastSavedContent] = useState("");
   const [error, setError] = useState("");
   const [isFetching, setIsFetching] = useState(true);
   const {
@@ -374,18 +375,29 @@ const TermsForm: React.FC = () => {
 
   const handleReset = () => {
     if (editor) {
-      editor.commands.setContent(htmlContent || defaultText);
-      setContent(htmlContent || defaultText);
+      // Use lastSavedContent if available, otherwise fall back to htmlContent
+      const contentToReset = lastSavedContent || htmlContent || defaultText;
+      editor.commands.setContent(contentToReset);
+      setContent(contentToReset);
       setError("");
     }
   };
 
   const handleSubmit = async () => {
-    if (!content || content.trim() === "<p></p>") {
+    const isEmpty = !content || 
+                   content.trim() === "<p></p>" || 
+                   content.trim() === "<p><br></p>" ||
+                   editor?.isEmpty;
+    
+    if (isEmpty) {
       setError("Content is required");
+      editor?.commands.focus();
       return;
     }
+    
+    setError("");
     await postTermsContent(content);
+    setLastSavedContent(content);
   };
 
   return (
@@ -447,7 +459,7 @@ const TermsForm: React.FC = () => {
             <EditorContent editor={editor} className="prosemirror-editor" />
           </Box>
           {error && (
-            <Typography color="error" mt={2}>
+            <Typography color="error" mt={2} sx={{textAlign: "center"}}>
               {error}
             </Typography>
           )}
