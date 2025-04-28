@@ -3,7 +3,7 @@ import {
   getQACoordinatorSummaryStats,
   getContributionByAcademicYear,
   getRecentIdeas,
-  getStaffContributions,
+  getStaffContributionsByAcademicYear,
 } from '../services/report-qa-coordinator.service';
 import { GetQACoordinatorReportsSchema } from '../schemas/report-qa-coordinator.schema';
 
@@ -34,14 +34,10 @@ export const getAllQACoordinatorReportsHandler = handler(async (req, res) => {
 
 export const getStaffContributionsHandler = handler(async (req, res) => {
   const departmentId = req.user.departmentId;
-  const { page = 1, perPage = 8 } = req.query as GetQACoordinatorReportsSchema;
-  
-  const result = await getStaffContributions(
-    departmentId,
-    page,
-    perPage
-  );
-  
+  const { academicYearId } = req.query as { academicYearId?: number };
+
+  const result = await getStaffContributionsByAcademicYear(departmentId, academicYearId ? Number(academicYearId) : undefined);
+
   res.json({
     success: true,
     result,

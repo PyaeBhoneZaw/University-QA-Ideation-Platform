@@ -279,122 +279,120 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
   }
 }
 
-export async function getStaffContributions(
-  departmentId: number,
-  page: number = 1,
-  perPage: number = 8
-) {
+export async function getStaffContributionsByAcademicYear(departmentId: number, academicYearId?: number) {
   try {
-    const activeAcademicYear = await getActiveAcademicYear();
-    if (!activeAcademicYear) {
-      return {
-        staff: [],
-        pagination: {
-          currentPage: page,
-          perPage,
-          totalPages: 0,
-          totalStaff: 0,
-        },
-        academicYear: null,
-      };
-    }
+    let academicYears;
 
-    const { startDate, finalDate } = activeAcademicYear;
-    const skip = (page - 1) * perPage;
-    
-    // Get total ideas in department for percentage calculation
-    const totalIdeas = await prisma.idea.count({
-      where: {
-        author: {
-          departmentId,
-          isDeleted: false,
-        },
-        createdTime: {
-          gte: startDate,
-          lte: finalDate,
-        },
-      },
-    });
-
-    const [staffMembers, totalStaff] = await Promise.all([
-      prisma.user.findMany({
-        where: {
-          departmentId,
-          role: ROLES.STAFF,
-          isDeleted: false,
-        },
+    if (academicYearId) {
+      academicYears = await prisma.academicYear.findMany({
+        where: { id: academicYearId },
+        orderBy: { startDate: 'desc' },
         select: {
           id: true,
-          fullname: true,
-          email: true,
-          lastLogin: true,
-          _count: {
-            select: {
-              ideas: {
-                where: {
-                  createdTime: {
-                    gte: startDate,
-                    lte: finalDate,
-                  },
-                },
-              },
-              comments: {
-                where: {
-                  time: {
-                    gte: startDate,
-                    lte: finalDate,
-                  },
-                },
-              },
-            },
-          },
+          academicYear: true,
+          startDate: true,
+          closureDate: true,
+          finalDate: true,
         },
-        orderBy: {
-          ideas: {
-            _count: 'desc',
-          },
+      });
+    } else {
+      academicYears = await prisma.academicYear.findMany({
+        orderBy: { startDate: 'desc' },
+        select: {
+          id: true,
+          academicYear: true,
+          startDate: true,
+          closureDate: true,
+          finalDate: true,
         },
-        skip,
-        take: perPage,
-      }),
-      prisma.user.count({
-        where: {
-          departmentId,
-          role: ROLES.STAFF,
-          isDeleted: false,
-        },
-      }),
-    ]);
+      });
+    }
 
-    // Format the response
-    const staffContributions = staffMembers.map(staff => {
-      const contributionPercentage = totalIdeas > 0 
-        ? (staff._count.ideas / totalIdeas) * 100 
-        : 0;
+    if (!academicYears.length) {
+      return [];
+    }
 
-      return {
-        id: staff.id,
-        name: staff.fullname,
-        email: staff.email,
-        lastLogin: staff.lastLogin,
-        ideaCount: staff._count.ideas,
-        commentCount: staff._count.comments,
-        contributionPercentage,
-      };
+    const departmentStaff = await prisma.user.findMany({
+      where: {
+        departmentId,
+        role: ROLES.STAFF,
+        isDeleted: false,
+      },
+      select: {
+        id: true,
+        fullname: true,
+        email: true,
+      },
     });
 
-    return {
-      staff: staffContributions,
-      pagination: {
-        currentPage: page,
-        perPage,
-        totalPages: Math.ceil(totalStaff / perPage),
-        totalStaff,
-      },
-      academicYear: activeAcademicYear.academicYear,
-    };
+    const results = await Promise.all(
+      academicYears.map(async (year) => {
+        const totalIdeas = await prisma.idea.count({
+          where: {
+            author: {
+              departmentId,
+              isDeleted: false,
+            },
+            createdTime: {
+              gte: year.startDate,
+              lte: year.finalDate,
+            },
+          },
+        });
+
+        const staffContributions = await Promise.all(
+          departmentStaff.map(async (staff) => {
+            const [ideas, comments] = await Promise.all([
+              prisma.idea.count({
+                where: {
+                  authorId: staff.id,
+                  createdTime: {
+                    gte: year.startDate,
+                    lte: year.finalDate,
+                  },
+                },
+              }),
+              prisma.comment.count({
+                where: {
+                  authorId: staff.id,
+                  time: {
+                    gte: year.startDate,
+                    lte: year.finalDate,
+                  },
+                },
+              }),
+            ]);
+
+            if (ideas > 0 || comments > 0) {
+              return {
+                staffId: staff.id,
+                name: staff.fullname,
+                email: staff.email,
+                ideaCount: ideas,
+                commentCount: comments,
+                contributionPercentage: totalIdeas > 0 ? (ideas / totalIdeas) * 100 : 0,
+              };
+            } else {
+              return null;
+            }
+          })
+        );
+
+        const filteredStaffContributions = staffContributions.filter((item) => item !== null);
+
+        return {
+          academicYear: year.academicYear,
+          startDate: year.startDate,
+          closureDate: year.closureDate,
+          staffContributions: filteredStaffContributions.sort((a, b) => b.ideaCount - a.ideaCount),
+        };
+      })
+    );
+
+    return results;
   } catch (error) {
-    logger.error(error, 'Error getting staff contributions');
+    logger.error(error, 'Error getting staff contributions by academic year');
     throw error;
   }
 }
+
