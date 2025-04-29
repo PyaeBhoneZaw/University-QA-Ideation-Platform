@@ -2,38 +2,54 @@ import React from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../../utils/apiConfig";
 import { showErrorMessage } from "../../../utils/toastUtils";
-import { set } from "date-fns";
+import useAcademicYears from "../../academic-years/useAcademicYears";
+
+interface StaffContribution {
+  staffId: number;
+  name: string;
+  email: string;
+  ideaCount: number;
+  commentCount: number;
+  contributionPercentage: number;
+  lastLogin?: string;
+}
+
+interface AcademicYearContribution {
+  academicYear: string;
+  startDate: string;
+  closureDate: string;
+  staffContributions: StaffContribution[];
+}
 
 const useCoorReport = () => {
   const [loading, setLoading] = React.useState(false);
-  const [totalIdeas, setTotalIdeas] = React.useState(null);
-  const [recentIdeas, setRecentIdeas] = React.useState(null);
-  const [totalStaffs, setTotalStaffs] = React.useState(null);
-  const [totalComments, setTotalComments] = React.useState(null);
-  const [categoryStats, setCategoryStats] = React.useState(null);
-  const [categoryPieData, setCategoryPieData] = React.useState([]);
-  const [staffContribution, setStaffContribution] = React.useState(null);
-  const [contributeData, setContributeData] = React.useState([]);
+  const [totalIdeas, setTotalIdeas] = React.useState<number | null>(null);
+  const [recentIdeas, setRecentIdeas] = React.useState<any[] | null>(null);
+  const [totalStaffs, setTotalStaffs] = React.useState<number | null>(null);
+  const [totalComments, setTotalComments] = React.useState<number | null>(null);
+  const [categoryStats, setCategoryStats] = React.useState<any[] | null>(null);
+  const [categoryPieData, setCategoryPieData] = React.useState<any[]>([]);
+  const [staffContributions, setStaffContributions] = React.useState<AcademicYearContribution[] | null>(null);
+  const [contributeData, setContributeData] = React.useState<any[]>([]);
+
+  const { refreshAcademicYears } = useAcademicYears();
 
   const getAllCoorStats = async () => {
     setLoading(true);
     try {
       const response = await axios.get(
         `${API_BASE_URL}/reports/qa-coordinator/all`,
-        {
-          withCredentials: true,
-        }
+        { withCredentials: true }
       );
-      console.log(response?.data);
-      if (response?.data && response?.data?.success === true) {
-        console.log("Response", response);
-        setTotalStaffs(response?.data?.result?.summary?.totalStaff);
-        setTotalIdeas(response?.data?.result?.summary?.totalIdeas);
-        setTotalComments(response?.data?.result?.summary?.totalComments);
-        let categories = response?.data?.result?.summary?.categories;
-        setCategoryStats(categories);
-        setContributeData(response?.data?.result?.contributions);
-        setRecentIdeas(response?.data?.result?.recentIdeas);
+      
+      if (response?.data?.success) {
+        const data = response.data.result;
+        setTotalStaffs(data?.summary?.totalStaff || 0);
+        setTotalIdeas(data?.summary?.totalIdeas || 0);
+        setTotalComments(data?.summary?.totalComments || 0);
+        setCategoryStats(data?.summary?.categories || []);
+        setContributeData(data?.contributions || []);
+        setRecentIdeas(data?.recentIdeas || []);
       }
     } catch (error) {
       showErrorMessage(error);
@@ -42,18 +58,25 @@ const useCoorReport = () => {
     }
   };
 
-  const getStaffContribution = async () => {
+  const getActiveAcademicYearId = async () => {
+    const years = await refreshAcademicYears();
+    const activeYear = years.find(year => year.isActive);
+    return activeYear?.id;
+  };
+
+  const getStaffContributions = async (academicYearId?: number) => {
     setLoading(true);
     try {
+      const yearId = academicYearId || (await getActiveAcademicYearId());
+      if (!yearId) return;
+
       const response = await axios.get(
-        `${API_BASE_URL}/reports/qa-coordinator/staff-contributions`,
-        {
-          withCredentials: true,
-        }
+        `${API_BASE_URL}/reports/qa-coordinator/staff-contributions?academicYearId=${yearId}`,
+        { withCredentials: true }
       );
-      console.log(response?.data);
-      if (response?.data && response?.data?.success === true) {
-        setStaffContribution(response?.data?.result?.staff);
+
+      if (response?.data?.success) {
+        setStaffContributions(response.data.result);
       }
     } catch (error) {
       showErrorMessage(error);
@@ -64,21 +87,17 @@ const useCoorReport = () => {
 
   React.useEffect(() => {
     getAllCoorStats();
-    getStaffContribution();
+    getStaffContributions();
   }, []);
 
   React.useEffect(() => {
-    if (categoryStats && categoryStats.length > 0) {
+    if (categoryStats?.length) {
       const transformedData = categoryStats.map((category) => ({
         id: category.id,
         value: Number(parseFloat(category.percentage).toFixed(2)),
-        label: `${category.name}`,
+        label: category.name,
       }));
-      setCategoryPieData((prev) =>
-        JSON.stringify(prev) !== JSON.stringify(transformedData)
-          ? transformedData
-          : prev
-      );
+      setCategoryPieData(transformedData);
     }
   }, [categoryStats]);
 
@@ -91,7 +110,9 @@ const useCoorReport = () => {
     categoryStats,
     categoryPieData,
     contributeData,
-    staffContribution,
+    staffContributions,
+    getStaffContributions,
+    refreshStaffContributions: getStaffContributions
   };
 };
 

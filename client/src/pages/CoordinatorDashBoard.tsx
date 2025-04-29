@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Box,
   Skeleton,
@@ -40,14 +40,18 @@ const CoordinatorDashBoard = () => {
     totalComments,
     categoryPieData,
     contributeData,
-    staffContribution,
+    staffContributions,
+    getStaffContributions,
   } = useCoorReport();
+
+  React.useEffect(() => {
+    getStaffContributions();
+  }, []);
 
   const terms = contributeData?.byAcademicYear?.map(year => ({
     label: year.academicYear,
     value: year.academicYear,
   })) || [];
-  
 
   const getDatasetForTerm = (termValue: string) => {
     const academicYearData = contributeData?.byAcademicYear?.find(
@@ -68,7 +72,12 @@ const CoordinatorDashBoard = () => {
       }));
   };
 
-  return (
+  const handleTermChange = (termValue: string) => {
+    const academicYearId = parseInt(termValue, 10);
+    getStaffContributions(academicYearId);
+  };
+
+  return (  
     <React.Fragment>
       <Box display="flex" gap={1} mb={3} mt={2}>
         <Typography variant={"h5"} color="secondary">
@@ -184,10 +193,10 @@ const CoordinatorDashBoard = () => {
         )}
 
         <Grid item xs={12} sm={12} md={12} lg={12}>
-          <StaffContributionReport
-            staffs={staffContribution}
-            staffLoading={loading}
-          />
+        <StaffContributionReport
+          academicYears={staffContributions || []}
+          loading={loading}
+        />
         </Grid>
       </Grid>
     </React.Fragment>
