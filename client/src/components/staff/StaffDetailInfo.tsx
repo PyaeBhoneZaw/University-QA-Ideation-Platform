@@ -17,6 +17,7 @@ import CloseIcon from "@mui/icons-material/Close";
 
 import { User } from "../../types/user";
 import { ProfileField } from "../utils/ProfileField";
+import { formatdate } from "../../utils/dateUtils";
 
 interface StaffDetailModalProps {
   open: boolean;
@@ -173,7 +174,7 @@ const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
           {staff?.lastLogin && (
             <ProfileField
               label="Last Login"
-              value="sample date"
+              value={formatdate(staff?.lastLogin)}
               isMobile={isMobile}
             />
           )}

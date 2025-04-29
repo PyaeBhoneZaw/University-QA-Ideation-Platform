@@ -109,7 +109,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, currentUserId }) => {
               {idea?.isAnonymous ? (
                 <VisibilityOff />
               ) : (
-                user?.fullname.slice(0, 1)
+                idea?.author?.fullname.slice(0, 1)
               )}
             </Avatar>
             <Box>
