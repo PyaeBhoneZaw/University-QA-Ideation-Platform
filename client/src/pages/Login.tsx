@@ -63,9 +63,8 @@ const Login = () => {
           <Box
             display="flex"
             flexDirection={"column"}
-            alignItems="start"
-            justifyContent="flex-start"
-            mb={2}
+            alignItems="center"
+            justifyContent="center"
           >
             {/* <img
               src={logo}
@@ -74,10 +73,13 @@ const Login = () => {
             /> */}
             <Typography
               variant="h2"
-              color="info.dark"
+              color="secondary.light"
               fontWeight="bold"
               gutterBottom
-              mb={2}
+              //bgcolor={"secondary.main"}
+              borderRadius={0.5}
+              px={2}
+              py={1}
             >
               LOGO
             </Typography>
