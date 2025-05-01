@@ -75,8 +75,9 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
 
   const latestTerm = useMemo(() => {
     if (!academicYears.length) return null;
-    return [...academicYears].sort((a, b) => 
-      new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+    return [...academicYears].sort(
+      (a, b) =>
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
     )[0];
   }, [academicYears]);
 
@@ -103,16 +104,17 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
   const itemsPerPage = 10;
 
   const availableTerms = useMemo(() => {
-    return academicYears.map(year => ({
+    return academicYears.map((year) => ({
       label: year.academicYear,
       value: year.academicYear,
     }));
   }, [academicYears]);
 
-
   const filteredStaffs = useMemo(() => {
     if (!selectedTerm) return [];
-    const selectedYear = academicYears.find(year => year.academicYear === selectedTerm);
+    const selectedYear = academicYears.find(
+      (year) => year.academicYear === selectedTerm
+    );
     return selectedYear?.staffContributions || [];
   }, [selectedTerm, academicYears]);
 
@@ -145,28 +147,31 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
   const totalPages = Math.ceil(filteredStaffs.length / itemsPerPage);
 
   const handleSort = (field: typeof sortConfig.field) => {
-    setSortConfig(prev => ({
+    setSortConfig((prev) => ({
       field,
-      direction: prev.field === field && prev.direction === "asc" ? "desc" : "asc",
+      direction:
+        prev.field === field && prev.direction === "asc" ? "desc" : "asc",
     }));
   };
-  
 
   return (
     <DashboardPaperCard sx={{ p: 3, mt: 2 }}>
       <Box sx={{ mb: 2 }}>
-        <Box sx={{
-          display: "flex",
-          flexDirection: isMobile ? "column" : "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 2,
-        }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: isMobile ? "column" : "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
           <Typography variant="h6">Contribution Report by Staff</Typography>
 
           {availableTerms.length > 0 && (
             <FormControl size="small" sx={{ minWidth: 120 }}>
-              <InputLabel sx={{ color: theme.palette.grey[400] }}
+              <InputLabel
+                sx={{ color: theme.palette.grey[400] }}
                 color="secondary"
               >
                 Academic Term
@@ -177,7 +182,7 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                 label="Academic Term"
                 color="secondary"
               >
-                {availableTerms.map(term => (
+                {availableTerms.map((term) => (
                   <MenuItem key={term.value} value={term.value}>
                     {term.label}
                   </MenuItem>
@@ -191,7 +196,12 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
       {loading ? (
         <SkeletonTable rows={5} columns={6} />
       ) : filteredStaffs.length === 0 ? (
-        <Typography variant="body1" color="textSecondary" sx={{ p: 2 }}>
+        <Typography
+          variant="body1"
+          sx={{
+            color: theme.palette.grey[400],
+          }}
+        >
           No staff contribution data available
         </Typography>
       ) : (
@@ -255,14 +265,30 @@ const StaffContributionReport: React.FC<StaffContributionReportProps> = ({
                   <TableRow key={staff.staffId}>
                     <BodyTableCell>{staff.name}</BodyTableCell>
                     <BodyTableCell>{staff.email}</BodyTableCell>
-                    <BodyTableCell align="center">{staff.ideaCount}</BodyTableCell>
-                    <BodyTableCell align="center">{staff.commentCount}</BodyTableCell>
+                    <BodyTableCell align="center">
+                      {staff.ideaCount}
+                    </BodyTableCell>
+                    <BodyTableCell align="center">
+                      {staff.commentCount}
+                    </BodyTableCell>
                     <BodyTableCell align="center">
                       <EngagementChip
                         label={`${Math.round(staff.contributionPercentage)}%`}
                         sx={{
-                          color: theme.palette[getStaffEngagementColor(staff.contributionPercentage)].main,
-                          bgcolor: alpha(theme.palette[getStaffEngagementColor(staff.contributionPercentage)].main, 0.2),
+                          color:
+                            theme.palette[
+                              getStaffEngagementColor(
+                                staff.contributionPercentage
+                              )
+                            ].main,
+                          bgcolor: alpha(
+                            theme.palette[
+                              getStaffEngagementColor(
+                                staff.contributionPercentage
+                              )
+                            ].main,
+                            0.2
+                          ),
                         }}
                       />
                     </BodyTableCell>

@@ -56,7 +56,9 @@ const RecentIdeas: React.FC<RecentIdeasProps> = ({
     return (
       <Box sx={{ p: 2 }}>
         <Typography variant="h6">Recent Ideas</Typography>
-        <Typography sx={{ mt: 2 }}>No recent ideas found</Typography>
+        <Typography sx={{ mt: 2, color: theme.palette.grey[400] }}>
+          No recent ideas found
+        </Typography>
       </Box>
     );
   }

@@ -261,8 +261,19 @@ export const useManagerReport = () => {
       window.URL.revokeObjectURL(url);
       showSuccessMessage("Ideas and attachments downloaded!");
     } catch (error) {
-      console.error("Download failed:", error);
-      showErrorMessage(error);
+      if (error.response && error.response.status === 403) {
+        const blob = error.response.data;
+        const text = await blob.text();
+        try {
+          const json = JSON.parse(text);
+          showErrorMessage(json.message);
+        } catch (e) {
+          console.error("Failed to parse error blob:", e);
+        }
+      } else {
+        showErrorMessage(error);
+        console.error("General error:", error.message);
+      }
     } finally {
       setExportInProgress(false);
     }
