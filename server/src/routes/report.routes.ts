@@ -7,6 +7,7 @@ import {
   getAllAdminReportsHandler,
   getAllManagerReportsHandler,
   getManagerIdeaListingsHandler,
+  getContributionTrendsHandler,
 } from '../handlers/report.handlers';
 import { authenticate } from '../middlewares/authenticate.middleware';
 
@@ -32,6 +33,12 @@ router.get(
   '/qa-manager/idea-listings',
   authorize('qa-manager-reports:*'),
   getManagerIdeaListingsHandler,
+);
+
+router.get(
+  '/qa-manager/contribution-trends/:academicYearId',
+  authorize('qa-manager-reports:*'),
+  getContributionTrendsHandler,
 );
 
 export default router;

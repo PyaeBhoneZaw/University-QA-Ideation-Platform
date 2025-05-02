@@ -7,16 +7,12 @@ export class ApplicationState {
   private constructor(private currentAcademicYear?: AcademicYear) {}
 
   public static async getInstance(): Promise<ApplicationState> {
-    if (!ApplicationState.instance) {
-      const academicYear = await prisma.academicYear.findFirst({
-        orderBy: {
-          startDate: 'desc',
-        },
-      });
-      ApplicationState.instance = new ApplicationState(
-        academicYear || undefined,
-      );
-    }
+    const academicYear = await prisma.academicYear.findFirst({
+      orderBy: {
+        startDate: 'desc',
+      },
+    });
+    ApplicationState.instance = new ApplicationState(academicYear || undefined);
     return ApplicationState.instance;
   }
 

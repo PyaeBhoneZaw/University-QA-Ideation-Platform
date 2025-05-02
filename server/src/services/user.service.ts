@@ -42,7 +42,6 @@ export const updateUserLoginInfo = async (userId: number) => {
   return updatedUser;
 };
 
-
 export const getUsers = async (
   query: GetUsersSchema,
   user: { departmentId: number; role: Role },
@@ -72,8 +71,8 @@ export const getUsers = async (
   const [users, totalCount] = await Promise.all([
     prisma.user.findMany({
       where,
-      take: query.limit,
-      skip: query.offset,
+      // take: query.limit,
+      // skip: query.offset,
       ...userValidator,
     }),
     prisma.user.count({ where }),
@@ -96,32 +95,7 @@ export const createUser = async (data: CreateUserSchema) => {
     throw new UserWithSameEmailError(data.fullname);
   }
 
-  if (data.role === ROLES.QA_COOR) {
-    const qaCoorWithSameDep = await prisma.user.findFirst({
-      where: {
-        department: { id: data.departmentId },
-        role: ROLES.QA_COOR,
-      },
-    });
-
-    if (qaCoorWithSameDep) {
-      throw new AppError(
-        'QA Coordinator already exists in this department',
-        409,
-      );
-    }
-  }
-
-  if (data.role === ROLES.QA_MANAGER) {
-    const qaManager = await prisma.user.findFirst({
-      where: {
-        role: ROLES.QA_MANAGER,
-      },
-    });
-    if (qaManager) {
-      throw new AppError('QA Manager already exists', 409);
-    }
-  }
+  await checkRole(data);
 
   const hashedPassword = await hashPassword(data.password);
 
@@ -150,6 +124,7 @@ export const editUser = async (id: number, data: CreateUserSchema) => {
   if (!user) {
     throw new AppError('User not found', 404);
   }
+  await checkRole(data);
 
   const updatedUser = await prisma.user.update({
     where: {
@@ -205,10 +180,10 @@ export const blockUser = async (id: number) => {
     throw new AppError('User not found', 404);
   }
 
-  await prisma.user.update({
-    where: { id },
-    data: { isBlocked: true },
-  });
+  // await prisma.user.update({
+  //   where: { id },
+  //   data: { isBlocked: true },
+  // });
 };
 
 export const unblockUser = async (id: number) => {
@@ -219,10 +194,10 @@ export const unblockUser = async (id: number) => {
     throw new AppError('User not found', 404);
   }
 
-  await prisma.user.update({
-    where: { id },
-    data: { isBlocked: false },
-  });
+  // await prisma.user.update({
+  //   where: { id },
+  //   data: { isBlocked: false },
+  // });
 };
 
 export const disableUser = async (id: number) => {
@@ -256,4 +231,33 @@ async function assertUser(id: number) {
     throw new AppError('User not found', 404);
   }
   return user;
+}
+
+async function checkRole(data: { role: string; departmentId: number }) {
+  if (data.role === ROLES.QA_COOR) {
+    const qaCoorWithSameDep = await prisma.user.findFirst({
+      where: {
+        department: { id: data.departmentId },
+        role: ROLES.QA_COOR,
+      },
+    });
+
+    if (qaCoorWithSameDep) {
+      throw new AppError(
+        'QA Coordinator already exists in this department',
+        409,
+      );
+    }
+  }
+
+  if (data.role === ROLES.QA_MANAGER) {
+    const qaManager = await prisma.user.findFirst({
+      where: {
+        role: ROLES.QA_MANAGER,
+      },
+    });
+    if (qaManager) {
+      throw new AppError('QA Manager already exists', 409);
+    }
+  }
 }

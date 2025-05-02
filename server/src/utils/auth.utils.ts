@@ -46,6 +46,7 @@ export const rules: Record<Role, Permission[]> = {
     'staff:block',
     'staff:disable',
     'qa-manager-reports:*',
+    'academicYear:read',
   ],
   ADMIN: [
     'idea:read',

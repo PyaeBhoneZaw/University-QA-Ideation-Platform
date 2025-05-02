@@ -1,5 +1,6 @@
 import prisma from '../prisma';
 import { pinoLogger } from '../utils/logger';
+import { Prisma } from '@prisma/client';
 
 const logger = pinoLogger.child({ context: 'qa-manager-report-service' });
 
@@ -19,8 +20,10 @@ async function getIdeasByDepartment(startDate: Date, finalDate: Date) {
     "users" u ON d.id = u.department_id
   LEFT JOIN
     "ideas" i ON u.id = i."Author_Id"
+  LEFT JOIN reported_ideas ri ON i.id = ri.idea_id
   WHERE
     i."Created_Time" >= ${startDate} AND i."Created_Time" <= ${finalDate}
+    AND (ri.status IS NULL OR ri.status != 'APPROVED')
   GROUP BY d.id;
   `;
   if (!ideasByDepartment.length) {
@@ -106,12 +109,12 @@ async function getCategoryDistribution(startDate: Date, finalDate: Date) {
 export async function getQAManagerReports() {
   try {
     const activeAcademicYear = await prisma.academicYear.findFirst({
-      where: {
-        isActive: true,
-      },
       select: {
         startDate: true,
         finalDate: true,
+      },
+      orderBy: {
+        startDate: 'desc',
       },
     });
 
@@ -127,25 +130,66 @@ export async function getQAManagerReports() {
       categories,
       ideasWithoutComments,
       anonymousIdeas,
+      anonymousComments,
       pendingReviewIdeas,
       closureDates,
       ideasByDepartment,
       contributorsByDepartment,
       categoryDistribution,
     ] = await Promise.all([
-      prisma.idea.count(),
+      prisma.idea.count({
+        where: { createdTime: { gte: startDate, lte: finalDate } },
+      }),
       prisma.department.count(),
-      prisma.category.count(),
+      prisma.category.count({
+        where: {
+          isDeleted: false,
+        },
+      }),
       prisma.idea.count({
         where: {
           comments: {
             none: {},
+          },
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          ReportedIdeas: {
+            none: {
+              status: 'APPROVED',
+            },
           },
         },
       }),
       prisma.idea.count({
         where: {
           isAnonymous: true,
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          ReportedIdeas: {
+            none: {
+              status: 'APPROVED',
+            },
+          },
+        },
+      }),
+      prisma.comment.count({
+        where: {
+          isAnonymous: true,
+          time: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          idea: {
+            ReportedIdeas: {
+              none: {
+                status: 'APPROVED',
+              },
+            },
+          },
         },
       }),
       prisma.reportedIdeas.count({
@@ -173,6 +217,7 @@ export async function getQAManagerReports() {
       categories,
       ideasWithoutComments,
       anonymousIdeas,
+      anonymousComments,
       pendingReviewIdeas,
       closureDate: closureDates?.closureDate || null,
       finalClosureDate: closureDates?.finalDate || null,
@@ -212,7 +257,9 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
       LEFT JOIN categories c ON ic.category_id = c.id
       LEFT JOIN "Vote" v ON i.id = v.idea_id
       LEFT JOIN "Comment" cm ON i.id = cm.idea_id
+      LEFT JOIN reported_ideas ri ON i.id = ri.idea_id
       WHERE i."Created_Time" BETWEEN ${startDate} AND ${finalDate}
+      AND (ri.status IS NULL OR ri.status != 'APPROVED')
       GROUP BY i.id, u.fullname, d.name, d.id
     ),
     total_engagements_summary AS (
@@ -241,4 +288,58 @@ export async function getIdeaListings(startDate: Date, finalDate: Date) {
     return [];
   }
   return ideaListings;
+}
+
+export async function getContributionTrends(academicYearId: number) {
+  const academicYear = await prisma.academicYear.findUnique({
+    where: { id: academicYearId },
+    select: { startDate: true, finalDate: true },
+  });
+
+  if (!academicYear) {
+    throw new Error('Academic year not found');
+  }
+
+  const { startDate, finalDate } = academicYear;
+
+  logger.info(
+    { startDate, finalDate },
+    'Fetching contribution trends for academic year',
+  );
+
+  const dailyContributions: {
+    date: Date;
+    ideaCount: number;
+    commentCount: number;
+  }[] = await prisma.$queryRaw`
+    WITH date_series AS (
+      SELECT generate_series(${startDate}::date, ${finalDate}::date, '1 day'::interval) AS date
+    ),
+    daily_ideas AS (
+      SELECT 
+        DATE(i."Created_Time") AS date,
+        COUNT(i.id)::INT AS idea_count
+      FROM ideas i
+      WHERE i."Created_Time"::date BETWEEN ${startDate}::date AND ${finalDate}::date
+      GROUP BY DATE(i."Created_Time")
+    ),
+    daily_comments AS (
+      SELECT 
+        DATE(c.time) AS date,
+        COUNT(c.id)::INT AS comment_count
+      FROM "Comment" c
+      WHERE c.time::date BETWEEN ${startDate}::date AND ${finalDate}::date
+      GROUP BY DATE(c.time)
+    )
+    SELECT 
+      ds.date::date,
+      COALESCE(di.idea_count, 0) AS "ideaCount",
+      COALESCE(dc.comment_count, 0) AS "commentCount"
+    FROM date_series ds
+    LEFT JOIN daily_ideas di ON ds.date = di.date
+    LEFT JOIN daily_comments dc ON ds.date = dc.date
+    ORDER BY ds.date::date;
+  `;
+
+  return dailyContributions;
 }

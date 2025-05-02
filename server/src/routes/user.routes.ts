@@ -5,8 +5,6 @@ import {
   editUserHandler,
   getUserByIdHandler,
   getUserHandler,
-  blockUserHandler,
-  unblockUserHandler,
   disableUserHandler,
   enableUserHandler,
   updateUserLoginHandler,
@@ -40,10 +38,6 @@ userRoutes.post(
 );
 
 userRoutes.put('/:id', authorize('staff:update'), editUserHandler);
-
-userRoutes.post('/:id/block', authorize('staff:block'), blockUserHandler);
-
-userRoutes.post('/:id/unblock', authorize('staff:block'), unblockUserHandler);
 
 userRoutes.post('/:id/disable', authorize('staff:disable'), disableUserHandler);
 userRoutes.post('/:id/enable', authorize('staff:disable'), enableUserHandler);

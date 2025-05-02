@@ -9,8 +9,37 @@ const getMonthName = (date: Date) => {
   return date.toLocaleString('default', { month: 'short' });
 };
 
+// Helper function to get active academic year
+async function getActiveAcademicYear() {
+  return await prisma.academicYear.findFirst({
+    where: {
+      isActive: true,
+    },
+    select: {
+      id: true,
+      academicYear: true,
+      startDate: true,
+      closureDate: true,
+      finalDate: true,
+    },
+  });
+}
+
 export async function getQACoordinatorSummaryStats(departmentId: number) {
   try {
+    const activeAcademicYear = await getActiveAcademicYear();
+    if (!activeAcademicYear) {
+      return {
+        totalStaff: 0,
+        totalIdeas: 0,
+        totalComments: 0,
+        categories: [],
+        academicYear: null,
+      };
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
+
     const [totalStaff, totalIdeas, totalComments, allCategories] = await Promise.all([
       prisma.user.count({
         where: {
@@ -25,15 +54,21 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
             departmentId,
             isDeleted: false,
           },
+          createdTime: {
+            gte: startDate,
+            lte: finalDate,
+          },
         },
       }),
       prisma.comment.count({
         where: {
-          idea: {
-            author: {
-              departmentId,
-              isDeleted: false,
-            },
+          time: {
+            gte: startDate,
+            lte: finalDate,
+          },
+          author: {
+            departmentId,
+            isDeleted: false,
           },
         },
       }),
@@ -48,6 +83,10 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
                 author: {
                   departmentId,
                   isDeleted: false,
+                },
+                createdTime: {
+                  gte: startDate,
+                  lte: finalDate,
                 },
               },
             },
@@ -84,25 +123,28 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
     const formattedCategories = topCategories.map(category => ({
       id: category.id,
       name: category.name,
+      ideaCount: category.count,
       percentage: totalIdeasForCategories > 0 
         ? (category.count / totalIdeasForCategories) * 100 
         : 0,
     }));
-
+    
     // Add "Others" if there are remaining categories
     if (othersCount > 0) {
       formattedCategories.push({
         id: 0,
         name: 'Others',
+        ideaCount: othersCount,
         percentage: othersPercentage,
       });
-    }
+    }    
 
     return {
       totalStaff,
       totalIdeas,
       totalComments,
       categories: formattedCategories,
+      academicYear: activeAcademicYear.academicYear,
     };
   } catch (error) {
     logger.error(error, 'Error getting QA Coordinator summary stats');
@@ -114,6 +156,13 @@ export async function getContributionByAcademicYear(departmentId: number) {
   try {
     const academicYears = await prisma.academicYear.findMany({
       orderBy: { startDate: 'desc' },
+      select: {
+        id: true,
+        academicYear: true,
+        startDate: true,
+        closureDate: true,
+        finalDate: true,
+      },
     });
 
     const results = await Promise.all(
@@ -126,7 +175,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
             },
             createdTime: {
               gte: year.startDate,
-              lte: year.closureDate,
+              lte: year.finalDate,
             },
           },
           include: {
@@ -136,41 +185,62 @@ export async function getContributionByAcademicYear(departmentId: number) {
           },
         });
 
-        const monthlyData = ideas.reduce((acc, idea) => {
-          const month = getMonthName(idea.createdTime);
-          acc[month] = acc[month] || { ideas: 0, comments: 0 };
-          acc[month].ideas += 1;
-          acc[month].comments += idea._count.comments;
+        // Group by day (YYYY-MM-DD format)
+        const dailyData = ideas.reduce((acc, idea) => {
+          const dateKey = idea.createdTime.toISOString().split('T')[0] as string;
+          
+          if (!acc[dateKey]) {
+            acc[dateKey] = {
+              date: dateKey,
+              ideas: 0,
+              comments: 0,
+            };
+          }
+          
+          acc[dateKey].ideas += 1;
+          acc[dateKey].comments += idea._count.comments;
           return acc;
-        }, {} as Record<string, { ideas: number; comments: number }>);
+        }, {} as Record<string, { date: string; ideas: number; comments: number }>);
+
+        // Convert to array and sort by date
+        const sortedDailyData = Object.values(dailyData).sort((a, b) => {
+          return new Date(a.date).getTime() - new Date(b.date).getTime();
+        });
 
         return {
           academicYear: year.academicYear,
           startDate: year.startDate,
           closureDate: year.closureDate,
-          monthlyData: Object.entries(monthlyData).map(([month, counts]) => ({
-            month,
-            ideaCount: counts.ideas,
-            commentCount: counts.comments,
-          })),
+          dailyData: sortedDailyData,
         };
       })
     );
 
     return results;
   } catch (error) {
-    logger.error(error, 'Error getting contribution by academic year');
+    logger.error(error, 'Error getting daily contribution by academic year');
     throw error;
   }
 }
 
 export async function getRecentIdeas(departmentId: number, limit = 3) {
   try {
+    const activeAcademicYear = await getActiveAcademicYear();
+    if (!activeAcademicYear) {
+      return [];
+    }
+
+    const { startDate, finalDate } = activeAcademicYear;
+
     return await prisma.idea.findMany({
       where: {
         author: {
           departmentId,
           isDeleted: false,
+        },
+        createdTime: {
+          gte: startDate,
+          lte: finalDate,
         },
       },
       orderBy: { createdTime: 'desc' },
@@ -209,88 +279,122 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
   }
 }
 
-export async function getStaffContributions(
-  departmentId: number,
-  page: number = 1,
-  perPage: number = 8
-) {
+export async function getStaffContributionsByAcademicYear(departmentId: number, academicYearId?: number) {
   try {
-    const skip = (page - 1) * perPage;
-    
-    // Get total ideas in department for percentage calculation
-    const totalIdeas = await prisma.idea.count({
-      where: {
-        author: {
-          departmentId,
-          isDeleted: false,
-        },
-      },
-    });
+    let academicYears;
 
-    const [staffMembers, totalStaff] = await Promise.all([
-      prisma.user.findMany({
-        where: {
-          departmentId,
-          role: ROLES.STAFF,
-          isDeleted: false,
-        },
+    if (academicYearId) {
+      academicYears = await prisma.academicYear.findMany({
+        where: { id: academicYearId },
+        orderBy: { startDate: 'desc' },
         select: {
           id: true,
-          fullname: true,
-          email: true,
-          lastLogin: true,
-          _count: {
-            select: {
-              ideas: true,
-              comments: true,
-            },
-          },
+          academicYear: true,
+          startDate: true,
+          closureDate: true,
+          finalDate: true,
         },
-        orderBy: {
-          ideas: {
-            _count: 'desc', // Sort by most ideas first
-          },
+      });
+    } else {
+      academicYears = await prisma.academicYear.findMany({
+        orderBy: { startDate: 'desc' },
+        select: {
+          id: true,
+          academicYear: true,
+          startDate: true,
+          closureDate: true,
+          finalDate: true,
         },
-        skip,
-        take: perPage,
-      }),
-      prisma.user.count({
-        where: {
-          departmentId,
-          role: ROLES.STAFF,
-          isDeleted: false,
-        },
-      }),
-    ]);
+      });
+    }
 
-    // Format the response
-    const staffContributions = staffMembers.map(staff => {
-      const contributionPercentage = totalIdeas > 0 
-        ? (staff._count.ideas / totalIdeas) * 100 
-        : 0;
+    if (!academicYears.length) {
+      return [];
+    }
 
-      return {
-        id: staff.id,
-        name: staff.fullname,
-        email: staff.email,
-        lastLogin: staff.lastLogin,
-        ideaCount: staff._count.ideas,
-        commentCount: staff._count.comments,
-        contributionPercentage,
-      };
+    const departmentStaff = await prisma.user.findMany({
+      where: {
+        departmentId,
+        role: ROLES.STAFF,
+        isDeleted: false,
+      },
+      select: {
+        id: true,
+        fullname: true,
+        email: true,
+        lastLogin: true,
+      },
     });
 
-    return {
-      staff: staffContributions,
-      pagination: {
-        currentPage: page,
-        perPage,
-        totalPages: Math.ceil(totalStaff / perPage),
-        totalStaff,
-      },
-    };
+    const results = await Promise.all(
+      academicYears.map(async (year) => {
+        const totalIdeas = await prisma.idea.count({
+          where: {
+            author: {
+              departmentId,
+              isDeleted: false,
+            },
+            createdTime: {
+              gte: year.startDate,
+              lte: year.finalDate,
+            },
+          },
+        });
+
+        const staffContributions = await Promise.all(
+          departmentStaff.map(async (staff) => {
+            const [ideas, comments] = await Promise.all([
+              prisma.idea.count({
+                where: {
+                  authorId: staff.id,
+                  createdTime: {
+                    gte: year.startDate,
+                    lte: year.finalDate,
+                  },
+                },
+              }),
+              prisma.comment.count({
+                where: {
+                  authorId: staff.id,
+                  time: {
+                    gte: year.startDate,
+                    lte: year.finalDate,
+                  },
+                },
+              }),
+            ]);
+
+            if (ideas > 0 || comments > 0) {
+              return {
+                staffId: staff.id,
+                name: staff.fullname,
+                email: staff.email,
+                lastLogin: staff.lastLogin,
+                ideaCount: ideas,
+                commentCount: comments,
+                contributionPercentage: totalIdeas > 0 ? (ideas / totalIdeas) * 100 : 0,
+              };
+            } else {
+              return null;
+            }
+          })
+        );
+
+        const filteredStaffContributions = staffContributions.filter((item) => item !== null);
+
+        return {
+          academicYear: year.academicYear,
+          startDate: year.startDate,
+          closureDate: year.closureDate,
+          staffContributions: filteredStaffContributions.sort((a, b) => b.ideaCount - a.ideaCount),
+        };
+      })
+    );
+
+    return results;
   } catch (error) {
-    logger.error(error, 'Error getting staff contributions');
+    logger.error(error, 'Error getting staff contributions by academic year');
     throw error;
   }
 }
+
