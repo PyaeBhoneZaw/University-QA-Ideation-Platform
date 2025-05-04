@@ -43,9 +43,12 @@ const AdminDashBoard = () => {
     }
   }, [user]);
 
-  let dateRangeLabel = `${formatDateToDDMMYY(
-    activeTerm?.startDate
-  )} - ${formatDateToDDMMYY(activeTerm?.finalDate)}`;
+  let dateRangeLabel =
+    activeTerm?.startDate && activeTerm?.finalDate
+      ? `${formatDateToDDMMYY(activeTerm.startDate)} - ${formatDateToDDMMYY(
+          activeTerm.finalDate
+        )}`
+      : "No Active Term";
 
   return (
     <React.Fragment>
@@ -84,7 +87,7 @@ const AdminDashBoard = () => {
             isTermCard={true}
             icon={EventAvailableIcon}
             value={dateRangeLabel}
-            label={activeTerm?.academicYear}
+            label={activeTerm?.academicYear ?? "Academic Term"}
             color={theme.palette.warning.light}
             loading={loading}
           />

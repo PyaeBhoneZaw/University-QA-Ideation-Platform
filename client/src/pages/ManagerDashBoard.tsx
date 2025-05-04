@@ -257,7 +257,9 @@ const ManagerDashboard: React.FC = () => {
         <Grid item xs={12} sm={6} md={8} lg={3}>
           <DashboardCard
             icon={EventIcon}
-            value={formatDateToDDMMYY(finalClosureDate)}
+            value={
+              finalClosureDate ? formatDateToDDMMYY(finalClosureDate) : "N/A"
+            }
             label="Final Closure Date"
             color={theme.palette.success.dark}
             isTermCard={true}
