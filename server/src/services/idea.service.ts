@@ -165,9 +165,11 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
   }
 
   if (query.departmentId) {
-    where.author = {
-      departmentId: query.departmentId,
-    };
+    where.author ?
+      (where.author.departmentId = query.departmentId)
+    : (where.author = {
+        departmentId: query.departmentId,
+      });
   }
   orderBy.push({
     createdTime: 'desc',
@@ -524,14 +526,15 @@ export const getIdeasByCategory = async (categoryId: number) => {
 };
 
 export const getDownloadableIdeasZip = async () => {
-  const activeAcademicYear = await prisma.academicYear.findFirst({
-    where: { isActive: true },
+  // get the lastest academic year
+  const latestAcademicYear = await prisma.academicYear.findFirst({
+    orderBy: {
+      finalDate: 'desc',
+    },
   });
+  if (!latestAcademicYear) throw new AppError('No academic year found', 404);
 
-  if (!activeAcademicYear)
-    throw new AppError('No active academic year found', 404);
-
-  const { startDate, finalDate } = activeAcademicYear;
+  const { startDate, finalDate } = latestAcademicYear;
 
   if (new Date() < finalDate) {
     throw new AppError(

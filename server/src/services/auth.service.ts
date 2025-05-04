@@ -93,6 +93,8 @@ export async function login({ email, password }: LoginSchema, req: any) {
     await trackUserAgent(user.id, userAgentString);
   }
 
+  await updateAcademicYear();
+
   return { user: safeUser, token, session };
 }
 
@@ -166,4 +168,39 @@ export async function updatePassword(
     },
   });
   return;
+}
+
+/**
+ * Instead of running cron job to update academic year, we can run this function
+ * on every login
+ */
+async function updateAcademicYear() {
+  const activeAcademicYear = await prisma.academicYear.findFirst({
+    where: {
+      isActive: true,
+    },
+  });
+  if (activeAcademicYear) {
+    const currentDate = new Date();
+
+    if (currentDate > activeAcademicYear.finalDate) {
+      await prisma.academicYear.update({
+        where: {
+          id: activeAcademicYear.id,
+        },
+        data: {
+          isActive: false,
+        },
+      });
+    } else {
+      await prisma.academicYear.update({
+        where: {
+          id: activeAcademicYear.id,
+        },
+        data: {
+          isActive: true,
+        },
+      });
+    }
+  }
 }
