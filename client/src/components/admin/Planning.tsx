@@ -24,7 +24,14 @@ import {
 } from "@mui/material";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { Edit, Add, CalendarMonth, School, History } from "@mui/icons-material";
+import {
+  Edit,
+  Add,
+  CalendarMonth,
+  School,
+  History,
+  DeleteForever,
+} from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { AcademicTerm, AcademicTermUpdate } from "../../types/academic-term";
@@ -34,6 +41,9 @@ import {
   CustomTableCell,
   DashboardPaperCard,
 } from "../../styles/customStyles";
+import { showErrorMessage, showSuccessMessage } from "../../utils/toastUtils";
+import axios from "axios";
+import { API_BASE_URL } from "../../utils/apiConfig";
 
 interface ValidationErrors {
   academicYear?: string;
@@ -93,6 +103,31 @@ const Planning: React.FC = () => {
       setEditedYear({ ...activeYear });
       setIsEditing(true);
       setValidationErrors({});
+    }
+  };
+
+  const handleTerminate = () => {
+    if (activeYear) {
+      terminateAcademicYear();
+    }
+  };
+
+  //Demo
+  const terminateAcademicYear = async () => {
+    try {
+      const res = await axios.post(
+        `${API_BASE_URL}/academic-years/end`,
+        {},
+        {
+          withCredentials: true,
+        }
+      );
+      console.log(res);
+      showSuccessMessage("Academic Year terminated for demonstration purpose");
+      window.location.reload();
+    } catch (error) {
+      console.error(error);
+      showErrorMessage(error);
     }
   };
 
@@ -308,19 +343,34 @@ const Planning: React.FC = () => {
             </Typography>
 
             {activeYear && !isEditing && !isCreating && (
-              <Tooltip title="Edit Academic Term">
-                <IconButton
-                  color="inherit"
-                  onClick={handleEdit}
-                  size="small"
-                  sx={{
-                    bgcolor: "rgba(255,255,255,0.1)",
-                    "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
-                  }}
-                >
-                  <Edit />
-                </IconButton>
-              </Tooltip>
+              <Box display="flex" gap={2}>
+                <Tooltip title="Edit Academic Term">
+                  <IconButton
+                    color="inherit"
+                    onClick={handleEdit}
+                    size="small"
+                    sx={{
+                      bgcolor: "rgba(255,255,255,0.1)",
+                      "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
+                    }}
+                  >
+                    <Edit />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Terminate Academic Term">
+                  <IconButton
+                    color="error"
+                    onClick={handleTerminate}
+                    size="small"
+                    sx={{
+                      bgcolor: "rgba(255,255,255,0.1)",
+                      "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
+                    }}
+                  >
+                    <DeleteForever />
+                  </IconButton>
+                </Tooltip>
+              </Box>
             )}
           </Box>
           <Divider sx={{ mx: 3 }} />

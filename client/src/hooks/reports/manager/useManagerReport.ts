@@ -195,8 +195,15 @@ export const useManagerReport = () => {
 
   const getActiveAcademicYearId = async () => {
     const years = await refreshAcademicYears();
+    let yearId: number;
     const activeYear = years.find((year) => year.isActive);
-    return activeYear?.id;
+    if (!activeYear) {
+      yearId = years[0]?.id;
+    } else {
+      yearId = activeYear?.id;
+    }
+    console.log("Academic Year Id:", yearId);
+    return yearId;
   };
 
   const getContributionTrend = async (academicYearId?: number) => {

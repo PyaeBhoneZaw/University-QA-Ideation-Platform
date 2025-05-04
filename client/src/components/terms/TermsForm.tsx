@@ -84,8 +84,8 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
   const fontSizes = [
     { value: "12px", label: "Small" },
     { value: "14px", label: "Normal" },
-    { value: "18px", label: "Large" },
-    { value: "24px", label: "Extra Large" },
+    { value: "24px", label: "Large" },
+    { value: "36px", label: "Extra Large" },
   ];
 
   const fontFamilies = [
@@ -125,190 +125,205 @@ const Toolbar = ({ editor }: { editor: Editor | null }) => {
       p={1}
       borderRadius={1}
     >
-      <Box display="flex" gap={1}>
-        {/* Headings */}
-        {headings.map((heading) => (
-          <IconButton
-            key={heading.level}
-            //size="small"
-            onClick={() =>
-              editor
-                ?.chain()
-                .focus()
-                .toggleHeading({ level: heading.level })
-                .run()
-            }
-            sx={{
-              textTransform: "none",
-              flex: "0 0 auto",
-              color: editor?.isActive("heading", { level: heading.level })
-                ? "common.white"
-                : "text.primary",
-              backgroundColor: editor?.isActive("heading", {
-                level: heading.level,
-              })
-                ? "secondary.main"
-                : "transparent",
-              "&:hover": {
+      <Box
+        display="flex"
+        flexDirection="column"
+        gap={1}
+        bgcolor="#e1e1e1"
+        p={1}
+        borderRadius={1}
+      >
+        {/* Row 1: Headings + text styles + alignments */}
+        <Box display="flex" flexWrap="wrap" gap={1}>
+          {headings.map((heading) => (
+            <IconButton
+              key={heading.level}
+              onClick={() =>
+                editor
+                  ?.chain()
+                  .focus()
+                  .unsetMark("fontSize")
+                  .toggleHeading({ level: heading.level })
+                  .run()
+              }
+              sx={{
+                textTransform: "none",
+                flex: "0 0 auto",
+                color: editor?.isActive("heading", { level: heading.level })
+                  ? "common.white"
+                  : "text.primary",
                 backgroundColor: editor?.isActive("heading", {
                   level: heading.level,
                 })
-                  ? "secondary.dark"
-                  : "action.hover",
-              },
-            }}
-          >
-            {heading.label}
-          </IconButton>
-        ))}
+                  ? "secondary.main"
+                  : "transparent",
+                "&:hover": {
+                  backgroundColor: editor?.isActive("heading", {
+                    level: heading.level,
+                  })
+                    ? "secondary.dark"
+                    : "action.hover",
+                },
+              }}
+            >
+              {heading.label}
+            </IconButton>
+          ))}
 
-        {/* Font Family */}
-        <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-          <InputLabel
-            color="secondary"
-            id="font-family-label"
-            sx={{
-              color: theme.palette?.text?.primary,
-            }}
-          >
-            Font
-          </InputLabel>
-          <Select
-            color="secondary"
-            labelId="font-family-label"
-            value={
-              editor?.getAttributes("textStyle").fontFamily || "Sans Serif"
-            }
-            onChange={(e) =>
-              editor?.chain().focus().setFontFamily(e.target.value).run()
-            }
-            label="Font"
-            size="small"
-          >
-            {fontFamilies.map((font) => (
-              <MenuItem key={font.value} value={font.value}>
-                {font.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        {/* Font Size */}
-        <FormControl size="small" sx={{ minWidth: 120, flex: "0 0 auto" }}>
-          <InputLabel
-            color="secondary"
-            id="font-size-label"
-            sx={{ color: theme.palette?.text?.primary }}
-          >
-            Size
-          </InputLabel>
-          <Select
-            color="secondary"
-            labelId="font-size-label"
-            value={editor?.getAttributes("fontSize").fontSize || "14px"}
-            onChange={(e) =>
-              editor?.chain().focus().setFontSize(e.target.value).run()
-            }
-            label="Size"
-            size="small"
-          >
-            {fontSizes.map((size) => (
-              <MenuItem key={size.value} value={size.value}>
-                {size.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        {/* Bold, Italic, Underline, Lists */}
-        {[
-          {
-            icon: <FormatBoldIcon />,
-            command: () => editor?.chain().focus().toggleBold().run(),
-            active: editor?.isActive("bold"),
-          },
-          {
-            icon: <FormatItalicIcon />,
-            command: () => editor?.chain().focus().toggleItalic().run(),
-            active: editor?.isActive("italic"),
-          },
-          {
-            icon: <FormatUnderlinedIcon />,
-            command: () => editor?.chain().focus().toggleUnderline().run(),
-            active: editor?.isActive("underline"),
-          },
-        ].map((button, index) => (
-          <IconButton
-            key={index}
-            onClick={button.command}
-            sx={{
-              color: button.active ? "common.white" : "text.primary",
-              backgroundColor: button.active ? "secondary.main" : "transparent",
-              "&:hover": {
+          {/* Bold / Italic / Underline */}
+          {[
+            {
+              icon: <FormatBoldIcon />,
+              command: () => editor?.chain().focus().toggleBold().run(),
+              active: editor?.isActive("bold"),
+            },
+            {
+              icon: <FormatItalicIcon />,
+              command: () => editor?.chain().focus().toggleItalic().run(),
+              active: editor?.isActive("italic"),
+            },
+            {
+              icon: <FormatUnderlinedIcon />,
+              command: () => editor?.chain().focus().toggleUnderline().run(),
+              active: editor?.isActive("underline"),
+            },
+          ].map((button, index) => (
+            <IconButton
+              key={index}
+              onClick={button.command}
+              sx={{
+                color: button.active ? "common.white" : "text.primary",
                 backgroundColor: button.active
-                  ? "secondary.dark"
-                  : "action.hover",
-              },
-            }}
-          >
-            {button.icon}
-          </IconButton>
-        ))}
-      </Box>
-      <Box display="flex" gap={1}>
-        {[
-          {
-            icon: <FormatListBulletedIcon />,
-            command: () => editor?.chain().focus().toggleBulletList().run(),
-            active: editor?.isActive("bulletList"),
-          },
-          {
-            icon: <FormatListNumberedIcon />,
-            command: () => editor?.chain().focus().toggleOrderedList().run(),
-            active: editor?.isActive("orderedList"),
-          },
-        ].map((button, index) => (
-          <IconButton
-            key={index}
-            onClick={button.command}
-            sx={{
-              color: button.active ? "common.white" : "text.primary",
-              backgroundColor: button.active ? "secondary.main" : "transparent",
-              "&:hover": {
-                backgroundColor: button.active
-                  ? "secondary.dark"
-                  : "action.hover",
-              },
-            }}
-          >
-            {button.icon}
-          </IconButton>
-        ))}
+                  ? "secondary.main"
+                  : "transparent",
+                "&:hover": {
+                  backgroundColor: button.active
+                    ? "secondary.dark"
+                    : "action.hover",
+                },
+              }}
+            >
+              {button.icon}
+            </IconButton>
+          ))}
 
-        {/* Text Alignment */}
-        {alignments.map((alignment) => (
-          <IconButton // Local loading state for fetch
-            key={alignment.value}
-            onClick={alignment.command}
-            sx={{
-              color: editor?.isActive({ textAlign: alignment.value })
-                ? "common.white"
-                : "text.primary",
-              backgroundColor: editor?.isActive({ textAlign: alignment.value })
-                ? "secondary.main"
-                : "transparent",
-              "&:hover": {
+          {/* List Buttons */}
+          {[
+            {
+              icon: <FormatListBulletedIcon />,
+              command: () => editor?.chain().focus().toggleBulletList().run(),
+              active: editor?.isActive("bulletList"),
+            },
+            {
+              icon: <FormatListNumberedIcon />,
+              command: () => editor?.chain().focus().toggleOrderedList().run(),
+              active: editor?.isActive("orderedList"),
+            },
+          ].map((button, index) => (
+            <IconButton
+              key={index}
+              onClick={button.command}
+              sx={{
+                color: button.active ? "common.white" : "text.primary",
+                backgroundColor: button.active
+                  ? "secondary.main"
+                  : "transparent",
+                "&:hover": {
+                  backgroundColor: button.active
+                    ? "secondary.dark"
+                    : "action.hover",
+                },
+              }}
+            >
+              {button.icon}
+            </IconButton>
+          ))}
+
+          {/* Alignments */}
+          {alignments.map((alignment) => (
+            <IconButton
+              key={alignment.value}
+              onClick={alignment.command}
+              sx={{
+                color: editor?.isActive({ textAlign: alignment.value })
+                  ? "common.white"
+                  : "text.primary",
                 backgroundColor: editor?.isActive({
                   textAlign: alignment.value,
                 })
-                  ? "secondary.dark"
-                  : "action.hover",
-              },
-            }}
-          >
-            {alignment.icon}
-          </IconButton>
-        ))}
+                  ? "secondary.main"
+                  : "transparent",
+                "&:hover": {
+                  backgroundColor: editor?.isActive({
+                    textAlign: alignment.value,
+                  })
+                    ? "secondary.dark"
+                    : "action.hover",
+                },
+              }}
+            >
+              {alignment.icon}
+            </IconButton>
+          ))}
+        </Box>
+
+        {/* Row 2: Font Family & Font Size (stacked below on mobile) */}
+        <Box display="flex" flexWrap="wrap" gap={1}>
+          <FormControl size="small" sx={{ minWidth: 120 }} color="secondary">
+            <InputLabel
+              sx={{
+                color: "secondary.main",
+              }}
+              id="font-family-label"
+            >
+              Font
+            </InputLabel>
+            <Select
+              color="secondary"
+              labelId="font-family-label"
+              value={
+                editor?.getAttributes("textStyle").fontFamily || "Sans Serif"
+              }
+              onChange={(e) =>
+                editor?.chain().focus().setFontFamily(e.target.value).run()
+              }
+              label="Font"
+            >
+              {fontFamilies.map((font) => (
+                <MenuItem key={font.value} value={font.value}>
+                  {font.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl size="small" sx={{ minWidth: 120 }} color="secondary">
+            <InputLabel
+              color="secondary"
+              sx={{
+                color: "secondary.main",
+              }}
+              id="font-size-label"
+            >
+              Size
+            </InputLabel>
+            <Select
+              color="secondary"
+              labelId="font-size-label"
+              value={editor?.getAttributes("fontSize").fontSize || "14px"}
+              onChange={(e) =>
+                editor?.chain().focus().setFontSize(e.target.value).run()
+              }
+              label="Size"
+            >
+              {fontSizes.map((size) => (
+                <MenuItem key={size.value} value={size.value}>
+                  {size.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Box>
       </Box>
     </Box>
   );
@@ -384,17 +399,18 @@ const TermsForm: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    const isEmpty = !content || 
-                   content.trim() === "<p></p>" || 
-                   content.trim() === "<p><br></p>" ||
-                   editor?.isEmpty;
-    
+    const isEmpty =
+      !content ||
+      content.trim() === "<p></p>" ||
+      content.trim() === "<p><br></p>" ||
+      editor?.isEmpty;
+
     if (isEmpty) {
       setError("Content is required");
       editor?.commands.focus();
       return;
     }
-    
+
     setError("");
     await postTermsContent(content);
     setLastSavedContent(content);
@@ -414,7 +430,7 @@ const TermsForm: React.FC = () => {
       >
         <Box
           sx={{
-            maxWidth: "fill",
+            width: "100%",
             margin: "auto",
             backgroundColor: "background.paper",
             boxShadow: 1,
@@ -428,7 +444,9 @@ const TermsForm: React.FC = () => {
               borderColor: "divider",
               padding: 2,
               borderRadius: 1,
-              minHeight: "400px",
+              height: "400px",
+              //maxHeight: { sm: "450px", md: "500px" },
+              overflow: "auto",
               backgroundColor: "white",
               position: "relative",
               "& .ProseMirror:focus": {
@@ -459,7 +477,7 @@ const TermsForm: React.FC = () => {
             <EditorContent editor={editor} className="prosemirror-editor" />
           </Box>
           {error && (
-            <Typography color="error" mt={2} sx={{textAlign: "center"}}>
+            <Typography color="error" mt={2} sx={{ textAlign: "center" }}>
               {error}
             </Typography>
           )}
