@@ -40,63 +40,64 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
 
     const { startDate, finalDate } = activeAcademicYear;
 
-    const [totalStaff, totalIdeas, totalComments, allCategories] = await Promise.all([
-      prisma.user.count({
-        where: {
-          departmentId,
-          role: ROLES.STAFF,
-          isDeleted: false,
-        },
-      }),
-      prisma.idea.count({
-        where: {
-          author: {
+    const [totalStaff, totalIdeas, totalComments, allCategories] =
+      await Promise.all([
+        prisma.user.count({
+          where: {
             departmentId,
+            role: ROLES.STAFF,
             isDeleted: false,
           },
-          createdTime: {
-            gte: startDate,
-            lte: finalDate,
+        }),
+        prisma.idea.count({
+          where: {
+            author: {
+              departmentId,
+              isDeleted: false,
+            },
+            createdTime: {
+              gte: startDate,
+              lte: finalDate,
+            },
           },
-        },
-      }),
-      prisma.comment.count({
-        where: {
-          time: {
-            gte: startDate,
-            lte: finalDate,
+        }),
+        prisma.comment.count({
+          where: {
+            time: {
+              gte: startDate,
+              lte: finalDate,
+            },
+            author: {
+              departmentId,
+              isDeleted: false,
+            },
           },
-          author: {
-            departmentId,
+        }),
+        prisma.category.findMany({
+          where: {
             isDeleted: false,
           },
-        },
-      }),
-      prisma.category.findMany({
-        where: {
-          isDeleted: false,
-        },
-        include: {
-          ideas: {
-            where: {
-              idea: {
-                author: {
-                  departmentId,
-                  isDeleted: false,
-                },
-                createdTime: {
-                  gte: startDate,
-                  lte: finalDate,
+          include: {
+            ideas: {
+              where: {
+                idea: {
+                  author: {
+                    departmentId,
+                    isDeleted: false,
+                  },
+                  createdTime: {
+                    gte: startDate,
+                    lte: finalDate,
+                  },
                 },
               },
             },
           },
-        },
-      }),
-    ]);
+        }),
+      ]);
 
     // Calculate category statistics
-    const categoryStats = allCategories.map(category => ({
+    const categoryStats = allCategories.map((category) => ({
       id: category.id,
       name: category.name,
       count: category.ideas.length,
@@ -104,31 +105,37 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
 
     const totalIdeasForCategories = categoryStats.reduce(
       (sum, category) => sum + category.count,
-      0
+      0,
     );
 
     // Sort categories by count descending
-    const sortedCategories = [...categoryStats].sort((a, b) => b.count - a.count);
+    const sortedCategories = [...categoryStats].sort(
+      (a, b) => b.count - a.count,
+    );
 
     // Take top 5 categories
     const topCategories = sortedCategories.slice(0, 5);
-    
+
     // Calculate "Others" percentage
-    const othersCount = sortedCategories.slice(5).reduce((sum, cat) => sum + cat.count, 0);
-    const othersPercentage = totalIdeasForCategories > 0 
-      ? (othersCount / totalIdeasForCategories) * 100 
+    const othersCount = sortedCategories
+      .slice(5)
+      .reduce((sum, cat) => sum + cat.count, 0);
+    const othersPercentage =
+      totalIdeasForCategories > 0 ?
+        (othersCount / totalIdeasForCategories) * 100
       : 0;
 
     // Format final category data
-    const formattedCategories = topCategories.map(category => ({
+    const formattedCategories = topCategories.map((category) => ({
       id: category.id,
       name: category.name,
       ideaCount: category.count,
-      percentage: totalIdeasForCategories > 0 
-        ? (category.count / totalIdeasForCategories) * 100 
+      percentage:
+        totalIdeasForCategories > 0 ?
+          (category.count / totalIdeasForCategories) * 100
         : 0,
     }));
-    
+
     // Add "Others" if there are remaining categories
     if (othersCount > 0) {
       formattedCategories.push({
@@ -137,7 +144,7 @@ export async function getQACoordinatorSummaryStats(departmentId: number) {
         ideaCount: othersCount,
         percentage: othersPercentage,
       });
-    }    
+    }
 
     return {
       totalStaff,
@@ -186,21 +193,29 @@ export async function getContributionByAcademicYear(departmentId: number) {
         });
 
         // Group by day (YYYY-MM-DD format)
-        const dailyData = ideas.reduce((acc, idea) => {
-          const dateKey = idea.createdTime.toISOString().split('T')[0] as string;
-          
-          if (!acc[dateKey]) {
-            acc[dateKey] = {
-              date: dateKey,
-              ideas: 0,
-              comments: 0,
-            };
-          }
-          
-          acc[dateKey].ideas += 1;
-          acc[dateKey].comments += idea._count.comments;
-          return acc;
-        }, {} as Record<string, { date: string; ideas: number; comments: number }>);
+        const dailyData = ideas.reduce(
+          (acc, idea) => {
+            const dateKey = idea.createdTime
+              .toISOString()
+              .split('T')[0] as string;
+
+            if (!acc[dateKey]) {
+              acc[dateKey] = {
+                date: dateKey,
+                ideas: 0,
+                comments: 0,
+              };
+            }
+
+            acc[dateKey].ideas += 1;
+            acc[dateKey].comments += idea._count.comments;
+            return acc;
+          },
+          {} as Record<
+            string,
+            { date: string; ideas: number; comments: number }
+          >,
+        );
 
         // Convert to array and sort by date
         const sortedDailyData = Object.values(dailyData).sort((a, b) => {
@@ -213,7 +228,7 @@ export async function getContributionByAcademicYear(departmentId: number) {
           closureDate: year.closureDate,
           dailyData: sortedDailyData,
         };
-      })
+      }),
     );
 
     return results;
@@ -237,10 +252,18 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
         author: {
           departmentId,
           isDeleted: false,
+          isDisabled: false,
         },
         createdTime: {
           gte: startDate,
           lte: finalDate,
+        },
+        ReportedIdeas: {
+          every: {
+            status: {
+              not: 'APPROVED',
+            },
+          },
         },
       },
       orderBy: { createdTime: 'desc' },
@@ -279,7 +302,10 @@ export async function getRecentIdeas(departmentId: number, limit = 3) {
   }
 }
 
-export async function getStaffContributionsByAcademicYear(departmentId: number, academicYearId?: number) {
+export async function getStaffContributionsByAcademicYear(
+  departmentId: number,
+  academicYearId?: number,
+) {
   try {
     let academicYears;
 
@@ -372,23 +398,28 @@ export async function getStaffContributionsByAcademicYear(departmentId: number, 
                 lastLogin: staff.lastLogin,
                 ideaCount: ideas,
                 commentCount: comments,
-                contributionPercentage: totalIdeas > 0 ? (ideas / totalIdeas) * 100 : 0,
+                contributionPercentage:
+                  totalIdeas > 0 ? (ideas / totalIdeas) * 100 : 0,
               };
             } else {
               return null;
             }
-          })
+          }),
         );
 
-        const filteredStaffContributions = staffContributions.filter((item) => item !== null);
+        const filteredStaffContributions = staffContributions.filter(
+          (item) => item !== null,
+        );
 
         return {
           academicYear: year.academicYear,
           startDate: year.startDate,
           closureDate: year.closureDate,
-          staffContributions: filteredStaffContributions.sort((a, b) => b.ideaCount - a.ideaCount),
+          staffContributions: filteredStaffContributions.sort(
+            (a, b) => b.ideaCount - a.ideaCount,
+          ),
         };
-      })
+      }),
     );
 
     return results;
@@ -397,4 +428,3 @@ export async function getStaffContributionsByAcademicYear(departmentId: number, 
     throw error;
   }
 }
-

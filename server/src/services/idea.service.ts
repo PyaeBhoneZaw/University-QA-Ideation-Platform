@@ -165,9 +165,11 @@ export const getIdeas = async (query: GetIdeasSchema, userId: number) => {
   }
 
   if (query.departmentId) {
-    where.author = {
-      departmentId: query.departmentId,
-    };
+    where.author ?
+      (where.author.departmentId = query.departmentId)
+    : (where.author = {
+        departmentId: query.departmentId,
+      });
   }
   orderBy.push({
     createdTime: 'desc',
