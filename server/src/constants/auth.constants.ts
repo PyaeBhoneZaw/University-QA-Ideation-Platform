@@ -1,1 +1,1 @@
-export const DEFAULT_PASSWORD = 'Abc123!';
+export const DEFAULT_PASSWORD = 'Abc123123!';
